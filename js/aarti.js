@@ -5,10 +5,12 @@
      • Hindi, English, Both (verse by verse — side by side on a wide screen, one under the other on a phone) or Meaning;
      • text size A− / A+ and the theme (light, sepia, dark) remembered on each device;
      • the screen kept awake while reading (where the browser allows it);
-     • for a mantra, a jaap counter (tap, or press Space) with malas of 108, kept for the day.
+     • for a mantra, a jaap counter (tap, or press Space) with malas of 108. The count stays as it is (across days and devices)
+       until you press Reset count; each day's jaap is also logged.
    A few well-known texts can be added to start with (edit them to match your own book — versions differ a little).
    Data: ED.store.data.pooja.texts = [ { id, title, titleHi, kind, deity, hi, en, meaning, notes, link, when, fav,
-          updatedAt } ];  pooja.japa = { 'YYYY-MM-DD': { <textId>: count } } */
+          updatedAt } ];  pooja.japa = { 'YYYY-MM-DD': { <textId>: count } } (daily log);
+          pooja.japaNow = { <textId>: { n, updatedAt } } (1.26.12 — the running count, kept until reset) */
 (function () {
   'use strict';
   const ED = window.ED, U = ED.util, e = U.esc;
@@ -19,7 +21,15 @@
   const DEITIES = ['Ganesh', 'Shiv', 'Vishnu', 'Krishna', 'Ram', 'Hanuman', 'Durga', 'Lakshmi', 'Saraswati', 'Surya', 'Shani', 'Guru', 'Sai Baba', 'General'];
   AR.KINDS = KINDS;
   const kind = id => KINDS.find(k => k[0] === id) || KINDS[KINDS.length - 1];
-  const PD = () => { const d = ED.store.data; if (!d.pooja || typeof d.pooja !== 'object') d.pooja = {}; const p = d.pooja; if (!Array.isArray(p.texts)) p.texts = []; if (!p.japa || typeof p.japa !== 'object') p.japa = {}; return p; };
+  const PD = () => { const d = ED.store.data; if (!d.pooja || typeof d.pooja !== 'object') d.pooja = {}; const p = d.pooja; if (!Array.isArray(p.texts)) p.texts = []; if (!p.japa || typeof p.japa !== 'object') p.japa = {}; if (!p.japaNow || typeof p.japaNow !== 'object') p.japaNow = {}; return p; };
+  /* 1.26.12: the running jaap count of a text — kept until reset. A text counted before 1.26.12 starts from its
+     latest day's count, so nothing counted earlier is lost. */
+  const jnow = id => {
+    const p = PD(), c = p.japaNow[id]; if (c && typeof c.n === 'number') return c.n;
+    const days = Object.keys(p.japa).filter(d => p.japa[d] && p.japa[d][id]).sort();
+    return days.length ? p.japa[days[days.length - 1]][id] || 0 : 0;
+  };
+  AR.japaCount = jnow;
   const st = () => ED.state.ar || (ED.state.ar = { q: '', kind: 'all' });
   const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem('e-diary-aarti-' + k); localStorage.setItem('e-diary-aarti-' + k, String(v)); } catch (err) { /* ignore */ } return null; };
   const verses = s => String(s || '').replace(/\r/g, '').split(/\n\s*\n/).map(x => x.replace(/^\n+|\n+$/g, '')).filter(x => x.trim());
@@ -86,7 +96,7 @@
       const k = kind(x.kind);
       return '<article class="ar-card k-' + e(x.kind || 'other') + '"><button type="button" class="ar-open" data-act="ar-read" data-id="' + e(x.id) + '" aria-label="Read ' + e(x.title) + '">' +
         '<span class="ar-ic" aria-hidden="true">' + k[2] + '</span><span class="ar-ct">' + (x.titleHi ? '<b class="ar-thi" lang="hi">' + e(x.titleHi) + '</b>' : '') + '<b class="ar-ten">' + e(x.title) + '</b>' +
-        '<span class="hint">' + e([k[1], x.deity, x.when].filter(Boolean).join(' · ')) + (jp[x.id] ? ' · 📿 ' + jp[x.id] + ' today' : '') + '</span>' +
+        '<span class="hint">' + e([k[1], x.deity, x.when].filter(Boolean).join(' · ')) + (jnow(x.id) ? ' · 📿 ' + jnow(x.id) + (jp[x.id] ? ' (' + jp[x.id] + ' today)' : '') : '') + '</span>' +
         (x.hi || x.en ? '<span class="ar-peek"' + (x.hi ? ' lang="hi"' : '') + '>' + e(first(x.hi || x.en)) + '</span>' : '') + '</span></button>' +
         '<div class="ar-acts"><button type="button" class="icon-btn sm ar-fav' + (x.fav ? ' on' : '') + '" data-act="ar-fav" data-id="' + e(x.id) + '" aria-pressed="' + !!x.fav + '" aria-label="Favourite" title="Favourite">' + (x.fav ? '★' : '☆') + '</button>' +
         '<button type="button" class="icon-btn sm" data-act="ar-edit" data-id="' + e(x.id) + '" aria-label="Edit ' + e(x.title) + '" title="Edit">' + ED.icon('pencil') + '</button></div></article>';
@@ -113,8 +123,9 @@
       if (mode === 'both') { let o = ''; for (let i = 0; i < n; i++) o += '<div class="ar-pair"><p class="ar-hi" lang="hi">' + e(H[i] || '') + '</p><p class="ar-en" lang="en">' + e(E[i] || '') + '</p></div>'; return o; }
       return (mode === 'hi' ? H : E).map(v => '<p class="ar-' + mode + '" lang="' + mode + '">' + e(v) + '</p>').join('');
     };
-    const k = U.today(), J = () => (PD().japa[k] || {})[x.id] || 0;
-    const counter = isMantra ? '<div class="ar-japa"><button type="button" class="ar-jb" data-ar="jp" aria-label="Count one (Space)"><b class="num" id="ar-jn">' + (J() % 108) + '</b><small>of 108</small></button><span class="hint" id="ar-jm">' + Math.floor(J() / 108) + ' mala' + (Math.floor(J() / 108) === 1 ? '' : 's') + ' today · ' + J() + ' in all</span><button type="button" class="btn small ghost" data-ar="jr">Reset today</button></div>' : '';
+    const k = U.today(), T0 = () => (PD().japa[k] || {})[x.id] || 0;
+    const jline = n => { const m = Math.floor(n / 108); return m + ' mala' + (m === 1 ? '' : 's') + ' · ' + n + ' counted · ' + T0() + ' today'; };
+    const counter = isMantra ? '<div class="ar-japa"><button type="button" class="ar-jb" data-ar="jp" aria-label="Count one (Space)"><b class="num" id="ar-jn">' + (jnow(x.id) % 108) + '</b><small>of 108</small></button><span class="hint" id="ar-jm">' + jline(jnow(x.id)) + '</span><button type="button" class="btn small ghost" data-ar="jr" title="Start the count again from 0">Reset count</button></div>' : '';
     ED.ui.modal({
       title: x.title, cls: 'ar-modal',
       body: '<div class="ar-reader t-' + theme + '" style="--ar-fs:' + size + 'px">' +
@@ -125,7 +136,7 @@
         '<header class="ar-head">' + (x.titleHi ? '<h2 lang="hi">' + e(x.titleHi) + '</h2>' : '') + '<p>' + e([x.title !== x.titleHi ? x.title : '', x.deity, x.when].filter(Boolean).join(' · ')) + '</p></header>' +
         counter + '<div class="ar-text" id="ar-text">' + draw() + '</div>' +
         (x.notes ? '<p class="ar-notes">' + e(x.notes) + '</p>' : '') + (x.link ? '<p class="ar-notes"><a href="' + e(x.link) + '" target="_blank" rel="noopener noreferrer">' + ED.icon('external') + ' Listen / watch</a></p>' : '') + '</div>',
-      onClose() { keepAwake(false); if (keyH) document.removeEventListener('keydown', keyH, true); keyH = null; },
+      onClose() { keepAwake(false); if (keyH) document.removeEventListener('keydown', keyH, true); keyH = null; if (isMantra) { try { ED.store.flushNow(); } catch (err) { /* saved on the next change */ } } },
       onMount(el) {
         const R = el.querySelector('.ar-reader'), T = el.querySelector('#ar-text');
         const redraw = () => { T.innerHTML = draw(); };
@@ -135,12 +146,12 @@
           if (t) { theme = t.dataset.t; pref('theme', theme); R.className = 'ar-reader t-' + theme; U.$$('[data-t]', el).forEach(z => z.setAttribute('aria-pressed', String(z === t))); }
           if (b && (b.dataset.ar === '+' || b.dataset.ar === '-')) { size = Math.max(14, Math.min(48, size + (b.dataset.ar === '+' ? 2 : -2))); pref('size', size); R.style.setProperty('--ar-fs', size + 'px'); }
           if (b && b.dataset.ar === 'jp') count(1);
-          if (b && b.dataset.ar === 'jr') { const j = PD().japa[k]; if (j) delete j[x.id]; ED.store.commit({ silent: true }); count(0); }
+          if (b && b.dataset.ar === 'jr') { if (!jnow(x.id)) return; ED.store.checkpoint('Reset jaap count'); PD().japaNow[x.id] = { n: 0, updatedAt: Date.now() }; ED.store.commit({ silent: true }); count(0); ED.ui.undoToast('Count reset to 0'); }
         });
         const count = d => {
-          const j = PD().japa[k] = PD().japa[k] || {}; if (d) j[x.id] = (j[x.id] || 0) + d;
-          const n = j[x.id] || 0, jn = el.querySelector('#ar-jn'), jm = el.querySelector('#ar-jm');
-          if (jn) { jn.textContent = n % 108; jm.textContent = Math.floor(n / 108) + ' mala' + (Math.floor(n / 108) === 1 ? '' : 's') + ' today · ' + n + ' in all'; }
+          if (d) { const p = PD(), base = jnow(x.id), j = p.japa[k] = p.japa[k] || {}; j[x.id] = (j[x.id] || 0) + d; p.japaNow[x.id] = { n: base + d, updatedAt: Date.now() }; }
+          const n = jnow(x.id), jn = el.querySelector('#ar-jn'), jm = el.querySelector('#ar-jm');
+          if (jn) { jn.textContent = n % 108; jm.textContent = jline(n); }
           if (d && n % 108 === 0) { ED.ui.toast('📿 A mala of 108 complete'); try { if (navigator.vibrate) navigator.vibrate(120); } catch (err) { /* ignore */ } }
           if (d) ED.store.commit({ silent: true });
         };

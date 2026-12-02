@@ -709,6 +709,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.11 (sw `e-diary-1.26.11`):** emoji picker group buttons renamed `.te-tab` → `.te-etab` (taskemoji.js, components.css); `.te-tab` belongs to the task editor's Notes/Subtasks/Checklist/Sharing tabs (editors.js). Check new class names against `grep` of js/css before use.
 
+**1.26.12 (sw `e-diary-1.26.12`):** aarti.js — `pooja.japaNow = { <textId>: { n, updatedAt } }`, the running jaap count kept until **Reset count** (`checkpoint` + `undoToast`); `jnow(id)` (`AR.japaCount`) falls back to the latest day in `pooja.japa` for texts counted before 1.26.12. Each count still adds to `pooja.japa[today]` (the daily log). The list card shows the running count and today's. sync.js: `pooja` deep `japaNow: 1` (merged by text, later `updatedAt` wins).
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.

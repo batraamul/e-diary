@@ -623,6 +623,8 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.11 — fixed: the task editor's tabs overlapping.** Since 1.26.7 the *Notes · Subtasks · Checklist · Sharing* tabs were squeezed on top of each other, because the emoji picker's group icons used the same style name. The picker's icons now have their own name; both look as intended.
 
+**1.26.12 — the jaap count stays:** in *Pooja & Vrat → Aartis & Mantras*, a mantra's counter now keeps its count — across days, after closing the diary and on your other devices — until you press **Reset count** (Undo works right after). The line under the counter shows the malas, the total counted and today's count; each day's count is still kept. A count made before this version carries on from the last day it was counted.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.
