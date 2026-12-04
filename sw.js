@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.13';   // 1.26.13 — Aartis & Mantras: Both shows each verse in Hindi, English and its meaning
+const VERSION = 'e-diary-1.26.14';   // 1.26.14 — Finance: expenses from the Expense Voice phone app (.json upload, folder or Google Drive pick-up), add-only
 const ASSETS = [
   './',
   './index.html',
@@ -90,6 +90,7 @@ const ASSETS = [
   './js/studyplus.js',
   './js/visibility.js',
   './js/marketvals.js',
+  './js/voiceexp.js',
   './js/studyadjust.js',
   './js/aarti.js',
   './js/studyedit.js',

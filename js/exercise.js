@@ -287,6 +287,8 @@
       tc.requestAccessToken({ prompt: '' });
     }, reject);
   });
+  XR.driveToken = getToken;                                             // 1.26.14: js/voiceexp.js reads the voice app's files with the same read-only access
+  XR.driveTokenNow = () => (tok && Date.now() < tokExp - 60000 ? tok : null);
   XR.fetchDrive = async quiet => {
     const x = XD(), name = (x.watch.driveName || 'Cycling-backup.json').trim();
     try {

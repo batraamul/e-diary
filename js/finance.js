@@ -385,8 +385,9 @@
   };
   /* bank statements and spreadsheets: Date + (Amount | Debit/Withdrawal + Credit/Deposit) + Description */
   FN.importFile = async () => {
-    const file = await U.pickFile('.csv,.xlsx,.xlsm,.tsv,.txt');
+    const file = await U.pickFile('.csv,.xlsx,.xlsm,.tsv,.txt,.json,application/json');
     if (!file) return;
+    if (/\.json$/i.test(file.name) && ED.voiceExp) return ED.voiceExp.fromFiles([file]);   // 1.26.14: expenses from the Expense Voice phone app (js/voiceexp.js)
     try {
       const sheets = await ED.xlsx.readFile(file);
       const low = v => String(v == null ? '' : v).trim().toLowerCase();
@@ -476,6 +477,7 @@
         '<h2 class="pg-title">' + e(U.MONTHS[mo - 1] + ' ' + y) + '</h2>' +
         '<button type="button" class="cp-arrow" data-act="fin-month" data-dir="1" aria-label="Next month">' + ED.icon('chevR') + '</button></div>' +
         '<div class="fin-tools"><button type="button" class="btn small primary" data-act="fin-add">' + ED.icon('plus') + 'Add record</button>' +
+        (ED.voiceExp ? '<button type="button" class="btn small" data-act="vx-open" title="Expenses from the voice-command app (JSON file, a folder or Google Drive)">🎙 Voice</button>' : '') +
         '<button type="button" class="icon-btn" data-act="fin-menu" aria-label="Finance menu" title="More">' + ED.icon('more') + '</button></div></div>' +
         '<div class="st-scroll scroll" data-keep-scroll="fin-left">' + tiles +
         '<div class="fin-listh"><h3 class="gh">Records</h3>' + filt + '</div>' +
@@ -715,7 +717,8 @@
     ED.ui.toast('Task added on ' + U.fmtShort(date), { action: 'Open', onAction: () => ED.editors.task({ id: t.id, k: t.date }) });
   };
   A['fin-menu'] = el => ED.ui.menu(el, [
-    { label: 'Import records (bank statement .csv / .xlsx)…', icon: 'upload', onClick: () => FN.importFile() },
+    { label: 'Import records (bank statement .csv / .xlsx, or phone expenses .json)…', icon: 'upload', onClick: () => FN.importFile() },
+    { label: 'Voice expenses — pick up from a folder or Google Drive…', icon: 'upload', onClick: () => ED.voiceExp ? ED.voiceExp.open() : null },
     { label: 'Export all records (.csv for Excel)', icon: 'download', onClick: () => FN.exportCSV() },
     { sep: true },
     { label: 'Currency: ' + (S().currency || 'INR') + '…', icon: 'wallet', onClick: async () => {

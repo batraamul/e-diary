@@ -355,3 +355,34 @@ details.fold .gh { margin: 0; font-size: 15px; } details.fold > .pw-list, detail
 @media (max-width: 560px) { .cd-row { grid-template-columns: 34px minmax(0, 1fr) auto; } .cd-row .cd-no { display: block; grid-column: 2; grid-row: 2; font-size: 13px; margin-top: -6px; } .cd-row .pw-acts { grid-row: 1 / span 2; grid-column: 3; } }
 /* 1.26.5 — link to the original */
 .cd-up { margin: 6px 0 4px; } .cd-up + .hint { display: block; }
+/* 1.26.14 — expenses from the voice-command app */
+.vx-wrap { overflow-x: auto; margin-top: 8px; }
+.vx-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.vx-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 4px 6px; border-bottom: 1px solid var(--rule-strong); white-space: nowrap; }
+.vx-table td { padding: 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.vx-table .num { text-align: right; white-space: nowrap; }
+.vx-table select.field { min-width: 130px; max-width: 210px; padding: 4px 6px; font-size: 13px; }
+.vx-table tr.vx-old td { opacity: .55; }
+.vx-sec { padding: 4px 0 12px; border-bottom: 1px solid var(--rule); margin-bottom: 10px; }
+.vx-sec:last-child { border-bottom: 0; margin-bottom: 0; }
+.vx-sec h3 { margin: 4px 0 4px; font-size: 15px; }
+.vx-row { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; }
+.vx-row > input[type="checkbox"] { margin-top: 4px; flex: none; }
+.vx-row > span { flex: 1; min-width: 0; }
+.vx-row.vx-f { align-items: center; flex-wrap: wrap; }
+.vx-row.vx-f .field { flex: 1 1 180px; }
+.vx-wrap { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {   /* phone: each entry as a small card instead of a wide table */
+  .vx-table thead { display: none; }
+  .vx-table, .vx-table tbody { display: block; }
+  .vx-table tr { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px 8px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .vx-table td { display: block; border: 0; padding: 0; }
+  .vx-table td:nth-child(1) { grid-column: 1; grid-row: 1 / span 4; }
+  .vx-table td:nth-child(3) { grid-column: 2; grid-row: 1; font-weight: 600; }
+  .vx-table td:nth-child(4) { grid-column: 3; grid-row: 1; }
+  .vx-table td:nth-child(2) { grid-column: 2 / 4; grid-row: 2; font-size: 13px; color: var(--ink-2); }
+  .vx-table td:nth-child(2) br { display: none; }
+  .vx-table td:nth-child(5) { grid-column: 2 / 4; grid-row: 3; }
+  .vx-table td:nth-child(6) { grid-column: 2 / 4; grid-row: 4; }
+  .vx-table select.field { max-width: none; width: 100%; }
+}
