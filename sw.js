@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.12';   // 1.26.12 — the jaap count of a mantra stays until you reset it
+const VERSION = 'e-diary-1.26.13';   // 1.26.13 — Aartis & Mantras: Both shows each verse in Hindi, English and its meaning
 const ASSETS = [
   './',
   './index.html',

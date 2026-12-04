@@ -899,3 +899,22 @@ tr.st-clash::after { display: none; }
 .mv-how { display: flex; flex-direction: column; gap: 4px; }
 .mv-how-o { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.35; cursor: pointer; }
 .mv-how-o input { margin-top: 2px; }
+
+/* 1.26.13 — Aartis & Mantras reader: Both / अर्थ सहित, one card per verse (Hindi → English letters → meaning) */
+.ar-u { margin: 0 0 16px; }
+.ar-sec { text-align: center; font-size: calc(var(--ar-fs) * .82); font-weight: 700; line-height: 1.5; color: #b45309; margin: 22px 0 2px; }
+.ar-sec[lang="hi"] { font-family: var(--font-deva); }
+.ar-sec-en { font-size: calc(var(--ar-fs) * .6); color: var(--ar-soft); margin: 0 0 10px; }
+.ar-vcard { border: 1px solid var(--ar-rule); border-radius: 14px; padding: 14px 18px 14px; background: color-mix(in srgb, var(--ar-rule) 14%, var(--ar-bg)); }
+.ar-lab { text-align: center; font-size: 12.5px; font-weight: 800; letter-spacing: .05em; color: var(--ar-soft); margin: 0 0 6px; }
+.ar-vcard .ar-hi { margin: 0 0 .3em; }
+.ar-tr { white-space: pre-wrap; text-align: center; overflow-wrap: anywhere; font-size: calc(var(--ar-fs) * .74); line-height: 1.7; color: var(--ar-soft); font-style: italic; margin: 0 0 .5em; padding-top: .45em; border-top: 1px dashed var(--ar-rule); }
+.ar-tr.solo { border-top: 0; padding-top: 0; color: var(--ar-ink); font-size: calc(var(--ar-fs) * .85); }
+.ar-mean { font-size: calc(var(--ar-fs) * .7); line-height: 1.7; text-align: left; margin-top: .5em; padding: 10px 14px; border-left: 3px solid #f59e0b; background: color-mix(in srgb, #f59e0b 9%, var(--ar-bg)); border-radius: 0 10px 10px 0; }
+.ar-mean p { margin: 0 0 .4em; } .ar-mean p:last-child { margin: 0; } .ar-mean p[lang="hi"] { font-family: var(--font-deva); }
+.ar-mean-all { margin-top: 0; } .ar-mean-all p { white-space: pre-wrap; margin-bottom: .9em; }
+.ar-mlab { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #b45309; margin-bottom: 4px; }
+.ar-whole { font-size: calc(var(--ar-fs) * .7); line-height: 1.75; } .ar-whole p { margin: 0 0 .7em; } .ar-whole p[lang="hi"], .ar-whole h4[lang="hi"] { font-family: var(--font-deva); }
+.ar-whole h4 { margin: .6em 0 .3em; font-size: 1.05em; color: var(--ar-ink); }
+.ar-reader.t-dark .ar-sec, .ar-reader.t-dark .ar-mlab { color: #fbbf24; }
+@media (max-width: 640px) { .ar-vcard { padding: 12px 12px; border-radius: 12px; } .ar-mean { padding: 8px 10px; } }

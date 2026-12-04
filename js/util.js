@@ -3,7 +3,7 @@
   'use strict';
   const ED = (window.ED = window.ED || {});
   const U = (ED.util = {});
-  ED.VERSION = '1.26.12';
+  ED.VERSION = '1.26.13';
 
   /* ---------------- environment ---------------- */
   ED.env = {

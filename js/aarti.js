@@ -105,22 +105,132 @@
       '<div class="ar-empty"><span aria-hidden="true">🪔</span><b>Your aartis and mantras, always at hand</b><p class="hint">Write them in Hindi and in English letters, with the meaning if you like — then open one to read it large during pooja, on the phone or the computer. Start with a few well-known ones, or write your own.</p></div>');
   };
 
+  /* 1.26.13: line the Hindi, the English letters and the meaning up verse by verse, however each was typed.
+     1) when the three are split into the same number of blank-line blocks, block i goes with block i;
+     2) otherwise each is cut into couplets (lines up to a closing ॥ / . / ! / ||, a line ending in । , ; carries on),
+        numbered verses (१. / 1.) are lined up by number and the rest in order; the meaning field's own copy of the
+        transliteration finds its English couplet by its words, so a "Meaning: …" line lands under the right verse;
+     3) otherwise null, and the reader shows the three one after the other. */
+  const ALIGN_DEV = '०१२३४५६७८९';
+  const aNum = s => String(s).replace(/[०-९]/g, d => ALIGN_DEV.indexOf(d));
+  const aBare = l => aNum(l).replace(/[\u{1F300}-\u{1FAFF}☀-➿️‍]/gu, '').trim();
+  const aWords = l => aBare(l).split(/\s+/).filter(Boolean).length;
+  const isLab = l => { const s = aBare(l);
+    return (/^\d{1,3}\s*[.)।:-]?(\s+\S.{0,70})?$/.test(s) && !/[,;।॥|]\s*$/.test(s) && aWords(s) <= 9)
+      || (/^[॥|]+[^॥|]*[॥|]+$/.test(s) && aWords(s.replace(/[॥|]/g, '')) <= 1)
+      || /^(doha|dohā|दोहा|chaupai|chaupaai|चौपाई|soratha|सोरठा|chhand|छंद|shloka|श्लोक)\s*[\d]*\s*[:.]?$/i.test(s); };
+  const labNo = heads => { for (let i = heads.length - 1; i >= 0; i--) { const m = aBare(heads[i]).match(/^(\d{1,3})\s*[.)।:-]?(\s|$)/); if (m && isLab(heads[i])) return +m[1]; } return 0; };
+  const closes = l => /(॥|\|\||[.!?])\s*(\d+\s*(॥|\|\|)?)?\s*$/.test(aBare(l));
+  const carries = l => /[,;:।|]\s*$/.test(aBare(l));
+  const MEAN = /^(meaning|अर्थ|भावार्थ|अनुवाद)\s*[:：–-]\s*/i;
+  const ALONE = /^[॥|]+([^॥|]*\S[^॥|]*)[॥|]+$/;   // ॥ जय श्री राम ॥ — a one-line verse
+  const couplets = (txt, mField) => {
+    const out = [], notes = []; let heads = [], cur = null, inMean = false, inNotes = false;
+    String(txt || '').replace(/\r/g, '').split('\n').forEach(raw => {
+      const l = raw.trim();
+      if (!l) { inMean = false; return; }
+      const m = l.match(MEAN);
+      if (m) { const u = out[out.length - 1]; if (u && mField) { u.me.push(l); inMean = true; } else notes.push(l); cur = null; return; }
+      if (inMean && !isLab(l)) { out[out.length - 1].me.push(l); return; }
+      inMean = false;
+      const prose = mField && aWords(l) > 16;
+      const alone = ALONE.test(aBare(l)) && aWords(aBare(l).replace(/[॥|]/g, '')) >= 2;
+      if (!prose && !isLab(l) && (alone || ((closes(l) || carries(l)) && aWords(l) >= 2))) {
+        if (!cur || alone) { cur = { heads, v: [], me: [], n: labNo(heads) }; heads = []; out.push(cur); inNotes = false; }
+        cur.v.push(l); if (alone || closes(l)) cur = null; return;
+      }
+      cur = null;
+      if (prose) { if (out.length && !heads.length && !inNotes) out[out.length - 1].after = (out[out.length - 1].after || []).concat(l); else { notes.push.apply(notes, heads.concat(l)); heads = []; inNotes = true; } return; }
+      heads.push(l);
+    });
+    if (heads.length) notes.push.apply(notes, heads);
+    return { list: out, notes };
+  };
+  const key = v => (v || []).join(' ').toLowerCase().replace(/[^a-zऀ-ॿ]+/g, '');
+  /* pair two couplet lists: numbered verses by number, the rest in order within each stretch between numbers */
+  const pairUp = (A, B) => {
+    const seg = L => { const g = new Map(); let k = 0; L.forEach(c => { if (c.n) k = c.n; const s = g.get(k) || []; s.push(c); g.set(k, s); }); return g; };
+    const ga = seg(A), gb = seg(B), keys = Array.from(new Set(Array.from(ga.keys()).concat(Array.from(gb.keys())))).sort((x, y) => x - y), out = [];
+    keys.forEach(k => { const a = ga.get(k) || [], b = gb.get(k) || []; for (let i = 0; i < Math.max(a.length, b.length); i++) out.push([a[i] || null, b[i] || null]); });
+    return out;
+  };
+  AR.align = x => {
+    const H = verses(x.hi), E = verses(x.en), M = verses(x.meaning), hasE = E.length > 0, hasM = M.length > 0, base = H.length ? H : E;
+    if (!base.length) return null;
+    const asLines = s => String(s || '').split('\n').map(t => t.trim()).filter(Boolean);
+    // 1) the blocks line up
+    if ((!H.length || !hasE || H.length === E.length) && (!hasM || M.length === base.length || M.length === 1 || base.length === 1)) {
+      const per = hasM && M.length === base.length;
+      const units = base.map((_, i) => ({ hi: asLines(H[i]), en: asLines(E[i]), me: per ? asLines(M[i]) : [], heads: [], eheads: [] }));
+      if (hasM && !per) units.push({ hi: [], en: [], me: asLines(x.meaning), heads: [], eheads: [], whole: 'meaning' });
+      return units;
+    }
+    // 2) couplets
+    const ch = couplets(x.hi), ce = couplets(x.en), cm = couplets(x.meaning, true);
+    const A = H.length ? ch.list : ce.list; if (A.length < 2) return null;
+    const pairs = H.length && hasE ? pairUp(ch.list, ce.list) : A.map(c => H.length ? [c, null] : [null, c]);
+    const units = pairs.map(([h, en]) => ({ hi: h ? h.v : [], en: en ? en.v : [], me: [], heads: h ? h.heads : [], eheads: en ? en.heads : [], after: (h && h.after || []).concat(en && en.after || []) }));
+    if (hasM) {
+      // meaning couplets find their verse by the words of the verse they repeat, else in order
+      const byKey = new Map(); units.forEach(u => { const k1 = key(u.en.length ? u.en : u.hi); if (k1 && !byKey.has(k1)) byKey.set(k1, u); });
+      let next = 0; const extra = [];
+      cm.list.forEach(c => {
+        let u = byKey.get(key(c.v));
+        if (!u && c.me.length) { while (next < units.length && units[next].me.length) next++; u = units[next]; }
+        if (u) { u.me = u.me.concat(c.me); if (c.heads.length) u.mheads = c.heads; if (c.after) u.after = (u.after || []).concat(c.after); next = Math.max(next, units.indexOf(u) + 1); }
+        else extra.push.apply(extra, c.heads.concat(c.v, c.me, c.after || []));
+      });
+      // short closing lines after the last explained verse (॥ जय श्री राम ॥ …) are kept together as one verse
+      let last = -1; units.forEach((u, i) => { if (u.me.length) last = i; });
+      const tail = units.slice(last + 1);
+      if (tail.length > 1 && tail.every(u => u.hi.length <= 1 && u.en.length <= 1)) units.splice(last + 1, tail.length, { hi: [].concat(...tail.map(u => u.hi)), en: [].concat(...tail.map(u => u.en)), me: [], heads: [].concat(...tail.map(u => u.heads)), eheads: [].concat(...tail.map(u => u.eheads)) });
+      const left = cm.notes.concat(extra);
+      if (!units.some(u => u.me.length)) return null;   // nothing could be placed: show the three one after the other
+      if (left.length) units.push({ hi: [], en: [], me: left, heads: [], eheads: [], whole: true });
+    }
+    return units;
+  };
+
   /* ---------------- the reading view ---------------- */
   let wake = null;
   const keepAwake = async on => { try { if (on && 'wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); else if (wake) { await wake.release(); wake = null; } } catch (err) { wake = null; } };
   AR.read = id => {
     const x = PD().texts.find(t => t.id === id); if (!x) return;
     const hasHi = !!String(x.hi || '').trim(), hasEn = !!String(x.en || '').trim(), hasM = !!String(x.meaning || '').trim();
-    const hasFull = hasHi && hasM && verses(x.meaning).length > 1;   // a meaning written verse by verse (blank line between), lined up with the Hindi verses
-    let mode = pref('mode') || 'both'; if (mode === 'full' && !hasFull) mode = 'both'; if (mode === 'both' && !(hasHi && hasEn)) mode = hasHi ? 'hi' : 'en'; if (mode === 'hi' && !hasHi) mode = 'en'; if (mode === 'en' && !hasEn) mode = 'hi';
+    const hasFull = hasHi && hasM;   // अर्थ सहित: each Hindi verse with its meaning (1.26.13)
+    const hasBoth = (hasHi ? 1 : 0) + (hasEn ? 1 : 0) + (hasM ? 1 : 0) >= 2;   // Both: Hindi, English letters and meaning, verse by verse (1.26.13)
+    let mode = pref('mode') || 'both'; if (mode === 'full' && !hasFull) mode = 'both'; if (mode === 'both' && !hasBoth) mode = hasHi ? 'hi' : 'en'; if (mode === 'hi' && !hasHi) mode = 'en'; if (mode === 'en' && !hasEn) mode = 'hi';
     let size = +pref('size') || 22, theme = pref('theme') || 'light';
     const isMantra = x.kind === 'mantra'; let keyH = null;
-    const modes = [['hi', 'हिन्दी', hasHi], ['en', 'English', hasEn], ['both', 'Both', hasHi && hasEn], ['full', 'अर्थ सहित', hasFull], ['meaning', 'Meaning', hasM]].filter(m => m[2]);
+    const modes = [['hi', 'हिन्दी', hasHi], ['en', 'English', hasEn], ['both', 'Both', hasBoth], ['full', 'अर्थ सहित', hasFull], ['meaning', 'Meaning', hasM]].filter(m => m[2]);
+    /* 1.26.13: Both = each verse in Hindi, then in English letters, then its meaning, one card per verse;
+       अर्थ सहित = Hindi and meaning. When the three cannot be lined up, they follow one another whole. */
+    const lng = l => /[\u0900-\u097F]/.test(l) ? 'hi' : 'en';
+    const meanHtml = (lines, tag) => '<div class="ar-mean"><span class="ar-mlab">' + tag + '</span>' + lines.map(l => { const t = l.replace(MEAN, ''); return '<p lang="' + lng(t) + '">' + e(t) + '</p>'; }).join('') + '</div>';
+    const mTag = lines => { const h = lines.some(l => /^(अर्थ|भावार्थ|अनुवाद)/.test(l) || lng(l) === 'hi'), en = lines.some(l => /^meaning/i.test(l) || lng(l) === 'en'); return h && en ? 'अर्थ · Meaning' : h ? 'अर्थ' : 'Meaning'; };
+    const lastLab = L => { for (let i = (L || []).length - 1; i >= 0; i--) if (isLab(L[i])) return L[i]; return ''; };
+    const unitHtml = (u, withEn) => {
+      if (u.whole) return '<section class="ar-u"><div class="ar-vcard ar-whole"><span class="ar-mlab">' + (u.whole === 'meaning' ? 'अर्थ · Meaning' : 'More') + '</span>' +
+        u.me.map(l => { const t = l.replace(MEAN, ''); return aWords(t) <= 8 && !/[.!?।॥,;:]\s*$/.test(aBare(t)) ? '<h4 lang="' + lng(t) + '">' + e(t) + '</h4>' : '<p lang="' + lng(t) + '">' + e(t) + '</p>'; }).join('') + '</div></section>';
+      const secs = (u.heads || []).filter(l => !isLab(l)).map(l => '<h3 class="ar-sec" lang="' + lng(l) + '">' + e(l) + '</h3>').join('') +
+        (withEn || !hasHi ? (u.eheads || []).filter(l => !isLab(l)).map(l => '<p class="ar-sec ar-sec-en" lang="en">' + e(l) + '</p>').join('') : '');
+      const lab = lastLab(u.mheads) || lastLab(u.eheads) || lastLab(u.heads);
+      const en = withEn || !u.hi.length ? u.en : [];
+      const me = u.me.concat(u.after || []);
+      if (!u.hi.length && !en.length && !me.length) return secs ? '<section class="ar-u">' + secs + '</section>' : '';
+      return '<section class="ar-u">' + secs + '<div class="ar-vcard">' + (lab ? '<p class="ar-lab">' + e(lab) + '</p>' : '') +
+        (u.hi.length ? '<p class="ar-hi" lang="hi">' + e(u.hi.join('\n')) + '</p>' : '') +
+        (en.length ? '<p class="ar-tr' + (u.hi.length ? '' : ' solo') + '" lang="en">' + e(en.join('\n')) + '</p>' : '') +
+        (me.length ? meanHtml(me, mTag(me)) : '') + '</div></section>';
+    };
+    const stacked = withEn => [[hasHi, 'हिन्दी', 'hi', x.hi], [withEn && hasEn, 'English', 'en', x.en], [hasM, 'अर्थ · Meaning', 'me', x.meaning]].filter(z => z[0])
+      .map(z => '<section class="ar-u"><h3 class="ar-sec">' + z[1] + '</h3><div class="ar-vcard">' + (z[2] === 'me' ? '<div class="ar-mean ar-mean-all">' + verses(z[3]).map(v => '<p lang="' + lng(v) + '">' + e(v) + '</p>').join('') + '</div>'
+        : verses(z[3]).map(v => '<p class="' + (z[2] === 'hi' ? 'ar-hi' : 'ar-tr solo') + '" lang="' + z[2] + '">' + e(v) + '</p>').join('')) + '</div></section>').join('');
+    const trio = withEn => { let U = null; try { U = AR.align(x); } catch (err) { U = null; } return U ? U.map(u => unitHtml(u, withEn)).join('') : stacked(withEn); };
     const draw = () => {
-      const H = verses(x.hi), E = verses(x.en), n = Math.max(H.length, E.length);
-      if (mode === 'full') { const M = verses(x.meaning); let o = ''; for (let i = 0; i < Math.max(H.length, M.length); i++) o += '<div class="ar-pair ar-full">' + (H[i] ? '<p class="ar-hi" lang="hi">' + e(H[i]) + '</p>' : '') + (E[i] ? '<p class="ar-en" lang="en">' + e(E[i]) + '</p>' : '') + (M[i] ? '<div class="ar-m">' + M[i].split('\n').map(l => '<p' + (/[\u0900-\u097F]/.test(l) ? ' lang="hi"' : ' lang="en"') + '>' + e(l) + '</p>').join('') + '</div>' : '') + '</div>'; return o; }
+      const H = verses(x.hi), E = verses(x.en);
+      if (mode === 'full' || mode === 'both') return trio(mode === 'both');
       if (mode === 'meaning') return '<div class="ar-meaning">' + e(x.meaning).replace(/\n/g, '<br>') + '</div>';
-      if (mode === 'both') { let o = ''; for (let i = 0; i < n; i++) o += '<div class="ar-pair"><p class="ar-hi" lang="hi">' + e(H[i] || '') + '</p><p class="ar-en" lang="en">' + e(E[i] || '') + '</p></div>'; return o; }
       return (mode === 'hi' ? H : E).map(v => '<p class="ar-' + mode + '" lang="' + mode + '">' + e(v) + '</p>').join('');
     };
     const k = U.today(), T0 = () => (PD().japa[k] || {})[x.id] || 0;
