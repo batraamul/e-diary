@@ -476,6 +476,7 @@
         '<h2 class="pg-title">' + e(U.MONTHS[mo - 1] + ' ' + y) + '</h2>' +
         '<button type="button" class="cp-arrow" data-act="fin-month" data-dir="1" aria-label="Next month">' + ED.icon('chevR') + '</button></div>' +
         '<div class="fin-tools"><button type="button" class="btn small primary" data-act="fin-add">' + ED.icon('plus') + 'Add record</button>' +
+        (ED.voiceExp ? '<button type="button" class="btn small" data-act="vx-open" title="Expenses from the voice-command app (JSON file, a folder or Google Drive)">🎙 Voice</button>' : '') +
         '<button type="button" class="icon-btn" data-act="fin-menu" aria-label="Finance menu" title="More">' + ED.icon('more') + '</button></div></div>' +
         '<div class="st-scroll scroll" data-keep-scroll="fin-left">' + tiles +
         '<div class="fin-listh"><h3 class="gh">Records</h3>' + filt + '</div>' +
@@ -716,6 +717,7 @@
   };
   A['fin-menu'] = el => ED.ui.menu(el, [
     { label: 'Import records (bank statement .csv / .xlsx)…', icon: 'upload', onClick: () => FN.importFile() },
+    { label: 'Expenses from the voice app (.json)…', icon: 'upload', onClick: () => ED.voiceExp ? ED.voiceExp.open() : null },
     { label: 'Export all records (.csv for Excel)', icon: 'download', onClick: () => FN.exportCSV() },
     { sep: true },
     { label: 'Currency: ' + (S().currency || 'INR') + '…', icon: 'wallet', onClick: async () => {

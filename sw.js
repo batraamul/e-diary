@@ -90,6 +90,7 @@ const ASSETS = [
   './js/studyplus.js',
   './js/visibility.js',
   './js/marketvals.js',
+  './js/voiceexp.js',
   './js/studyadjust.js',
   './js/aarti.js',
   './js/studyedit.js',
