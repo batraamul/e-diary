@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.14';   // 1.26.14 — Finance: expenses from the Expense Voice phone app (.json upload, folder or Google Drive pick-up), add-only
+const VERSION = 'e-diary-1.26.15';   // 1.26.15 — family birthdays: a decorated diary on the day (Settings → Birthdays)
 const ASSETS = [
   './',
   './index.html',
@@ -97,6 +97,7 @@ const ASSETS = [
   './js/roadmap.js',
   './js/wmimages.js',
   './js/watermark.js',
+  './js/birthdays.js',
   './js/luckdrive.js',
   './js/manifest.js',
   './js/letters.js',

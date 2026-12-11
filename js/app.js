@@ -222,6 +222,7 @@
       L.innerHTML = safe('left', () => v.left());
       R.innerHTML = safe('right', () => v.right());
       if (ED.watermark) { try { ED.watermark.paint(v.id); } catch (err) { console.warn('[e-diary] picture of the day', err); } }
+      if (ED.birthdays) { try { ED.birthdays.paint(v.id); } catch (err) { console.warn('[e-diary] birthdays', err); } }   // 1.26.15
       this.restoreScroll();
       mounted = v;
       if (v.mount) { try { v.mount(L, R); } catch (err) { console.error('[e-diary] mount ' + v.id, err); ED.lastRenderError = (err && err.message) || String(err); } }

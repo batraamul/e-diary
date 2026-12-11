@@ -126,6 +126,7 @@
     out.ideal = nested('ideal', ['blocks'], { months: 1 }) || undefined;
     // 1.22: Dreams; the watch list sits in lists (watch)
     out.dreams = nested('dreams', ['list']) || undefined;
+    out.birthdays = nested('birthdays', ['list']) || undefined;   // 1.26.15
     // 1.24: the long-term study roadmap; letter service settings (letters themselves are inside the encrypted vault)
     out.roadmap = nested('roadmap', ['subjects']) || undefined;
     out.luck = nested('luck', ['pics'], { drive: 1, fix: 1 }) || undefined;

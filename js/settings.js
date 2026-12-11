@@ -8,7 +8,7 @@
   const sw = (id, on, label, hint) => '<div class="set-row"><label class="switch" for="' + id + '"><input id="' + id + '" type="checkbox"' + (on ? ' checked' : '') + '><span class="track"></span><span>' + e(label) + '</span></label>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
 
   const TABS = [
-    ['general', 'General', 'gear'], ['look', 'Appearance', 'palette'], ['pages', 'Pages & parts', 'eye'], ['categories', 'Categories', 'list'], ['weather', 'Weather & Quotes', 'wPartly'],
+    ['general', 'General', 'gear'], ['look', 'Appearance', 'palette'], ['pages', 'Pages & parts', 'eye'], ['birthdays', 'Birthdays', 'star'], ['categories', 'Categories', 'list'], ['weather', 'Weather & Quotes', 'wPartly'],
     ['reminders', 'Reminders', 'bell'], ['gcal', 'Google Calendar', 'calendar'], ['data', 'Backup & Sync', 'cloud'], ['lock', 'Password lock', 'lock'], ['help', 'Install & Help', 'help'],
   ];
 
@@ -110,6 +110,8 @@
     },
 
     /* ---------------- Google Calendar (js/gcal.js) ---------------- */
+    tab_birthdays() { return ED.birthdays ? ED.birthdays.settingsHtml() : ''; },   // 1.26.15 (js/birthdays.js)
+    bind_birthdays(b) { if (ED.birthdays) ED.birthdays.bindSettings(b); },
     tab_pages() { return ED.visibility ? ED.visibility.settingsHtml() : ''; },   // 1.22 (js/visibility.js)
     bind_pages(b) { if (ED.visibility) ED.visibility.bindSettings(b); },
     tab_gcal() { return ED.gcal ? ED.gcal.settingsHtml() : ''; },
