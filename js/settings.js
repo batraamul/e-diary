@@ -8,7 +8,7 @@
   const sw = (id, on, label, hint) => '<div class="set-row"><label class="switch" for="' + id + '"><input id="' + id + '" type="checkbox"' + (on ? ' checked' : '') + '><span class="track"></span><span>' + e(label) + '</span></label>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
 
   const TABS = [
-    ['general', 'General', 'gear'], ['look', 'Appearance', 'palette'], ['pages', 'Pages & parts', 'eye'], ['birthdays', 'Birthdays', 'star'], ['categories', 'Categories', 'list'], ['weather', 'Weather & Quotes', 'wPartly'],
+    ['general', 'General', 'gear'], ['look', 'Appearance', 'palette'], ['pages', 'Pages & parts', 'eye'], ['birthdays', 'Special days', 'star'], ['categories', 'Categories', 'list'], ['weather', 'Weather & Quotes', 'wPartly'],
     ['reminders', 'Reminders', 'bell'], ['gcal', 'Google Calendar', 'calendar'], ['data', 'Backup & Sync', 'cloud'], ['lock', 'Password lock', 'lock'], ['help', 'Install & Help', 'help'],
   ];
 

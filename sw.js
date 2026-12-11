@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.15';   // 1.26.15 — family birthdays: a decorated diary on the day (Settings → Birthdays)
+const VERSION = 'e-diary-1.26.16';   // 1.26.16 — special days: birthdays, anniversaries, Hindu, Sikh, Christian, Islamic, Jain/Buddhist festivals and national days, 26 looks
 const ASSETS = [
   './',
   './index.html',

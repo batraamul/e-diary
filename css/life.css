@@ -951,7 +951,7 @@ tr.st-clash::after { display: none; }
 .bd-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
 .bd-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; }
 .bd-list li > div:nth-child(2) { flex: 1; min-width: 0; }
-.bd-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--bd); flex: none; }
+.bd-dot { width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--bd) 22%, transparent); border: 2px solid var(--bd); flex: none; display: grid; place-items: center; font-size: 16px; }
 .bd-li-acts { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .bd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; }
 .bd-form label { display: grid; gap: 4px; font-size: 13px; }
@@ -961,3 +961,27 @@ tr.st-clash::after { display: none; }
 .bd-col { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
 .bd-col.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper) inset; }
 .bd-colors input[type="color"] { width: 32px; height: 26px; padding: 0; border: 0; background: none; }
+
+/* 1.26.15 — special days: festivals, kinds and more looks */
+.bd-b-h.more { font-size: 16px; }
+.bd-form .bd-r, .bd-form .bd-only-person { display: none; }
+.bd-form[data-rule="yearly"] .bd-r-yearly, .bd-form[data-rule="once"] .bd-r-once, .bd-form[data-rule="hindu"] .bd-r-hindu, .bd-form[data-rule="easter"] .bd-r-easter { display: grid; }
+.bd-form[data-rule="yearly"] .bd-chk.bd-r-yearly { display: flex; }
+.bd-form[data-rule="tithi"] .bd-r-tithi { display: grid; }
+.bd-form[data-kind="birthday"] .bd-only-person, .bd-form[data-kind="anniversary"] .bd-only-person { display: grid; }
+.bd-tithi { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.bd-col-auto { background: var(--paper); border: 2px dashed var(--rule-strong) !important; font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.bd-col-auto.on { border-style: solid !important; border-color: var(--ink) !important; }
+.bd-presets { display: grid; gap: 6px; margin-bottom: 8px; }
+.bd-pgrp { border: 1px solid var(--rule); border-radius: 10px; padding: 6px 10px; }
+.bd-pgrp > summary { cursor: pointer; font-weight: 600; }
+.bd-pchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 4px; align-items: center; }
+.bd-pchip { cursor: pointer; border: 1px solid var(--rule-strong); background: var(--paper); border-radius: 999px; padding: 4px 10px; font-size: 13px; color: var(--ink); }
+.bd-pchip:hover:not([disabled]) { border-color: var(--accent); }
+.bd-pchip.on, .bd-pchip[disabled] { opacity: .55; cursor: default; }
+.pg-bd .bd-side text { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Noto Sans Gurmukhi", "Nirmala UI", var(--font-deva, serif); font-weight: 700; }
+.bd-f-snow i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 4px rgba(120, 160, 200, .6); }
+.bd-f-petals i { width: 10px; height: 16px; border-radius: 60% 0 60% 0; }
+.bd-f-colours i { width: 26px; height: 26px; border-radius: 50%; opacity: .75; filter: blur(1px); }
+.bd-f-tricolour i { width: 9px; height: 14px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.bd-f-stars i { width: auto; height: auto; background: none !important; font-size: 18px; line-height: 1; text-shadow: 0 0 6px rgba(255, 200, 80, .8); }
