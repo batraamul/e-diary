@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.1';   // 1.26.17.1 — Shivaratri: bel patra and bhasma fall (no trishul or ॐ)
+const VERSION = 'e-diary-1.26.17.2';   // 1.26.17.2 — Navratri day 1 on a kshaya Pratipada, no ॐ falls, 25 more falls, Shraddh and more Hindu days
 const ASSETS = [
   './',
   './index.html',

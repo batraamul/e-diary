@@ -44,11 +44,11 @@
     { id: 'ganesh', label: '🌺 Ganesh Chaturthi', emo: '🌺', garland: 'marigold', side: 'glyphs', g: ['ॐ', '🌺', '🪔', '🍬', '🔔'], fall: 'ganesh', color: '#f97316' },
     { id: 'shiva', label: '🔱 Shivaratri — Shiva', emo: '🔱', garland: 'leaves', side: 'glyphs', g: ['🔱', 'ॐ', '🌙', '🪔', '🌿'], fall: 'belpatra', color: '#3b82f6' },
     { id: 'ram', label: '🏹 Ram Navami / Hanuman Jayanti', emo: '🚩', garland: 'marigold', side: 'glyphs', g: ['🚩', '🏹', 'ॐ', '🪔', '🌼'], fall: 'ramleaf', color: '#f97316' },
-    { id: 'rakhi', label: '🧵 Raksha Bandhan / Bhai Dooj', emo: '🧵', garland: 'bunting', side: 'glyphs', g: ['🧵', '🎁', '🍬', '🪔', '💛'], fall: 'flowers', color: '#e11d48' },
+    { id: 'rakhi', label: '🧵 Raksha Bandhan / Bhai Dooj', emo: '🧵', garland: 'bunting', side: 'glyphs', g: ['🧵', '🎁', '🍬', '🪔', '💛'], fall: 'rakhi', color: '#e11d48' },
     { id: 'teej', label: '🌙 Karva Chauth / Teej', emo: '🌙', garland: 'lights', side: 'glyphs', g: ['🌙', '🪔', '💍', '🌺', '✨'], fall: 'diyas', color: '#be123c' },
     { id: 'basant', label: '🪁 Basant Panchami — Maa Saraswati, kites & books', emo: '🪁', garland: 'marigold', side: 'glyphs', g: ['🪁', '📚', '🪷', '🌼', '🪁'], fall: 'basant', color: '#eab308' },
-    { id: 'chhath', label: '🌅 Chhath / Sankranti — sun', emo: '🌅', garland: 'marigold', side: 'glyphs', g: ['🌅', '☀️', '🪔', '🌾', '🌼'], fall: 'petals', color: '#f59e0b' },
-    { id: 'lohri', label: '🔥 Lohri / Baisakhi / harvest', emo: '🔥', garland: 'bunting', side: 'glyphs', g: ['🔥', '🌾', '🪁', '🥁', '🍿'], fall: 'kites', color: '#ea580c' },
+    { id: 'chhath', label: '🌅 Chhath / Sankranti — sun', emo: '🌅', garland: 'marigold', side: 'glyphs', g: ['🌅', '☀️', '🪔', '🌾', '🌼'], fall: 'sun', color: '#f59e0b' },
+    { id: 'lohri', label: '🔥 Lohri / Baisakhi / harvest', emo: '🔥', garland: 'bunting', side: 'glyphs', g: ['🔥', '🌾', '🪁', '🥁', '🍿'], fall: 'lohri', color: '#ea580c' },
     { id: 'gurpurab', label: 'ੴ Gurpurab — Sikh festivals', emo: 'ੴ', garland: 'marigold', side: 'glyphs', g: ['ੴ', '🪔', '🌼', '🙏', '✨'], fall: 'flowers', color: '#f97316' },
     { id: 'christmas', label: '🎄 Christmas', emo: '🎄', garland: 'lights', side: 'glyphs', g: ['🎄', '⭐', '🎁', '🔔', '⛄'], fall: 'snow', color: '#16a34a' },
     { id: 'easter', label: '🐣 Easter / Good Friday', emo: '✝️', garland: 'bunting', side: 'glyphs', g: ['✝️', '🐣', '🌷', '🥚', '🕊️'], fall: 'flowers', color: '#a855f7' },
@@ -56,15 +56,31 @@
     { id: 'buddha', label: '🪷 Buddha / Mahavir Jayanti — lotus', emo: '🪷', garland: 'leaves', side: 'glyphs', g: ['🪷', '☸️', '🪔', '🕊️', '🌸'], fall: 'lotus', color: '#d97706' },
     { id: 'newyear', label: '🎆 New Year — fireworks', emo: '🎆', garland: 'stars', side: 'glyphs', g: ['🎆', '🎇', '🥂', '🎉', '✨'], fall: 'heavysnow', color: '#6366f1' },
     { id: 'tricolour', label: '🇮🇳 National days — tricolour', emo: '🕊️', garland: 'tricolour', side: 'flag', fall: 'tricolour', color: '#f97316' },
+    { id: 'shradh', label: '🙏 Shraddh / Pitru Paksha — remembrance', emo: '🙏', garland: 'leaves', side: 'diyas', fall: 'shradh', color: '#78716c' },
+    { id: 'lakshmi', label: '🪙 Dhanteras / Lakshmi — coins & lotus', emo: '🪷', garland: 'lights', side: 'diyas', fall: 'coins', color: '#d4a017' },
+    { id: 'tulsi', label: '🌿 Tulsi Vivah / Ekadashi — tulsi', emo: '🌿', garland: 'leaves', side: 'glyphs', g: ['🌿', '🪔', '🪷', '🌼', '🙏'], fall: 'tulsi', color: '#15803d' },
+    { id: 'ganga', label: '🌊 Ganga / Kartik Purnima / Dev Deepawali', emo: '🌊', garland: 'lights', side: 'diyas', fall: 'ganga', color: '#0284c7' },
+    { id: 'purnima', label: '🌕 Purnima — full moon', emo: '🌕', garland: 'stars', side: 'glyphs', g: ['🌕', '⭐', '🪔', '🥛', '✨'], fall: 'moon', color: '#6366f1' },
+    { id: 'karva', label: '🌙 Karva Chauth — moon & sindoor', emo: '🌙', garland: 'lights', side: 'glyphs', g: ['🌙', '🪔', '💍', '🌺', '✨'], fall: 'sindoor', color: '#be123c' },
+    { id: 'harvest', label: '🌾 Baisakhi / Pongal / Bihu — harvest', emo: '🌾', garland: 'bunting', side: 'glyphs', g: ['🌾', '🥁', '🪁', '☀️', '🌼'], fall: 'harvest', color: '#ca8a04' },
+    { id: 'onam', label: '🌼 Onam — pookalam', emo: '🌼', garland: 'marigold', side: 'glyphs', g: ['🌼', '🛶', '🍌', '🪔', '🏵️'], fall: 'onam', color: '#ca8a04' },
+    { id: 'puja', label: '🏺 Puja — kalash, akshat & shubh-labh', emo: '🏺', garland: 'marigold', side: 'diyas', fall: 'kalash', color: '#ea580c' },
     { id: 'party', label: '🎉 Celebration — any event', emo: '🎉', garland: 'bunting', side: 'glyphs', g: ['🎉', '🎊', '🥳', '🎁', '🎈'], fall: 'confetti', color: '#8b5cf6' },
   ];
   const TH = id => B.THEMES.find(t => t.id === id) || B.THEMES[0];
   // what falls when you celebrate (each look has its own; Settings can choose another for any day)
   B.FALLS = [['confetti', '🎊 Confetti'], ['fireworks', '🎆 Fireworks / firecrackers'], ['colours', '🎨 Holi colours (gulal)'], ['belpatra', '🌿 Bel patra and bhasma (Shiva)'],
-    ['ramleaf', '🍃 Sacred leaves with “राम”'], ['mata', '🌺 Mata: flowers, leaves with symbols, diya'], ['rain', '⛈️ Rain with lightning'], ['ganesh', '🌺 Hibiscus, durva and ॐ (Ganesh)'],
+    ['ramleaf', '🍃 Sacred leaves with “राम”'], ['mata', '🌺 Mata: flowers, leaves with symbols, diya'], ['rain', '⛈️ Rain with lightning'], ['ganesh', '🌺 Hibiscus, durva and modak (Ganesh)'],
     ['flowers', '🌸 Flowers'], ['petals', '🌼 Marigold petals'], ['roses', '🌹 Rose petals & hearts'], ['lotus', '🪷 Lotus petals'], ['diyas', '🪔 Floating lit diyas'],
-    ['om', 'ॐ Om and swastik'], ['basant', '🪁 Basant: flying kites, Saraswati\'s flowers and books'], ['kites', '🪁 Flying kites'], ['snow', '❄️ Snow'], ['heavysnow', '🌨️ Heavy snowfall'], ['stars', '⭐ Stars'], ['hearts', '❤️ Hearts'],
-    ['balloons', '🎈 Balloons rising'], ['tricolour', '🇮🇳 Tricolour confetti']];
+    ['kalash', '🏺 Kalash, mango leaves with शुभ-लाभ and akshat'], ['basant', '🪁 Basant: flying kites, Saraswati\'s flowers and books'], ['kites', '🪁 Flying kites'], ['snow', '❄️ Snow'], ['heavysnow', '🌨️ Heavy snowfall'], ['stars', '⭐ Stars'], ['hearts', '❤️ Hearts'],
+    ['balloons', '🎈 Balloons rising'], ['tricolour', '🇮🇳 Tricolour confetti'],
+    ['shradh', '🙏 Shraddh: kusha, til, tulsi and water for tarpan'], ['tulsi', '🌿 Tulsi leaves and manjari'], ['peacock', '🦚 Peacock feathers, flute and makhan (Krishna)'],
+    ['modak', '🍡 Modaks and durva (Ganesh)'], ['coins', '🪙 Gold coins and lotus (Lakshmi, Dhanteras)'], ['akshat', '🍚 Akshat, kumkum and haldi'], ['sindoor', '🔴 Sindoor and red flowers (Teej, Karva Chauth)'],
+    ['moon', '🌕 Moonlight and stars (Purnima, Karva Chauth, Eid)'], ['sun', '☀️ Sun and arghya water (Chhath, Sankranti)'], ['lohri', '🔥 Bonfire sparks, rewri, peanuts and popcorn (Lohri)'],
+    ['harvest', '🌾 Wheat and sugarcane (Baisakhi, Pongal)'], ['ganga', '🌊 Ganga: water and floating diyas'], ['lanterns', '🏮 Sky lanterns rising'], ['sweets', '🍬 Sweets: ladoo, jalebi'],
+    ['rakhi', '🧵 Rakhis and sweets'], ['onam', '🌼 Pookalam flower petals (Onam)'], ['rangoli', '🎨 Rangoli colours'], ['gold', '✨ Golden glitter'], ['gifts', '🎁 Gifts'],
+    ['butterflies', '🦋 Butterflies'], ['bubbles', '🫧 Bubbles'], ['leaves', '🍂 Autumn leaves'], ['doves', '🕊️ Doves (peace)'], ['music', '🎵 Music notes and dhol']];
+  const FALLID = f => f === 'om' ? 'kalash' : f;                       // the old “Om and swastik” choice (1.26.17.2: ॐ never falls)
   // the nine forms of the Devi, one for each day of Navratri: [name, symbol]
   B.NAVDURGA = [['Shailaputri', '⛰️'], ['Brahmacharini', '📿'], ['Chandraghanta', '🔔'], ['Kushmanda', '☀️'], ['Skandamata', '🪷'], ['Katyayani', '⚔️'], ['Kalaratri', '🌑'], ['Mahagauri', '🕊️'], ['Siddhidatri', '🌺']];
   const navDay = k => { const p = ED.panchang ? ED.panchang.day(k) : null; return p && p.navratriDay ? p.navratriDay : 0; };
@@ -77,24 +93,45 @@
     'Dussehra', 'Karva Chauth', 'Ahoi Ashtami', 'Raksha Bandhan', 'Krishna Janmashtami', 'Ganesh Chaturthi', 'Anant Chaturdashi', 'Maha Shivaratri', 'Ram Navami', 'Hanuman Jayanti', 'Chhath Puja',
     'Vasant Panchami', 'Akshaya Tritiya', 'Guru Purnima', 'Hariyali Teej', 'Kajari Teej', 'Hartalika Teej', 'Nag Panchami', 'Sharad Purnima', 'Kartik Purnima', 'Guru Nanak Jayanti', 'Dev Deepawali',
     'Dev Uthani Ekadashi', 'Tulsi Vivah', 'Gita Jayanti', 'Buddha Purnima', 'Vat Savitri Vrat', 'Ganga Dussehra', 'Jagannath Rath Yatra', 'Gudi Padwa', 'Ugadi', 'Makar Sankranti', 'Pongal', 'Lohri',
-    'Baisakhi', 'Magha Purnima', 'Mauni Amavasya', 'Pitru Paksha begins', 'Dattatreya Jayanti', 'Kabir Jayanti'];
+    'Baisakhi', 'Magha Purnima', 'Mauni Amavasya', 'Pitru Paksha begins', 'Dattatreya Jayanti', 'Kabir Jayanti',
+    'Pitru Paksha', 'Sarva Pitru Amavasya', 'Cheti Chand', 'Gangaur', 'Mahavir Jayanti', 'Parshuram Jayanti', 'Ganga Saptami', 'Sita Navami', 'Narasimha Jayanti', 'Mahesh Navami', 'Vat Purnima',
+    'Chaturmas begins', 'Balarama Jayanti', 'Rishi Panchami', 'Radha Ashtami', 'Durga Saptami', 'Valmiki Jayanti', 'Gopashtami', 'Amla Navami', 'Vaikuntha Chaturdashi', 'Kalabhairav Jayanti',
+    'Vivah Panchami', 'Ratha Saptami', 'Bhishma Ashtami', 'Guru Ravidas Jayanti', 'Rang Panchami', 'Sheetala Ashtami', 'Onam', 'Vishwakarma Puja', 'Vishu', 'Bohag Bihu', 'Magh Bihu', 'Paush Purnima'];
   const PAK = ['Shukla', 'Krishna'];
   // ready-made special days: [name, kind, rule, value, theme, banner heading]
   B.PRESETS = [
     ['Hindu festivals', [
-      ['Diwali', 'festival', 'hindu', 'Diwali', 'diwali', 'शुभ दीपावली — Happy Diwali!'], ['Dhanteras', 'festival', 'hindu', 'Dhanteras', 'diwali'], ['Govardhan Puja', 'religious', 'hindu', 'Govardhan Puja', 'krishna'],
+      ['Diwali', 'festival', 'hindu', 'Diwali', 'diwali', 'शुभ दीपावली — Happy Diwali!'], ['Dhanteras', 'festival', 'hindu', 'Dhanteras', 'lakshmi'], ['Govardhan Puja', 'religious', 'hindu', 'Govardhan Puja', 'krishna'],
       ['Bhai Dooj', 'festival', 'hindu', 'Bhai Dooj', 'rakhi'], ['Holi', 'festival', 'hindu', 'Holi', 'holi'], ['Holika Dahan', 'religious', 'hindu', 'Holika Dahan', 'lohri'],
       ['Navratri (Sharad)', 'religious', 'hindu', 'Sharad Navratri begins', 'navratri'], ['Navratri (Chaitra)', 'religious', 'hindu', 'Chaitra Navratri begins', 'navratri'],
-      ['Durga Ashtami', 'religious', 'hindu', 'Durga Ashtami', 'navratri'], ['Dussehra', 'festival', 'hindu', 'Dussehra', 'dussehra'], ['Karva Chauth', 'religious', 'hindu', 'Karva Chauth', 'teej'],
+      ['Durga Ashtami', 'religious', 'hindu', 'Durga Ashtami', 'navratri'], ['Dussehra', 'festival', 'hindu', 'Dussehra', 'dussehra'], ['Karva Chauth', 'religious', 'hindu', 'Karva Chauth', 'karva'],
       ['Raksha Bandhan', 'festival', 'hindu', 'Raksha Bandhan', 'rakhi'], ['Janmashtami', 'religious', 'hindu', 'Krishna Janmashtami', 'krishna'], ['Ganesh Chaturthi', 'religious', 'hindu', 'Ganesh Chaturthi', 'ganesh'],
       ['Maha Shivaratri', 'religious', 'hindu', 'Maha Shivaratri', 'shiva'], ['Ram Navami', 'religious', 'hindu', 'Ram Navami', 'ram'], ['Hanuman Jayanti', 'religious', 'hindu', 'Hanuman Jayanti', 'ram'],
       ['Chhath Puja', 'religious', 'hindu', 'Chhath Puja', 'chhath'], ['Basant Panchami (Saraswati Puja)', 'religious', 'hindu', 'Vasant Panchami', 'basant', 'ॐ ऐं सरस्वत्यै नमः — Happy Basant Panchami!'], ['Guru Purnima', 'religious', 'hindu', 'Guru Purnima', 'diyas'],
       ['Hariyali Teej', 'religious', 'hindu', 'Hariyali Teej', 'teej'], ['Makar Sankranti', 'festival', 'hindu', 'Makar Sankranti', 'chhath'], ['Lohri', 'festival', 'hindu', 'Lohri', 'lohri'],
-      ['Akshaya Tritiya', 'religious', 'hindu', 'Akshaya Tritiya', 'diyas'], ['Sharad Purnima', 'religious', 'hindu', 'Sharad Purnima', 'stars'],
+      ['Akshaya Tritiya', 'religious', 'hindu', 'Akshaya Tritiya', 'lakshmi'], ['Sharad Purnima', 'religious', 'hindu', 'Sharad Purnima', 'purnima'],
+      ['Narak Chaturdashi (Chhoti Diwali)', 'festival', 'hindu', 'Narak Chaturdashi', 'diwali'], ['Gudi Padwa / Hindu New Year', 'festival', 'hindu', 'Gudi Padwa', 'puja', 'नव संवत्सर की शुभकामनाएँ — Happy Hindu New Year!'],
+      ['Onam', 'festival', 'hindu', 'Onam', 'onam', 'Happy Onam!'], ['Pongal', 'festival', 'hindu', 'Pongal', 'harvest'], ['Rang Panchami', 'festival', 'hindu', 'Rang Panchami', 'holi'],
+      ['Kartik Purnima / Dev Deepawali', 'religious', 'hindu', 'Dev Deepawali', 'ganga'], ['Vishwakarma Puja', 'religious', 'hindu', 'Vishwakarma Puja', 'puja'],
+    ]],
+    ['Hindu vrats, jayantis & Shraddh', [
+      ['Pitru Paksha (Shraddh) — all 16 days', 'religious', 'hindu', 'Pitru Paksha', 'shradh', 'पितृ पक्ष — श्रद्धा से स्मरण 🙏'], ['Sarva Pitru Amavasya (Mahalaya)', 'religious', 'hindu', 'Sarva Pitru Amavasya', 'shradh', 'सर्व पितृ अमावस्या — पितृ देवो भव 🙏'],
+      ['Dev Uthani Ekadashi', 'religious', 'hindu', 'Dev Uthani Ekadashi', 'tulsi'], ['Tulsi Vivah', 'religious', 'hindu', 'Tulsi Vivah', 'tulsi'], ['Ganga Dussehra', 'religious', 'hindu', 'Ganga Dussehra', 'ganga'],
+      ['Ahoi Ashtami', 'religious', 'hindu', 'Ahoi Ashtami', 'teej'], ['Hartalika Teej', 'religious', 'hindu', 'Hartalika Teej', 'karva'], ['Kajari Teej', 'religious', 'hindu', 'Kajari Teej', 'teej'],
+      ['Gangaur', 'religious', 'hindu', 'Gangaur', 'karva'], ['Vat Savitri Vrat', 'religious', 'hindu', 'Vat Savitri Vrat', 'karva'], ['Nag Panchami', 'religious', 'hindu', 'Nag Panchami', 'puja'],
+      ['Anant Chaturdashi', 'religious', 'hindu', 'Anant Chaturdashi', 'ganesh'], ['Jagannath Rath Yatra', 'festival', 'hindu', 'Jagannath Rath Yatra', 'flowers'], ['Radha Ashtami', 'religious', 'hindu', 'Radha Ashtami', 'krishna'],
+      ['Gopashtami', 'religious', 'hindu', 'Gopashtami', 'krishna'], ['Sita Navami', 'religious', 'hindu', 'Sita Navami', 'ram'], ['Vivah Panchami', 'religious', 'hindu', 'Vivah Panchami', 'ram'],
+      ['Valmiki Jayanti', 'religious', 'hindu', 'Valmiki Jayanti', 'ram'], ['Parshuram Jayanti', 'religious', 'hindu', 'Parshuram Jayanti', 'diyas'], ['Narasimha Jayanti', 'religious', 'hindu', 'Narasimha Jayanti', 'diyas'],
+      ['Gita Jayanti', 'religious', 'hindu', 'Gita Jayanti', 'diyas'], ['Dattatreya Jayanti', 'religious', 'hindu', 'Dattatreya Jayanti', 'diyas'], ['Kalabhairav Jayanti', 'religious', 'hindu', 'Kalabhairav Jayanti', 'shiva'],
+      ['Mahesh Navami', 'religious', 'hindu', 'Mahesh Navami', 'shiva'], ['Rishi Panchami', 'religious', 'hindu', 'Rishi Panchami', 'tulsi'], ['Amla Navami', 'religious', 'hindu', 'Amla Navami', 'tulsi'],
+      ['Vaikuntha Chaturdashi', 'religious', 'hindu', 'Vaikuntha Chaturdashi', 'ganga'], ['Ratha Saptami', 'religious', 'hindu', 'Ratha Saptami', 'chhath'], ['Bhishma Ashtami', 'religious', 'hindu', 'Bhishma Ashtami', 'diyas'],
+      ['Sheetala Ashtami (Basoda)', 'religious', 'hindu', 'Sheetala Ashtami', 'flowers'], ['Ganga Saptami', 'religious', 'hindu', 'Ganga Saptami', 'ganga'], ['Mauni Amavasya', 'religious', 'hindu', 'Mauni Amavasya', 'ganga'],
+      ['Magha Purnima', 'religious', 'hindu', 'Magha Purnima', 'ganga'], ['Balarama Jayanti (Hal Shashti)', 'religious', 'hindu', 'Balarama Jayanti', 'harvest'], ['Cheti Chand (Jhulelal Jayanti)', 'festival', 'hindu', 'Cheti Chand', 'ganga'],
+      ['Guru Ravidas Jayanti', 'religious', 'hindu', 'Guru Ravidas Jayanti', 'gurpurab'], ['Kabir Jayanti', 'religious', 'hindu', 'Kabir Jayanti', 'gurpurab'],
     ]],
     ['Sikh Gurpurabs', [
       ['Guru Nanak Jayanti (Prakash Purab)', 'religious', 'hindu', 'Guru Nanak Jayanti', 'gurpurab'], ['Guru Gobind Singh Jayanti', 'religious', 'tithi', [9, 7], 'gurpurab'],
-      ['Baisakhi (Khalsa Sajna Diwas)', 'festival', 'hindu', 'Baisakhi', 'lohri'], ['Guru Tegh Bahadur Shaheedi Diwas', 'religious', 'yearly', '11-24', 'gurpurab'],
+      ['Baisakhi (Khalsa Sajna Diwas)', 'festival', 'hindu', 'Baisakhi', 'harvest'], ['Guru Tegh Bahadur Shaheedi Diwas', 'religious', 'yearly', '11-24', 'gurpurab'],
       ['Guru Arjan Dev Shaheedi Purab', 'religious', 'yearly', '06-16', 'gurpurab'], ['Lohri', 'festival', 'hindu', 'Lohri', 'lohri'],
     ]],
     ['Christian', [
@@ -104,7 +141,7 @@
       ['Eid al-Fitr', 'festival', 'once', '', 'eid', 'Eid Mubarak!'], ['Eid al-Adha (Bakrid)', 'festival', 'once', '', 'eid', 'Eid Mubarak!'], ['Muharram', 'religious', 'once', '', 'eid'],
     ]],
     ['Jain & Buddhist', [
-      ['Mahavir Jayanti', 'religious', 'tithi', [0, 13], 'buddha'], ['Buddha Purnima', 'religious', 'hindu', 'Buddha Purnima', 'buddha'],
+      ['Mahavir Jayanti', 'religious', 'hindu', 'Mahavir Jayanti', 'buddha'], ['Buddha Purnima', 'religious', 'hindu', 'Buddha Purnima', 'buddha'],
     ]],
     ['National days', [
       ['Republic Day', 'national', 'yearly', '01-26', 'tricolour'], ['Independence Day', 'national', 'yearly', '08-15', 'tricolour'], ['Gandhi Jayanti', 'national', 'yearly', '10-02', 'tricolour'],
@@ -137,7 +174,9 @@
     if (r === 'hindu') {
       // Navratri: all nine days (the Panchang's Navratri days of that month), so each day shows its own form of the Devi
       const nv = /^(chaitra|sharad) navratri/i.exec(x.fest || '');
-      if (nv && P()) { const d0 = P().day(k); return !!d0.navratriDay && !d0.adhik && d0.amanta === (nv[1].toLowerCase() === 'chaitra' ? 0 : 6); }
+      if (nv && P()) { const d0 = P().day(k), m0 = d0.tithi === 30 ? (d0.amanta + 1) % 12 : d0.amanta; return !!d0.navratriDay && !d0.adhik && m0 === (nv[1].toLowerCase() === 'chaitra' ? 0 : 6); }
+      // Pitru Paksha: all its days (Purnima Shraddh to Sarva Pitru Amavasya), each with its own Shraddh tithi
+      if (/^pitru paksha$/i.test(x.fest || '') && P()) return !!P().day(k).pitruPaksha;
       if (festHit(x.fest, k)) return !festHit(x.fest, U.addDays(k, -1));      // a festival seen on two days (vriddhi tithi): its first day
       return false;
     }
@@ -172,6 +211,7 @@
     if (kd === 'anniversary') return (a ? ord(a) + ' anniversary' : 'anniversary') + (x.rel ? ' · ' + x.rel : '');
     const p = ruleOf(x) === 'hindu' || ruleOf(x) === 'tithi' ? (P() ? P().day(k) : null) : null;
     const nd = p && /navratri/i.test(x.fest || '') ? p.navratriDay : 0;
+    if (p && p.pitruPaksha && /^pitru paksha$/i.test(x.fest || '')) return 'Pitru Paksha' + (p.shradh ? ' — ' + p.shradh : '') + ' · ' + p.month + ' ' + p.paksha + ' ' + p.tithiName;
     if (nd) return 'Day ' + nd + ' — Maa ' + B.NAVDURGA[nd - 1][0] + ' ' + B.NAVDURGA[nd - 1][1] + ' · ' + p.month + ' ' + p.paksha + ' ' + p.tithiName;
     return (B.KINDS.find(z => z[0] === kd) || [0, ''])[1].replace(/^\S+\s/, '') + (p ? ' · ' + p.month + ' ' + p.paksha + ' ' + p.tithiName : '');
   };
@@ -293,11 +333,17 @@
   const DIYA = '<svg viewBox="0 0 40 40" width="100%" height="100%"><ellipse cx="20" cy="16" rx="10" ry="13" fill="#fde68a" opacity=".45"/><path d="M4 26 q16 16 32 0z" fill="#b45309"/><path class="bd-flame" d="M20 8 q6 8 0 15 q-6 -7 0 -15" fill="#f59e0b"/><path d="M20 13 q2.5 4 0 8 q-2.5 -4 0 -8" fill="#fff7ae"/></svg>';
   const KITE = (c1, c2) => '<svg viewBox="0 0 60 110" width="100%" height="100%"><path d="M30 2 L56 32 L30 70 L4 32z" fill="' + c1 + '"/><path d="M30 2 L30 70 M4 32 L56 32" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><path d="M30 2 L56 32 L30 32z" fill="' + c2 + '"/>' +
     '<path d="M30 70 q-10 10 0 18 q10 8 0 18" fill="none" stroke="#7c5c2c" stroke-width="1.2"/><path d="M24 80 l6 -4 l6 4 l-6 4z M24 96 l6 -4 l6 4 l-6 4z" fill="' + c2 + '"/></svg>';
+  const MODAK = '<svg viewBox="0 0 40 44" width="100%" height="100%"><path d="M20 2 C25 12 36 21 36 31 C36 40 28 42 20 42 C12 42 4 40 4 31 C4 21 15 12 20 2z" fill="#fef3c7" stroke="#d6a756" stroke-width="1.4"/><path d="M20 5 V41 M13 16 Q9 30 12 41 M27 16 Q31 30 28 41" stroke="#d6a756" stroke-width="1.2" fill="none"/></svg>';
+  const COIN = '<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="18" fill="#eab308" stroke="#a16207" stroke-width="2"/><circle cx="20" cy="20" r="13" fill="none" stroke="#fde047" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#854d0e" font-family="Nirmala UI,Mangal,Noto Sans Devanagari,sans-serif">श्री</text></svg>';
+  const LADOO = '<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="17" fill="#f59e0b"/>' + [[12, 13], [24, 10], [28, 22], [16, 26], [21, 18], [10, 22], [24, 29]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="2" fill="#fbbf24"/>').join('') + '</svg>';
+  const JALEBI = '<svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M20 20 m-2 0 a2 2 0 1 1 4 0 a5 5 0 1 1 -9 -1 a8 8 0 1 1 15 4 a12 12 0 1 1 -21 -8" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/></svg>';
+  const RAKHI = c => '<svg viewBox="0 0 80 30" width="100%" height="100%"><path d="M0 15 H80" stroke="#dc2626" stroke-width="2.5"/><circle cx="40" cy="15" r="13" fill="' + c + '"/><circle cx="40" cy="15" r="8" fill="#fde047"/><circle cx="40" cy="15" r="3.5" fill="#dc2626"/>' + [0, 60, 120, 180, 240, 300].map(a => '<circle cx="' + (40 + Math.cos(a * Math.PI / 180) * 10.5).toFixed(1) + '" cy="' + (15 + Math.sin(a * Math.PI / 180) * 10.5).toFixed(1) + '" r="2" fill="#fff"/>').join('') + '</svg>';
+  const LANTERN = '<svg viewBox="0 0 40 52" width="100%" height="100%"><ellipse cx="20" cy="26" rx="19" ry="24" fill="#fdba74" opacity=".35"/><path d="M8 8 Q20 2 32 8 L29 42 Q20 46 11 42z" fill="#f97316"/><path d="M11 42 Q20 46 29 42" stroke="#9a3412" stroke-width="2" fill="none"/><ellipse class="bd-flame" cx="20" cy="40" rx="3" ry="4" fill="#fde047"/></svg>';
   const R = (a, b) => a + Math.random() * (b - a);
   const pick = l => l[Math.floor(Math.random() * l.length)];
   B.burst = (c, fall, k) => {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    fall = fall || 'confetti';
+    fall = FALLID(fall || 'confetti');
     const host = document.createElement('div'); host.className = 'bd-confetti bd-f-' + fall; host.setAttribute('aria-hidden', 'true');
     const P0 = pal(c || '#e8538f');
     let h = '';
@@ -332,17 +378,80 @@
     } else if (fall === 'ramleaf') {                                     // Ram Navami / Hanuman Jayanti: sacred leaves with राम
       for (let i = 0; i < 36; i++) h += piece(LEAF(pick(['#65a30d', '#4d7c0f', '#84cc16']), 'राम', pick(['#b91c1c', '#c2410c'])), Math.round(R(30, 46)), R(3.6, 5.6), { cls: 'svg', dx: 90, h: Math.round(R(42, 64)) });
       glyphs(['🚩', '🌼'], 6, 20, 26, 4.6);
-    } else if (fall === 'mata') {                                        // Mata: hibiscus, marigold, leaves with ॐ / 卐 / 🔱, and a lit diya
-      for (let i = 0; i < 22; i++) h += piece(LEAF(pick(['#65a30d', '#4d7c0f']), pick(['ॐ', '卐', 'श्री']), '#b91c1c'), Math.round(R(28, 40)), R(3.6, 5.4), { cls: 'svg', dx: 80, h: Math.round(R(40, 56)) });
+    } else if (fall === 'mata') {                                        // Mata: hibiscus, marigold, leaves with 卐 / श्री / जय, and a lit diya (no ॐ falls)
+      for (let i = 0; i < 22; i++) h += piece(LEAF(pick(['#65a30d', '#4d7c0f']), pick(['卐', 'श्री', 'जय']), '#b91c1c'), Math.round(R(28, 40)), R(3.6, 5.4), { cls: 'svg', dx: 80, h: Math.round(R(40, 56)) });
       glyphs(['🌺', '🌺', '🌼', '🌸', '🔱'], 30, 18, 30, 4.2);
       const nd = k ? navDay(k) : 0;
       h += '<b class="bd-deepak">' + DIYA + (nd ? '<span>' + e(B.NAVDURGA[nd - 1][1] + ' Maa ' + B.NAVDURGA[nd - 1][0]) + '</span>' : '') + '</b>';
-    } else if (fall === 'ganesh') { glyphs(['🌺', '🌺', '🌿', 'ॐ', '🌼'], 46, 18, 30, 4.2); }
+    } else if (fall === 'ganesh' || fall === 'modak') {               // Ganesh: hibiscus, durva and modaks (no ॐ falls)
+      for (let i = 0; i < (fall === 'modak' ? 30 : 14); i++) h += piece(MODAK, Math.round(R(22, 34)), R(3.6, 5.4), { cls: 'svg', dx: 70 });
+      glyphs(fall === 'modak' ? ['🌿', '🌺', '🌿'] : ['🌺', '🌺', '🌿', '🌼'], fall === 'modak' ? 16 : 36, 16, 28, 4.2);
+    } else if (fall === 'shradh') {                                      // Pitru Paksha: kusha grass, black and white til, tulsi, water for tarpan, one steady diya — quiet
+      for (let i = 0; i < 34; i++) h += piece('', 3, R(4.5, 7), { bg: pick(['#65a30d', '#4d7c0f', '#a3a635']), cls: 'kusha', h: Math.round(R(26, 46)), dx: 40, spread: 3 });
+      for (let i = 0; i < 90; i++) h += piece('', Math.round(R(3, 5)), R(4.5, 7.5), { bg: pick(['#1c1917', '#292524', '#44403c', '#f5f5f4', '#e7e5e4']), cls: 'dot', h: 7, dx: 40, spread: 3.5 });
+      for (let i = 0; i < 14; i++) h += piece(LEAF(pick(['#3f6212', '#4d7c0f'])), Math.round(R(12, 18)), R(4.5, 6.5), { cls: 'svg', dx: 60, h: Math.round(R(17, 25)), spread: 3 });
+      for (let i = 0; i < 40; i++) h += piece('', Math.round(R(4, 7)), R(3.5, 5.5), { bg: 'radial-gradient(circle at 35% 35%, #e0f2fe, #38bdf8)', cls: 'dot', rot: 0, dx: 20, spread: 3 });
+      h += '<b class="bd-deepak">' + DIYA + '<span>पितृ देवो भव 🙏</span></b>';
+    } else if (fall === 'tulsi') {                                       // tulsi leaves and purple manjari
+      for (let i = 0; i < 40; i++) h += piece(LEAF(pick(['#15803d', '#166534', '#22c55e'])), Math.round(R(14, 22)), R(3.8, 5.8), { cls: 'svg', dx: 70, h: Math.round(R(20, 30)) });
+      for (let i = 0; i < 40; i++) h += piece('', Math.round(R(4, 7)), R(3.8, 5.8), { bg: pick(['#7e22ce', '#a855f7', '#6b21a8']), cls: 'dot', h: 9 });
+      glyphs(['🪔', '🌼'], 6, 18, 24, 4.6);
+    } else if (fall === 'peacock') { glyphs(['🦚', '🪶', '🪶', '🪈', '🧈', '🌸'], 44, 18, 32, 4.6); }
+    else if (fall === 'coins') {                                         // Lakshmi: gold coins, lotus, a shower of gold
+      for (let i = 0; i < 36; i++) h += piece(COIN, Math.round(R(18, 30)), R(2.8, 4.4), { cls: 'svg coin', dx: 40 });
+      glyphs(['🪷', '🪷', '🌸'], 12, 20, 28, 4.4);
+      for (let i = 0; i < 50; i++) h += piece('', Math.round(R(3, 6)), R(2.6, 4.2), { bg: pick(['#fde047', '#facc15', '#fff7ae']), cls: 'spark', spread: 3 });
+    } else if (fall === 'kalash' || fall === 'akshat') {               // puja: akshat (rice), kumkum and haldi; with kalash, mango leaves with शुभ / लाभ
+      for (let i = 0; i < 120; i++) h += piece('', Math.round(R(3, 5)), R(3.4, 5.4), { bg: pick(['#fffbeb', '#fef3c7', '#ffffff', '#fffbeb', '#dc2626', '#facc15']), cls: 'dot', h: 8, spread: 2.5 });
+      if (fall === 'kalash') {
+        for (let i = 0; i < 20; i++) h += piece(LEAF(pick(['#15803d', '#166534']), pick(['शुभ', 'लाभ', '卐']), '#b91c1c'), Math.round(R(26, 38)), R(3.8, 5.6), { cls: 'svg', dx: 80, h: Math.round(R(38, 52)) });
+        glyphs(['🏺', '🥥', '🌼', '🌺'], 12, 20, 30, 4.6);
+      } else glyphs(['🌼', '🌺'], 10, 16, 24, 4.4);
+    } else if (fall === 'sindoor') {                                     // sindoor and kumkum clouds with red flowers
+      for (let i = 0; i < 18; i++) { const sz = Math.round(R(50, 110)); h += piece('', sz, R(3, 4.6), { bg: 'radial-gradient(circle, ' + pick(['#dc2626', '#e11d48', '#ea580c']) + ' 0 35%, transparent 70%)', cls: 'cloud', rot: 0, spread: 2.5 }); }
+      for (let i = 0; i < 60; i++) h += piece('', Math.round(R(5, 10)), R(2.6, 4), { bg: pick(['#b91c1c', '#dc2626', '#be123c']), cls: 'dot' });
+      glyphs(['🌺', '🌹', '🌙', '💍'], 16, 18, 28, 4.4);
+    } else if (fall === 'moon') {                                        // moonlight: a few full moons, stars and soft light
+      glyphs(['🌕', '🌙'], 6, 34, 50, 6);
+      for (let i = 0; i < 60; i++) h += piece('★', Math.round(R(10, 20)), R(3, 5), { cls: 'g star', bg: 'none' }).replace('font-size', 'color:' + pick(['#fde047', '#fff', '#e0e7ff']) + ';font-size');
+      for (let i = 0; i < 12; i++) { const sz = Math.round(R(60, 120)); h += piece('', sz, R(4, 6), { bg: 'radial-gradient(circle, rgba(255,255,240,.7) 0 25%, transparent 70%)', cls: 'cloud', rot: 0, spread: 3 }); }
+    } else if (fall === 'sun') {                                         // Chhath / Sankranti: suns, arghya water, wheat and marigold
+      glyphs(['☀️', '☀️', '🌅', '🌾', '🌼'], 30, 20, 34, 4.6);
+      for (let i = 0; i < 60; i++) h += piece('', Math.round(R(4, 7)), R(3, 5), { bg: 'radial-gradient(circle at 35% 35%, #e0f2fe, #38bdf8)', cls: 'dot', rot: 0, dx: 20 });
+      for (let i = 0; i < 30; i++) h += piece('', 12, R(3, 4.6), { bg: pick(['#f97316', '#f59e0b', '#fbbf24']), cls: 'petal', h: 16 });
+    } else if (fall === 'lohri') {                                       // bonfire sparks rising; rewri, peanuts and popcorn falling
+      for (let i = 0; i < 70; i++) h += piece('', Math.round(R(3, 7)), R(2.5, 4.5), { bg: pick(['#f97316', '#fbbf24', '#ef4444', '#fde047']), cls: 'dot rise ember', rot: 0, dx: 50, spread: 3 });
+      glyphs(['🥜', '🍿', '🍬', '🔥', '🌾'], 36, 16, 26, 4.4);
+    } else if (fall === 'harvest') { glyphs(['🌾', '🌾', '🌾', '🎋', '🌽', '🥜', '🌼'], 46, 20, 34, 4.6); }
+    else if (fall === 'ganga') {                                         // Ganga: water drops and diyas floating up
+      for (let i = 0; i < 14; i++) h += piece(DIYA, Math.round(R(26, 40)), R(5, 7.5), { cls: 'svg rise', rot: 0, dx: 40, spread: 3 });
+      for (let i = 0; i < 80; i++) h += piece('', Math.round(R(4, 8)), R(3, 5), { bg: 'radial-gradient(circle at 35% 35%, #e0f2fe, #0ea5e9)', cls: 'dot', rot: 0, dx: 30, h: 10 });
+      glyphs(['🪷', '🌼', '🌸'], 14, 18, 26, 4.6);
+    } else if (fall === 'lanterns') { for (let i = 0; i < 20; i++) h += piece(LANTERN, Math.round(R(26, 44)), R(6, 9), { cls: 'svg rise', rot: 0, dx: 60, spread: 3.5, h: Math.round(R(34, 58)) }); }
+    else if (fall === 'sweets') {
+      for (let i = 0; i < 22; i++) h += piece(LADOO, Math.round(R(20, 30)), R(3.2, 5), { cls: 'svg' });
+      for (let i = 0; i < 16; i++) h += piece(JALEBI, Math.round(R(22, 32)), R(3.2, 5), { cls: 'svg' });
+      glyphs(['🍬', '🍮', '🥛'], 12, 18, 26, 4.4);
+    } else if (fall === 'rakhi') {
+      for (let i = 0; i < 22; i++) h += piece(RAKHI(pick(['#e11d48', '#f97316', '#7c3aed', '#0ea5e9', '#16a34a'])), Math.round(R(50, 74)), R(3.8, 5.6), { cls: 'svg', dx: 70, h: 24 });
+      glyphs(['🍬', '🎁', '💛', '🌼'], 18, 18, 26, 4.4);
+    } else if (fall === 'onam' || fall === 'rangoli') {               // pookalam petals / rangoli powder: many small colours
+      const cols = fall === 'onam' ? ['#f97316', '#facc15', '#ffffff', '#dc2626', '#a855f7', '#fbbf24', '#16a34a'] : ['#ec4899', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ef4444', '#ffffff', '#facc15'];
+      for (let i = 0; i < 140; i++) h += piece('', Math.round(R(6, 12)), R(2.8, 4.6), { bg: cols[i % cols.length], cls: fall === 'onam' ? 'petal' : 'dot', h: fall === 'onam' ? 14 : undefined });
+      glyphs(fall === 'onam' ? ['🌼', '🏵️', '🛶'] : ['🌸', '✨'], 12, 20, 30, 4.6);
+    } else if (fall === 'gold') {
+      for (let i = 0; i < 150; i++) h += piece('', Math.round(R(3, 7)), R(2.6, 4.6), { bg: pick(['#fde047', '#facc15', '#eab308', '#fff7ae', '#d4a017']), cls: i % 4 ? 'spark' : '', spread: 3 });
+      glyphs(['✨', '🌟'], 20, 16, 26, 4.2);
+    } else if (fall === 'gifts') { glyphs(['🎁', '🎁', '🎀', '🎉'], 30, 22, 36, 4.6); }
+    else if (fall === 'butterflies') { for (let i = 0; i < 26; i++) h += piece(e('🦋'), Math.round(R(18, 32)), R(5, 8), { cls: 'g', dx: 220, rot: R(-40, 40) }); }
+    else if (fall === 'bubbles') { for (let i = 0; i < 50; i++) h += piece('', Math.round(R(14, 40)), R(4.5, 7.5), { cls: 'bubble rise', rot: 0, dx: 60, spread: 3 }); }
+    else if (fall === 'leaves') { glyphs(['🍂', '🍁', '🍃', '🍂'], 46, 18, 30, 5); }
+    else if (fall === 'doves') { glyphs(['🕊️', '🕊️', '🤍'], 18, 26, 40, 6); for (let i = 0; i < 40; i++) h += piece('', 12, R(3, 5), { bg: '#ffffff', cls: 'petal', h: 16 }); }
+    else if (fall === 'music') { glyphs(['🎵', '🎶', '🎼', '🥁', '🪘', '🎷'], 40, 18, 30, 4.4); }
     else if (fall === 'flowers') { glyphs(['🌸', '🌼', '🌺', '🌷', '💮'], 50, 16, 28, 4); }
     else if (fall === 'roses') { glyphs(['🌹', '❤️', '💕'], 24, 18, 28, 4.4); for (let i = 0; i < 50; i++) h += piece('', Math.round(R(10, 16)), R(3.2, 5), { bg: pick(['#e11d48', '#be123c', '#fb7185']), cls: 'petal' }); }
     else if (fall === 'lotus') { glyphs(['🪷', '🪷', '🌸'], 22, 20, 30, 4.6); for (let i = 0; i < 40; i++) h += piece('', Math.round(R(10, 16)), R(3.2, 5), { bg: pick(['#f9a8d4', '#fbcfe8', '#fde68a']), cls: 'petal' }); }
     else if (fall === 'diyas') { for (let i = 0; i < 18; i++) h += piece(DIYA, Math.round(R(28, 44)), R(5, 7.5), { cls: 'svg rise', rot: 0, dx: 40, spread: 3 }); }
-    else if (fall === 'om') { glyphs(['ॐ', 'ॐ', '卐', '🪔'], 40, 20, 34, 4.6); }
     else if (fall === 'kites' || fall === 'basant') {                  // many kites flying up and across the sky
       const kc = fall === 'basant' ? ['#facc15', '#f59e0b', '#fde047', '#ef4444', '#22c55e', '#3b82f6', '#ec4899'] : ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899'];
       for (let i = 0; i < (fall === 'basant' ? 16 : 22); i++) { const sz = Math.round(R(30, 54)); h += '<i class="svg kite" style="left:' + R(-5, 85).toFixed(1) + '%;width:' + sz + 'px;height:' + Math.round(sz * 1.8) + 'px;animation-delay:' + R(0, 2.5).toFixed(2) + 's;animation-duration:' + R(5.5, 8).toFixed(2) + 's;--dx:' + R(80, 260).toFixed(0) + 'px;--r:' + R(-25, 25).toFixed(0) + 'deg">' + KITE(pick(kc), pick(kc)) + '</i>'; }
@@ -366,7 +475,7 @@
     host.innerHTML = h; document.body.appendChild(host);
     setTimeout(() => host.remove(), 10000);
   };
-  const fallOf = x => x.fall || TH(x.theme).fall;
+  const fallOf = x => FALLID(x.fall || TH(x.theme).fall);
   const celebrateNow = () => { const t = B.today(ED.state.tab); if (t) B.burst(colorOf(t.who[0]), fallOf(t.who[0]), t.k); else B.burst(); };
   ED.actions['bd-burst'] = () => celebrateNow();
   // keep celebrating: again every few seconds while a decorated page is open and on the screen
@@ -427,7 +536,7 @@
       '<label>Tithi<select class="field" id="bd-tn">' + Array.from({ length: 15 }, (_, i) => opt(i + 1, (i + 1) + (i === 14 ? ' (Purnima / Amavasya)' : ''), tn === i + 1)).join('') + '</select></label></div>' +
       '<label class="bd-r bd-r-easter">Days from Easter Sunday<select class="field" id="bd-off">' + [[-2, 'Good Friday (−2)'], [-7, 'Palm Sunday (−7)'], [0, 'Easter Sunday'], [1, 'Easter Monday (+1)'], [39, 'Ascension (+39)'], [49, 'Pentecost (+49)']].map(v => opt(v[0], v[1], (+x.off || 0) === v[0])).join('') + '</select></label>' +
       '<label>Look<select class="field" id="bd-theme">' + B.THEMES.map(t => opt(t.id, t.label, (x.theme || 'balloons') === t.id)).join('') + '</select></label>' +
-      '<label>What falls when you celebrate<select class="field" id="bd-fall">' + opt('', 'As the look (' + ((B.FALLS.find(f => f[0] === TH(x.theme).fall) || [0, ''])[1]) + ')', !x.fall) + B.FALLS.map(f => opt(f[0], f[1], x.fall === f[0])).join('') + '</select></label>' +
+      '<label>What falls when you celebrate<select class="field" id="bd-fall">' + opt('', 'As the look (' + ((B.FALLS.find(f => f[0] === TH(x.theme).fall) || [0, ''])[1]) + ')', !x.fall) + B.FALLS.map(f => opt(f[0], f[1], FALLID(x.fall) === f[0])).join('') + '</select></label>' +
       '<div class="bd-colors"><span>Colour</span><button type="button" class="bd-col bd-col-auto' + (!x.color ? ' on' : '') + '" data-col="" title="The look\'s own colour" aria-label="The look\'s own colour">A</button>' + B.COLORS.map(cl => '<button type="button" class="bd-col' + (x.color === cl[0] ? ' on' : '') + '" data-col="' + cl[0] + '" style="background:' + cl[0] + '" aria-label="' + cl[1] + '" title="' + cl[1] + '"></button>').join('') +
       '<input type="color" id="bd-color" value="' + e(x.color || TH(x.theme).color) + '" aria-label="Any colour"><input type="hidden" id="bd-colv" value="' + e(x.color || '') + '"></div>' +
       '<label class="bd-wide">Banner heading (optional — leave empty for “' + e(B.heading({ name: x.name || 'Name', kind: kd })) + '”)<input class="field" id="bd-title" maxlength="90" value="' + e(x.title || '') + '" placeholder="e.g. शुभ दीपावली! · Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh · Merry Christmas!"></label>' +

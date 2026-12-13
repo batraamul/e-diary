@@ -111,19 +111,19 @@
   /* ---------------- festivals and vrats ----------------
      amanta month (0 = Chaitra … 11 = Phalguna), tithi 1–30 (Shukla 1–15, Krishna 16–30), when: rise|noon|aft|set|night|mid */
   const FEST = [
-    [0, 1, 'Chaitra Navratri begins · Gudi Padwa / Ugadi · Hindu New Year', 'rise', 'navratri'], [0, 9, 'Ram Navami', 'noon', 'ramnavami'], [0, 15, 'Hanuman Jayanti', 'rise'],
-    [1, 3, 'Akshaya Tritiya', 'rise'], [1, 15, 'Buddha Purnima', 'rise'], [1, 30, 'Vat Savitri Vrat (Shani Jayanti)', 'rise', 'vatsavitri'],
-    [2, 10, 'Ganga Dussehra', 'rise'], [2, 15, 'Vat Purnima · Kabir Jayanti', 'rise'],
+    [0, 1, 'Chaitra Navratri begins · Gudi Padwa / Ugadi · Hindu New Year', 'rise', 'navratri'], [0, 2, 'Cheti Chand (Jhulelal Jayanti)', 'rise'], [0, 3, 'Gangaur', 'rise'], [0, 9, 'Ram Navami', 'noon', 'ramnavami'], [0, 13, 'Mahavir Jayanti', 'rise'], [0, 15, 'Hanuman Jayanti', 'rise'],
+    [1, 3, 'Akshaya Tritiya · Parshuram Jayanti', 'rise'], [1, 7, 'Ganga Saptami', 'rise'], [1, 9, 'Sita Navami', 'noon'], [1, 14, 'Narasimha Jayanti', 'set'], [1, 15, 'Buddha Purnima', 'rise'], [1, 30, 'Vat Savitri Vrat (Shani Jayanti)', 'rise', 'vatsavitri'],
+    [2, 9, 'Mahesh Navami', 'rise'], [2, 10, 'Ganga Dussehra', 'rise'], [2, 15, 'Vat Purnima · Kabir Jayanti', 'rise'],
     [3, 2, 'Jagannath Rath Yatra', 'rise'], [3, 11, 'Chaturmas begins (Devshayani Ekadashi)', 'rise'], [3, 15, 'Guru Purnima', 'rise'],
-    [4, 3, 'Hariyali Teej', 'rise', 'teej'], [4, 5, 'Nag Panchami', 'rise'], [4, 15, 'Raksha Bandhan', 'rise'], [4, 18, 'Kajari Teej', 'rise'], [4, 23, 'Krishna Janmashtami', 'mid', 'janmashtami'],
-    [5, 3, 'Hartalika Teej', 'rise', 'hartalika'], [5, 4, 'Ganesh Chaturthi', 'noon'], [5, 14, 'Anant Chaturdashi · Ganesh Visarjan', 'rise'], [5, 16, 'Pitru Paksha begins', 'rise'], [5, 30, 'Sarva Pitru Amavasya (Mahalaya)', 'rise'],
-    [6, 1, 'Sharad Navratri begins · Ghatasthapana', 'rise', 'navratri'], [6, 8, 'Durga Ashtami', 'rise'], [6, 9, 'Maha Navami', 'rise'], [6, 10, 'Dussehra / Vijayadashami', 'aft'], [6, 15, 'Sharad Purnima', 'set'],
+    [4, 3, 'Hariyali Teej', 'rise', 'teej'], [4, 5, 'Nag Panchami', 'rise'], [4, 15, 'Raksha Bandhan', 'rise'], [4, 18, 'Kajari Teej', 'rise'], [4, 21, 'Balarama Jayanti (Hal Shashti)', 'rise'], [4, 23, 'Krishna Janmashtami', 'mid', 'janmashtami'],
+    [5, 3, 'Hartalika Teej', 'rise', 'hartalika'], [5, 4, 'Ganesh Chaturthi', 'noon'], [5, 5, 'Rishi Panchami', 'rise'], [5, 8, 'Radha Ashtami', 'noon'], [5, 14, 'Anant Chaturdashi · Ganesh Visarjan', 'rise'], [5, 16, 'Pitru Paksha begins', 'rise'], [5, 30, 'Sarva Pitru Amavasya (Mahalaya)', 'aft'],
+    [6, 1, 'Sharad Navratri begins · Ghatasthapana', 'rise', 'navratri'], [6, 7, 'Durga Saptami', 'rise'], [6, 8, 'Durga Ashtami', 'rise'], [6, 9, 'Maha Navami', 'rise'], [6, 10, 'Dussehra / Vijayadashami', 'aft'], [6, 15, 'Sharad Purnima · Valmiki Jayanti', 'set'],
     [6, 19, 'Karva Chauth', 'night', 'karvachauth'], [6, 23, 'Ahoi Ashtami', 'night', 'ahoi'], [6, 28, 'Dhanteras', 'set'], [6, 29, 'Narak Chaturdashi / Chhoti Diwali', 'rise'], [6, 30, 'Diwali — Lakshmi Puja', 'set'],
-    [7, 1, 'Govardhan Puja', 'rise'], [7, 2, 'Bhai Dooj', 'rise'], [7, 6, 'Chhath Puja', 'set', 'chhath'], [7, 11, 'Dev Uthani Ekadashi · Tulsi Vivah', 'rise'], [7, 15, 'Kartik Purnima · Guru Nanak Jayanti · Dev Deepawali', 'rise'],
-    [8, 11, 'Gita Jayanti', 'rise'], [8, 15, 'Dattatreya Jayanti', 'rise'],
+    [7, 1, 'Govardhan Puja', 'rise'], [7, 2, 'Bhai Dooj', 'rise'], [7, 6, 'Chhath Puja', 'set', 'chhath'], [7, 8, 'Gopashtami', 'rise'], [7, 9, 'Amla Navami (Akshaya Navami)', 'rise'], [7, 11, 'Dev Uthani Ekadashi · Tulsi Vivah', 'rise'], [7, 14, 'Vaikuntha Chaturdashi', 'rise'], [7, 23, 'Kalabhairav Jayanti', 'night'], [7, 15, 'Kartik Purnima · Guru Nanak Jayanti · Dev Deepawali', 'rise'],
+    [8, 5, 'Vivah Panchami', 'rise'], [8, 11, 'Gita Jayanti', 'rise'], [8, 15, 'Dattatreya Jayanti', 'rise'],
     [9, 15, 'Paush Purnima', 'rise'], [9, 30, 'Mauni Amavasya', 'rise'],
-    [10, 5, 'Vasant Panchami', 'rise'], [10, 15, 'Magha Purnima', 'rise'], [10, 29, 'Maha Shivaratri', 'mid', 'mahashivaratri'],
-    [11, 15, 'Holika Dahan', 'rise'], [11, 16, 'Holi', 'rise'],
+    [10, 5, 'Vasant Panchami', 'rise'], [10, 7, 'Ratha Saptami', 'rise'], [10, 8, 'Bhishma Ashtami', 'rise'], [10, 15, 'Magha Purnima · Guru Ravidas Jayanti', 'rise'], [10, 29, 'Maha Shivaratri', 'mid', 'mahashivaratri'],
+    [11, 15, 'Holika Dahan', 'rise'], [11, 16, 'Holi', 'rise'], [11, 20, 'Rang Panchami', 'rise'], [11, 23, 'Sheetala Ashtami (Basoda)', 'rise'],
   ];
   // Ekadashi names by purnimanta month: [Krishna, Shukla]
   const EKA = [['Papmochani', 'Kamada'], ['Varuthini', 'Mohini'], ['Apara', 'Nirjala'], ['Yogini', 'Devshayani'], ['Kamika', 'Shravana Putrada'], ['Aja', 'Parivartini'], ['Indira', 'Papankusha'], ['Rama', 'Devutthana (Prabodhini)'], ['Utpanna', 'Mokshada'], ['Saphala', 'Pausha Putrada'], ['Shattila', 'Jaya'], ['Vijaya', 'Amalaki']];
@@ -164,7 +164,12 @@
       const m = whenMin(f[3], s);
       const x = f[3] === 'rise' ? a : at(k, m);
       let hit = x.am === f[0] && x.tithi === f[1] && !x.adhik;
-      if (!hit && f[3] === 'rise' && present.length > 1 && present[1] === f[1] && a.am === f[0] && !a.adhik) hit = true;
+      // a kshaya tithi counts on this day; after Amavasya it already belongs to the next month
+      if (!hit && f[3] === 'rise' && present.length > 1 && present[1] === f[1] && (tithi === 30 ? b.am === f[0] && !b.adhik : a.am === f[0] && !a.adhik)) hit = true;
+      if (!hit && f[3] !== 'rise' && a.am === f[0] && a.tithi === f[1] && !a.adhik) {   // the tithi is never current at that time of day (it begins after it and ends before the next): its sunrise day
+        const sp = P.sunTimes(U.addDays(k, -1), pl), y0 = at(U.addDays(k, -1), whenMin(f[3], sp));
+        if (y0.tithi !== f[1]) hit = true;
+      }
       if (hit && f[3] !== 'rise') {   // only the first evening on which the tithi is current
         const sp = P.sunTimes(U.addDays(k, -1), pl), y0 = at(U.addDays(k, -1), whenMin(f[3], sp));
         if (y0.am === f[0] && y0.tithi === f[1]) hit = false;
@@ -173,11 +178,26 @@
     });
     // Sankranti: the Sun enters a new sidereal sign between this sunrise and the next
     if (a.rashiSun !== b.rashiSun) {
-      const nm = ['Mesha Sankranti · Baisakhi', 'Vrishabha Sankranti', 'Mithuna Sankranti', 'Karka Sankranti', 'Simha Sankranti', 'Kanya Sankranti', 'Tula Sankranti', 'Vrishchika Sankranti', 'Dhanu Sankranti', 'Makar Sankranti · Pongal · Uttarayan', 'Kumbha Sankranti', 'Meena Sankranti'][b.rashiSun];
+      const nm = ['Mesha Sankranti · Baisakhi · Vishu · Bohag Bihu', 'Vrishabha Sankranti', 'Mithuna Sankranti', 'Karka Sankranti', 'Simha Sankranti', 'Kanya Sankranti · Vishwakarma Puja', 'Tula Sankranti', 'Vrishchika Sankranti', 'Dhanu Sankranti', 'Makar Sankranti · Pongal · Uttarayan · Magh Bihu', 'Kumbha Sankranti', 'Meena Sankranti'][b.rashiSun];
       out.festivals.push(nm); out.sankranti = true;
       if (b.rashiSun === 9) out.vrats.push('sankranti');
     }
     if (a.rashiSun === 8 && b.rashiSun === 8) { const k2 = U.addDays(k, 2); if (at(k2, P.sunTimes(k2, pl).rise + 5).rashiSun === 9) out.festivals.push('Lohri'); }
+    // Onam: Thiruvonam (Shravana nakshatra) in the solar month of Simha (Chingam) — its first sunrise
+    if (a.rashiSun === 4 && a.nak === 21) { const y1 = at(U.addDays(k, -1), P.sunTimes(U.addDays(k, -1), pl).rise + 5); if (y1.nak !== 21) out.festivals.push('Onam (Thiruvonam)'); }
+    // Pitru Paksha (Bhadrapada Purnima to Sarva Pitru Amavasya): the Shraddh tithi of the day is the one current in the afternoon (aparahna)
+    const ap = at(k, whenMin('aft', s));
+    if (ap.am === 5 && !ap.adhik && ap.tithi >= 15) {
+      out.pitruPaksha = true;
+      const sp = P.sunTimes(U.addDays(k, -1), pl), y0 = at(U.addDays(k, -1), whenMin('aft', sp)), nx = at(U.addDays(k, 1), whenMin('aft', sN));
+      const tl = [];
+      if (!(y0.am === 5 && y0.tithi === ap.tithi)) tl.push(ap.tithi);                     // a tithi over two afternoons: its first
+      if (nx.am === 5 && nx.tithi - ap.tithi === 2) tl.push(ap.tithi + 1);                // a tithi with no afternoon of its own
+      if (tl.length) {
+        out.shradh = tl.map(t => P.tithiShort(t) + ' Shraddh' + (t === 24 ? ' (Matru Navami)' : '')).join(' · ');
+        out.festivals.push('Pitru Paksha — ' + out.shradh);
+      }
+    }
     // the monthly vrats
     const has = n => present.indexOf(n) >= 0;
     if (has(11) || has(26)) { out.vrats.push('ekadashi'); out.ekadashi = P.ekadashiName(am, has(11) ? 11 : 26); }
@@ -195,6 +215,8 @@
     out.vrats.push(['ravivar', 'somvar', 'mangalvar', 'budhvar', 'guruvar', 'shukravar', 'shanivar'][dw]);
     // Navratri days (Chaitra and Sharad): Shukla 1–9
     if ((am === 0 || am === 6) && !a.adhik && tithi >= 1 && tithi <= 9) { out.vrats.push('navratri'); out.navratriDay = tithi; }
+    // Pratipada kshaya after Amavasya: Navratri day 1 (Ghatasthapana) is kept on this day
+    else if (tithi === 30 && present[1] === 1 && (b.am === 0 || b.am === 6) && !b.adhik) { out.vrats.push('navratri'); out.navratriDay = 1; }
     out.vrats = out.vrats.filter((v, i, l) => l.indexOf(v) === i);
     if (cache.size > 800) cache.clear();
     cache.set(ck, out);
