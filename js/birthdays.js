@@ -60,7 +60,7 @@
   ];
   const TH = id => B.THEMES.find(t => t.id === id) || B.THEMES[0];
   // what falls when you celebrate (each look has its own; Settings can choose another for any day)
-  B.FALLS = [['confetti', '🎊 Confetti'], ['fireworks', '🎆 Fireworks / firecrackers'], ['colours', '🎨 Holi colours (gulal)'], ['belpatra', '🌿 Bel patra (Shiva)'],
+  B.FALLS = [['confetti', '🎊 Confetti'], ['fireworks', '🎆 Fireworks / firecrackers'], ['colours', '🎨 Holi colours (gulal)'], ['belpatra', '🌿 Bel patra and bhasma (Shiva)'],
     ['ramleaf', '🍃 Sacred leaves with “राम”'], ['mata', '🌺 Mata: flowers, leaves with symbols, diya'], ['rain', '⛈️ Rain with lightning'], ['ganesh', '🌺 Hibiscus, durva and ॐ (Ganesh)'],
     ['flowers', '🌸 Flowers'], ['petals', '🌼 Marigold petals'], ['roses', '🌹 Rose petals & hearts'], ['lotus', '🪷 Lotus petals'], ['diyas', '🪔 Floating lit diyas'],
     ['om', 'ॐ Om and swastik'], ['basant', '🪁 Basant: flying kites, Saraswati\'s flowers and books'], ['kites', '🪁 Flying kites'], ['snow', '❄️ Snow'], ['heavysnow', '🌨️ Heavy snowfall'], ['stars', '⭐ Stars'], ['hearts', '❤️ Hearts'],
@@ -325,9 +325,10 @@
       for (let i = 0; i < 26; i++) { const sz = Math.round(R(40, 110)); h += piece('', sz, R(2.6, 4.2), { bg: 'radial-gradient(circle, ' + pick(cols) + ' 0 40%, transparent 70%)', cls: 'cloud', rot: 0, spread: 2 }); }
       for (let i = 0; i < 70; i++) h += piece('', Math.round(R(6, 14)), R(2.2, 3.6), { bg: pick(cols), cls: 'dot' });
       glyphs(['💦', '🎨'], 6, 22, 30, 3.5);
-    } else if (fall === 'belpatra') {                                    // Shiva: bel patra, with a few ॐ and 🔱
+    } else if (fall === 'belpatra') {                                    // Shiva: bel patra and bhasma (vibhuti) — what is dear to Mahadev; no symbols fall
       for (let i = 0; i < 34; i++) h += piece(BEL, Math.round(R(28, 46)), R(3.6, 5.6), { cls: 'svg', dx: 90 });
-      glyphs(['ॐ', '🔱', '🌙'], 7, 22, 30, 5);
+      for (let i = 0; i < 110; i++) h += piece('', Math.round(R(3, 7)), R(4.5, 7.5), { bg: pick(['#d6d3d1', '#a8a29e', '#9ca3af', '#e7e5e4', '#78716c']), cls: 'ash', rot: 0, dx: 50, spread: 3.5 });
+      for (let i = 0; i < 10; i++) { const sz = Math.round(R(60, 130)); h += piece('', sz, R(4, 6.5), { bg: 'radial-gradient(circle, rgba(231,229,228,.75) 0 30%, transparent 70%)', cls: 'cloud', rot: 0, spread: 3 }); }
     } else if (fall === 'ramleaf') {                                     // Ram Navami / Hanuman Jayanti: sacred leaves with राम
       for (let i = 0; i < 36; i++) h += piece(LEAF(pick(['#65a30d', '#4d7c0f', '#84cc16']), 'राम', pick(['#b91c1c', '#c2410c'])), Math.round(R(30, 46)), R(3.6, 5.6), { cls: 'svg', dx: 90, h: Math.round(R(42, 64)) });
       glyphs(['🚩', '🌼'], 6, 20, 26, 4.6);
