@@ -1015,3 +1015,6 @@ tr.st-clash::after { display: none; }
 .bd-deepak span { display: block; font: 700 13px/1.2 var(--font-ui, sans-serif); color: #7c2d12; background: rgba(255, 247, 237, .9); border-radius: 10px; padding: 3px 6px; margin-top: -6px; white-space: nowrap; }
 .bd-loop.on { background: color-mix(in srgb, var(--bd) 25%, transparent); border-color: var(--bd); }
 .bd-cloudy { position: absolute; inset: 0; background: linear-gradient(rgba(40, 50, 80, .35), rgba(40, 50, 80, .08)); animation: bdFwShow 6.5s ease-out forwards; }
+/* 1.26.17 (r2) — flying kites for Basant Panchami and Sankranti */
+.bd-confetti i.kite { top: auto; bottom: -120px; background: none; animation-name: bdKite; animation-timing-function: ease-in-out; transform-origin: 50% 20%; }
+@keyframes bdKite { 0% { transform: translate(0, 0) rotate(var(--r)); } 30% { transform: translate(calc(var(--dx) * .35), -40vh) rotate(calc(var(--r) * -1)); } 60% { transform: translate(calc(var(--dx) * .7), -75vh) rotate(var(--r)); } 100% { transform: translate(var(--dx), -125vh) rotate(calc(var(--r) * -1)); } }

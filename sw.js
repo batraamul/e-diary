@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17';   // 1.26.17 — festival celebrations (fireworks, bel patra, राम leaves, Mata, rain & lightning, heavy snow…), keep celebrating, sun & moon times
+const VERSION = 'e-diary-1.26.17-r2';   // 1.26.17 — festival celebrations, keep celebrating, sun & moon times; r2: Basant Panchami (kites, Saraswati's flowers, books)
 const ASSETS = [
   './',
   './index.html',
