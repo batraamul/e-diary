@@ -328,6 +328,7 @@
       row('Samvat', 'Vikram ' + x.samvat + ' · Shaka ' + x.shaka) + row('Ritu', e(x.ritu)) +
       row('Sun · Moon', e(x.sunSign) + ' · ' + e(x.moonSign)) +
       row('Sunrise · Sunset', e(FX().time(x.sunrise)) + ' · ' + e(FX().time(x.sunset)) + ' <span class="hint">' + e(x.place) + '</span>') +
+      (ED.sky ? ED.sky.rows(x.key, row) : '') +   // 1.26.17: moonrise, moonset, the moon now
       (x.festivals.length ? '<div class="pj-fests">' + x.festivals.map(f => '<span class="chip pj-fchip">🪔 ' + e(f) + '</span>').join('') + '</div>' : '') +
       (x.ekadashi ? '<div class="pj-fests"><span class="chip pj-vchip">🙏 ' + e(x.ekadashi) + '</span></div>' : '') + '</div>';
     const up = upcoming(today, 45).slice(0, 18);

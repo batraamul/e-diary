@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.16';   // 1.26.16 — special days: birthdays, anniversaries, Hindu, Sikh, Christian, Islamic, Jain/Buddhist festivals and national days, 26 looks
+const VERSION = 'e-diary-1.26.17';   // 1.26.17 — festival celebrations (fireworks, bel patra, राम leaves, Mata, rain & lightning, heavy snow…), keep celebrating, sun & moon times
 const ASSETS = [
   './',
   './index.html',
@@ -98,6 +98,7 @@ const ASSETS = [
   './js/wmimages.js',
   './js/watermark.js',
   './js/birthdays.js',
+  './js/sky.js',
   './js/luckdrive.js',
   './js/manifest.js',
   './js/letters.js',

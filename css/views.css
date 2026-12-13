@@ -601,3 +601,8 @@ button.hb-c:not(.fut):hover { border-color: var(--accent); }
 .mood-dot.sel { outline: 2px solid var(--mh); outline-offset: 1px; }
 .mood-dot.future { opacity: .35; cursor: default; }
 .mood-dot span { line-height: 1; }
+/* 1.26.17 — sun and moon under the weather (js/sky.js) */
+.wx-sky { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; line-height: 1.4; opacity: .95; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .22); }
+.wx-sky b { font-weight: 700; }
+.wx-sky small { opacity: .8; }
+.wx-off + .wx-sky, .wx-sky + .wx-off { margin-top: 6px; }

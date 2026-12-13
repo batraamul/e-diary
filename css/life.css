@@ -925,7 +925,7 @@ tr.st-clash::after { display: none; }
 .spread.bd-day > .page { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--bd) 40%, transparent); }
 .pg-bd .bd-garland { position: absolute; top: -4px; left: 0; width: 100%; height: 58px; }
 .pg-bd .bd-side { position: absolute; bottom: 6px; left: 4px; width: 118px; height: 186px; opacity: .92; }
-.pg-bd .bd-side.r { left: auto; right: 4px; transform: scaleX(-1); }
+.pg-bd .bd-side.r { left: auto; right: 4px; }   /* 1.26.17: mirrored inside the drawing, never the letters */
 .bd-float { animation: bdFloat 4.5s ease-in-out infinite alternate; transform-box: fill-box; }
 .bd-flame { animation: bdFlame .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
 .bd-twinkle { animation: bdTwinkle 1.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
@@ -985,3 +985,33 @@ tr.st-clash::after { display: none; }
 .bd-f-colours i { width: 26px; height: 26px; border-radius: 50%; opacity: .75; filter: blur(1px); }
 .bd-f-tricolour i { width: 9px; height: 14px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .bd-f-stars i { width: auto; height: auto; background: none !important; font-size: 18px; line-height: 1; text-shadow: 0 0 6px rgba(255, 200, 80, .8); }
+
+/* 1.26.17 — what falls for each festival: fireworks, rain & lightning, gulal, bel patra, राम leaves, Mata's flowers and diya … */
+.bd-confetti i.g { width: auto !important; height: auto !important; background: none; line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,.15); font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Nirmala UI", "Noto Sans Devanagari", sans-serif; }
+.bd-confetti i.svg { background: none; }
+.bd-confetti i.svg svg { display: block; }
+.bd-confetti i.round { border-radius: 50%; }
+.bd-confetti i.petal { border-radius: 60% 0 60% 0; }
+.bd-confetti i.dot { border-radius: 50%; }
+.bd-confetti i.cloud { border-radius: 50%; filter: blur(2px); opacity: .8; animation-name: bdFallSlow; }
+.bd-confetti i.flake { border-radius: 50%; box-shadow: 0 0 5px rgba(140, 180, 220, .7); animation-name: bdSnow; animation-timing-function: linear; }
+.bd-confetti i.rise { top: auto; bottom: -50px; animation-name: bdRise; animation-timing-function: ease-out; }
+.bd-confetti i.spark { border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.bd-confetti i.drop { top: -40px; width: 2.5px; height: 34px; border-radius: 2px; background: linear-gradient(rgba(70, 110, 190, 0), rgba(70, 110, 200, .85)); transform: rotate(12deg); animation: bdRain linear infinite; animation-iteration-count: 6; }
+@keyframes bdFallSlow { to { transform: translate(var(--dx), 105vh); } }
+@keyframes bdSnow { 0% { transform: translate(0, 0); } 50% { transform: translate(calc(var(--dx) * -.6), 52vh); } 100% { transform: translate(var(--dx), 105vh); } }
+@keyframes bdRise { to { transform: translate(var(--dx), -115vh); opacity: .2; } }
+@keyframes bdRain { to { transform: translate(-30vh, 112vh) rotate(12deg); } }
+.bd-fw { position: absolute; width: 0; height: 0; opacity: 0; animation: bdFwShow 1.6s ease-out forwards; }
+.bd-fw i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 8px 2px currentColor; animation: bdSpark 1.6s cubic-bezier(.15,.7,.3,1) forwards; animation-delay: inherit; }
+@keyframes bdFwShow { 0% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bdSpark { 0% { transform: translate(0, 0) scale(1.4); } 100% { transform: translate(var(--tx), calc(var(--ty) + 40px)) scale(.4); opacity: .1; } }
+.bd-flash { position: absolute; inset: 0; background: rgba(235, 240, 255, .85); opacity: 0; animation: bdFlash 1s linear forwards; }
+@keyframes bdFlash { 0%, 100% { opacity: 0; } 8% { opacity: .9; } 14% { opacity: .1; } 22% { opacity: .75; } 40% { opacity: 0; } }
+.bd-bolt { position: absolute; top: 0; width: 70px; height: 260px; opacity: 0; filter: drop-shadow(0 0 12px #fff59d); animation: bdFlash 1s linear .6s forwards; }
+.bd-mist { position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,.0), rgba(235,245,255,.35)); animation: bdFwShow 8s ease-out forwards; }
+.bd-deepak { position: absolute; left: 50%; bottom: 18px; width: 110px; margin-left: -55px; text-align: center; animation: bdFwShow 6s ease-out forwards; filter: drop-shadow(0 0 18px rgba(253, 186, 116, .9)); }
+.bd-deepak svg { width: 110px; height: 110px; }
+.bd-deepak span { display: block; font: 700 13px/1.2 var(--font-ui, sans-serif); color: #7c2d12; background: rgba(255, 247, 237, .9); border-radius: 10px; padding: 3px 6px; margin-top: -6px; white-space: nowrap; }
+.bd-loop.on { background: color-mix(in srgb, var(--bd) 25%, transparent); border-color: var(--bd); }
+.bd-cloudy { position: absolute; inset: 0; background: linear-gradient(rgba(40, 50, 80, .35), rgba(40, 50, 80, .08)); animation: bdFwShow 6.5s ease-out forwards; }

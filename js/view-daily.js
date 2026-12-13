@@ -110,20 +110,20 @@
     weatherHtml(k) {
       const c = S().weather;
       if (ED.env.claude) return '';
-      if (!c.on) return '<div class="wx-off"><button type="button" class="link-btn wx-link" data-act="open-settings" data-tab="weather">Turn on weather</button></div>';
+      if (!c.on) return (ED.sky ? ED.sky.line(k) : '') + '<div class="wx-off"><button type="button" class="link-btn wx-link" data-act="open-settings" data-tab="weather">Turn on weather</button></div>';
       const w = ED.weather.forDate(k);
       const place = '<button type="button" class="wx-place" data-act="open-settings" data-tab="weather" title="Change location">' + e(c.name || 'Set location') + '</button>';
       if (!w) {
         const msg = ED.weather.loading ? 'Loading weather…' : ED.weather.error ? 'Weather is unavailable right now' : 'No forecast for this date';
         const retry = !ED.weather.loading && ED.weather.error ? ' <button type="button" class="link-btn wx-link wx-retry" data-act="wx-retry">Try again</button>' : '';
-        return '<div class="wx-ic">' + ED.icon('wCloud') + '</div><div class="wx-main">' + place + '<div class="wx-cond">' + msg + retry + '</div></div>';
+        return '<div class="wx-ic">' + ED.icon('wCloud') + '</div><div class="wx-main">' + place + '<div class="wx-cond">' + msg + retry + '</div></div>' + (ED.sky ? ED.sky.line(k) : '');
       }
       const t = x => x == null ? '—' : x + ' ' + w.unit;
       return '<div class="wx-ic">' + ED.icon(w.icon) + '</div>' +
         '<div class="wx-main">' + place + '<div class="wx-cond">' + e(w.text) + (w.today ? '' : ' <span class="wx-note">forecast</span>') + '</div></div>' +
         '<div class="wx-temps num">' + (w.today ? '<div>Current ' + t(w.temp) + '</div>' : '') + '<div>High ' + t(w.max) + '</div><div>Low ' + t(w.min) + '</div></div>' +
         '<div class="wx-th">' + ED.icon('thermo') + '</div>' +
-        '<a class="wx-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather: Open-Meteo</a>';
+        '<a class="wx-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather: Open-Meteo</a>' + (ED.sky ? ED.sky.line(k) : '');   // 1.26.17: sun & moon
     },
 
     mount(left, right) {
