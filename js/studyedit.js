@@ -69,6 +69,13 @@
     if (!done) { p.tracks = p.tracks.filter(t => t.id !== trId); p.topics = (p.topics || []).filter(x => x.trackId !== trId); p.tracks.forEach((t, i) => { t.idx = i; }); }
     after(); return { removed: l.length - done, kept: done };
   };
+  // 1.26.17.3: clear a subject's open sessions from today (it stays, ready to plan again)
+  SE.clearOpen = trId => { const t = U.today(), before = ST.sessions().length; D().study.sessions = ST.sessions().filter(s => s.trackId !== trId || s.done || s.date < t); after(); return before - D().study.sessions.length; };
+  // a subject deleted with all its sessions is remembered, so it can be planned again in one click
+  SE.remember = tr => { const p = ST.plan(); if (!p || !tr) return; p.removed = (p.removed || []).filter(x => x.id !== tr.id && x.name !== tr.name).concat([{ id: tr.id, name: tr.name, color: tr.color || '', at: Date.now() }]).slice(-12); };
+  SE.bringBack = id => { const p = ST.plan(), x = (p.removed || []).find(y => y.id === id); if (!x) return null; const i = p.tracks.length; const tr = { id: x.id, name: x.name, short: '', day: null, slot: '', idx: i, color: x.color || SERIES[i % 8] }; p.tracks.push(tr); p.removed = p.removed.filter(y => y.id !== id); return tr; };
+  // the whole plan again from a date: every open session (overdue ones too) moves so the first one falls on that date
+  SE.restart = from => { const open = ST.sessions().filter(s => !s.done).sort((a, b) => a.date.localeCompare(b.date)); if (!open.length || !U.isKey(from)) return { n: 0, d: 0 }; const d = U.diffDays(open[0].date, from); if (!d) return { n: 0, d: 0 }; open.forEach(s => { s.date = U.addDays(s.date, d); s.updatedAt = Date.now(); }); after(); return { n: open.length, d }; };
   SE.addSubject = (name, v) => { const tr = ST.addTrack(name.trim()); const r = SE.reschedule(tr.id, v); return { tr, n: r.n }; };
 
   /* ---------------- several plans together ---------------- */
@@ -80,7 +87,7 @@
     const ids = new Set(p.tracks.map(t => t.id)), map = {};
     (src.tracks || []).forEach(t0 => { const t = U.clone(t0); if (ids.has(t.id)) t.id = 'tr-' + U.uid('p'); map[t0.id] = t.id; t.part = id; delete t.color; t.idx = p.tracks.length; p.tracks.push(t); ids.add(t.id); });
     const sids = new Set(ST.sessions().map(s => s.id));
-    (x.sessions || []).forEach(s0 => { const s = U.clone(s0); if (sids.has(s.id)) s.id = U.uid('ss'); s.trackId = map[s.trackId] || s.trackId; if (!s.time) s.time = slotT(s.slotNo); s.part = id; sd.sessions.push(s); });
+    (x.sessions || []).forEach(s0 => { const s = U.clone(s0); if (sids.has(s.id)) s.id = U.uid('ss'); s.trackId = map[s.trackId] || s.trackId; if (!s.time) s.time = slotT(s.slotNo); s.part = id; s.pid = p.id; sd.sessions.push(s); });
     ['topics', 'books', 'lectures', 'items'].forEach(k => { if (!Array.isArray(src[k]) || !src[k].length) return; p[k] = p[k] || []; src[k].forEach(y0 => { const y = U.clone(y0); if (y.trackId) y.trackId = map[y.trackId] || y.trackId; y.part = id; p[k].push(y); }); });
     p.parts = (p.parts || []).concat([{ id, title: src.title, meta: metaOf(src), at: Date.now() }]);
     if (src.start && (!p.start || src.start < p.start)) p.start = src.start;
@@ -96,7 +103,7 @@
     const pl = Object.assign({ id, tracks: trs.map(t => { const c = U.clone(t); delete c.part; return c; }) }, U.clone(part.meta), { updatedAt: Date.now() });
     pl.tracks.forEach((t, i) => { t.idx = i; });
     ['topics', 'books', 'lectures', 'items'].forEach(k => { pl[k] = (p[k] || []).filter(y => y.part === id || (y.trackId && tids.has(y.trackId))).map(y => { const c = U.clone(y); delete c.part; return c; }); p[k] = (p[k] || []).filter(y => !(y.part === id || (y.trackId && tids.has(y.trackId)))); });
-    const out = ss.map(s => { const c = U.clone(s); delete c.part; const w = (pl.weeks || []).find(w0 => c.date >= w0.start && c.date <= U.addDays(w0.start, 6)); c.week = w ? w.n : 0; return c; });
+    const out = ss.map(s => { const c = U.clone(s); delete c.part; c.pid = id; const w = (pl.weeks || []).find(w0 => c.date >= w0.start && c.date <= U.addDays(w0.start, 6)); c.week = w ? w.n : 0; return c; });
     const last = out.reduce((m, s) => s.date > m ? s.date : m, pl.end || ''); if (last) pl.end = last;
     sd.sessions = ST.sessions().filter(s => !(tids.has(s.trackId) || s.part === id));
     p.tracks = p.tracks.filter(t => !tids.has(t.id)); p.tracks.forEach((t, i) => { t.idx = i; });
@@ -115,6 +122,7 @@
   };
   SE.deletePlan = () => {
     const sd = D().study, sh = ST.shelf();
+    if (sd.plan && sd.plan.id) ST.markDropped(sd.plan.id);
     if (sh.length) { const x = sh[sh.length - 1]; sd.shelf = sh.slice(0, -1); sd.plan = x.plan; sd.sessions = x.sessions || []; }
     else { sd.plan = null; sd.sessions = []; }
     ED.state.study = {};
@@ -160,28 +168,54 @@
     if (!p && !ST.shelf().length) { ED.ui.toast('Make or import a study plan first'); return; }
     const s = { tab: tab || 'subjects', open: null, f: { tr: '', from: U.today(), to: '', done: false, lim: 80 }, sel: new Set() };
     let api, el;
+    // a progress ring (done / all)
+    const ring = (done, all, c, sz) => { sz = sz || 48; const r = sz / 2 - 5, L = 2 * Math.PI * r, f = all ? done / all : 0;
+      return '<svg class="spx-ring" width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" aria-hidden="true"><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r + '" fill="none" stroke="var(--line, #ddd)" stroke-width="5"/>' +
+        '<circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + (L * f).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 ' + sz / 2 + ' ' + sz / 2 + ')"/>' +
+        '<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="' + (sz > 50 ? 14 : 12) + '" font-weight="700" fill="currentColor">' + Math.round(f * 100) + '%</text></svg>'; };
+    // five weeks from this Monday: a square a day — filled = ticked, ringed = to do, red = missed
+    const strip = trId => {
+      const t = U.today(), m0 = U.startOfWeek(t, 1), by = new Map();
+      ST.sessions().forEach(z => { if (z.trackId !== trId) return; const v = by.get(z.date) || { o: 0, d: 0 }; if (z.done) v.d++; else v.o++; by.set(z.date, v); });
+      let h = '<div class="spx-strip" aria-hidden="true">' + [1, 2, 3, 4, 5, 6, 0].map(d => '<b>' + U.DAY3[d].charAt(0) + '</b>').join('');
+      for (let i = 0; i < 35; i++) { const k = U.addDays(m0, i), v = by.get(k); h += '<i class="' + (v ? (v.d && !v.o ? 'd' : k < t ? 'm' : 'o') : '') + (k === t ? ' t' : '') + '" title="' + e(U.fmtShort(k)) + (v ? ' — ' + (v.d ? v.d + ' done ' : '') + (v.o ? v.o + ' to do' : '') : '') + '"></i>'; }
+      return h + '</div>';
+    };
     const subjects = () => {
-      const pl = ST.plan(); if (!pl) return '<p class="hint">No plan is shown — pick one in Plans.</p>';
-      const today = U.today();
-      const rows = pl.tracks.map(tr => {
+      const pl = ST.plan(); if (!pl) return '<p class="hint">No plan is active — pick one in Plans.</p>';
+      const t = U.today();
+      const cards = pl.tracks.map(tr => {
         const pt = SE.pattern(tr.id), part = tr.part && (pl.parts || []).find(x => x.id === tr.part), on = s.open === tr.id;
-        return '<div class="spe-row' + (on ? ' on' : '') + '" style="--c:' + ST.color(tr) + '"><div class="spe-rh"><i class="spe-sw"></i>' +
-          '<input class="field spe-name" data-se="rename" data-tr="' + e(tr.id) + '" value="' + e(tr.name) + '" aria-label="Subject name">' +
+        const nx = ST.sessions().filter(z => z.trackId === tr.id && !z.done && z.date >= t)[0];
+        const late = ST.sessions().filter(z => z.trackId === tr.id && !z.done && z.date < t).length;
+        return '<div class="spx-card' + (on ? ' on' : '') + '" style="--c:' + ST.color(tr) + '">' +
+          '<div class="spx-top">' + ring(pt.done, pt.n, ST.color(tr)) +
+          '<div class="spx-id"><input class="field spx-name" data-se="rename" data-tr="' + e(tr.id) + '" value="' + e(tr.name) + '" aria-label="Subject name">' +
           (part ? '<span class="spe-part" title="From the plan “' + e(part.title) + '”">' + e(part.title) + '</span>' : '') +
-          '<span class="spe-pat">' + (pt.days.length ? pt.days.map(d => U.DAY3[d]).join(' ') : 'no open sessions') + (pt.time ? ' · ' + e(ED.fx.time(pt.time)) : '') + ' · ' + fm(pt.min) + '</span>' +
-          '<span class="hint spe-cnt">' + pt.open + ' to come · ' + pt.done + ' done' + (pt.first ? ' · ' + e(U.fmtDM(pt.first)) + ' – ' + e(U.fmtDM(pt.last)) : '') + '</span>' +
-          '<span class="spe-acts"><button type="button" class="btn small' + (on ? ' primary' : '') + '" data-se="open" data-tr="' + e(tr.id) + '">' + ED.icon('calendar') + 'Schedule</button>' +
-          '<button type="button" class="icon-btn sm" data-se="del" data-tr="' + e(tr.id) + '" aria-label="Delete ' + e(tr.name) + '" title="Delete this subject">' + ED.icon('trash') + '</button></span></div>' +
+          '<div class="spx-days">' + [1, 2, 3, 4, 5, 6, 0].map(d => '<span' + (pt.days.indexOf(d) >= 0 ? ' class="y"' : '') + '>' + U.DAY3[d].slice(0, 2) + '</span>').join('') + (pt.time ? '<em>' + e(ED.fx.time(pt.time)) + '</em>' : '') + '<em>' + fm(pt.min) + '</em></div></div></div>' +
+          '<div class="spx-nums"><span><b>' + pt.open + '</b> to come</span><span><b>' + pt.done + '</b> done</span>' + (late ? '<span class="late"><b>' + late + '</b> missed</span>' : '') +
+          (nx ? '<span class="nx">Next: ' + e(U.fmtDM(nx.date)) + (ST.timeOf(nx) ? ' · ' + e(ED.fx.time(ST.timeOf(nx))) : '') + '</span>' : '<span class="nx">Nothing planned ahead</span>') + '</div>' +
+          strip(tr.id) +
+          '<div class="spx-acts"><button type="button" class="btn small' + (on ? '' : ' primary') + '" data-se="open" data-tr="' + e(tr.id) + '">🔁 ' + (on ? 'Close' : pt.open ? 'Plan again' : 'Plan it') + '</button>' +
+          (pt.open || late ? '<button type="button" class="btn small" data-se="clear" data-tr="' + e(tr.id) + '" title="Delete its sessions still to do (ticked ones stay) — then plan it again">🧹 Clear upcoming</button>' : '') +
+          '<button type="button" class="btn small spx-del" data-se="del" data-tr="' + e(tr.id) + '" title="Delete this subject — Undo brings it back">🗑 Delete</button></div>' +
           (on ? schedForm(tr.id, pt) : '') + '</div>';
       }).join('');
-      return '<p class="hint spe-lead">Change a subject’s days, time and minutes, or move its dates. Ticked sessions never change.</p>' + rows +
-        '<div class="spe-row spe-new' + (s.open === '__new' ? ' on' : '') + '"><div class="spe-rh"><span class="spe-sw">➕</span><input class="field spe-name" id="spe-newname" placeholder="A new subject — e.g. Cyber security" value="' + e(s.newName || '') + '" aria-label="New subject name">' +
-        '<span class="spe-acts"><button type="button" class="btn small primary" data-se="open" data-tr="__new">' + ED.icon('calendar') + 'Set its schedule</button></span></div>' +
-        (s.open === '__new' ? schedForm('__new', { days: [1, 2, 3, 4, 5], time: '', min: 30, slotNo: 1 }) : '') + '</div>';
+      const gone = (pl.removed || []).filter(x => !pl.tracks.some(t0 => t0.id === x.id)).slice().reverse();
+      const removed = gone.length ? '<h4 class="spe-h">Deleted subjects — plan any of them again</h4><div class="spx-gone">' + gone.map(x => '<button type="button" class="spx-chip" style="--c:' + (x.color || 'var(--ink-3)') + '" data-se="readd" data-id="' + e(x.id) + '"><i></i>' + e(x.name) + ' <b>🔁 Plan again</b></button>').join('') + '</div>' : '';
+      return '<div class="spx-lead"><b>' + e(pl.title) + '</b><span>' + U.plural(pl.tracks.length, 'subject') + ' · tap 🔁 to plan a subject again, 🗑 to delete it (Undo brings it back). Ticked sessions never change.</span></div>' +
+        '<div class="spx-grid">' + cards +
+        '<div class="spx-card spx-new' + (s.open === '__new' ? ' on' : '') + '"><div class="spx-top"><span class="spx-plus">＋</span><div class="spx-id"><input class="field spx-name" id="spe-newname" placeholder="New subject — e.g. Cyber security" value="' + e(s.newName || '') + '" aria-label="New subject name"><div class="hint">Name it, choose its days — done.</div></div></div>' +
+        '<div class="spx-acts"><button type="button" class="btn small primary" data-se="open" data-tr="__new">' + ED.icon('calendar') + 'Plan it</button></div>' +
+        (s.open === '__new' ? schedForm('__new', { days: [1, 2, 3, 4, 5], time: '', min: 30, slotNo: 1 }) : '') + '</div></div>' + removed;
     };
     const schedForm = (trId, pt) => {
       const pl = ST.plan(), t = U.today();
-      return '<div class="spe-sched"><div class="sa-days" role="group" aria-label="Days">' + DAYS.map(d => '<label class="chip-check"><input type="checkbox" data-d="' + d + '"' + (pt.days.indexOf(d) >= 0 ? ' checked' : '') + '><span>' + U.DAY3[d] + '</span></label>').join('') + '</div>' +
+      if (!pt.days || !pt.days.length) pt = Object.assign({}, pt, { days: [1, 2, 3, 4, 5], min: pt.min || 30 });   // nothing planned yet: Mon–Fri to start with
+      const qd = '<div class="spx-q"><span>Days</span>' + [['Mon–Fri', '1,2,3,4,5'], ['Every day', '0,1,2,3,4,5,6'], ['Mon·Wed·Fri', '1,3,5'], ['Tue·Thu·Sat', '2,4,6'], ['Weekend', '0,6']].map(x => '<button type="button" class="spx-qb" data-se="qd" data-v="' + x[1] + '">' + x[0] + '</button>').join('') + '</div>' +
+        '<div class="spx-q"><span>Minutes</span>' + [15, 20, 30, 45, 60, 90, 120].map(m => '<button type="button" class="spx-qb" data-se="qm" data-v="' + m + '">' + fm(m) + '</button>').join('') + '</div>' +
+        '<div class="spx-q"><span>For</span>' + [['2 weeks', 14], ['4 weeks', 28], ['8 weeks', 56], ['12 weeks', 84]].map(x => '<button type="button" class="spx-qb" data-se="ql" data-v="' + x[1] + '">' + x[0] + '</button>').join('') + (pl && pl.end && pl.end > t ? '<button type="button" class="spx-qb" data-se="ql" data-v="end">to the plan’s end</button>' : '') + '</div>';
+      return '<div class="spe-sched spx-sched">' + qd + '<div class="sa-days" role="group" aria-label="Days">' + DAYS.map(d => '<label class="chip-check"><input type="checkbox" data-d="' + d + '"' + (pt.days.indexOf(d) >= 0 ? ' checked' : '') + '><span>' + U.DAY3[d] + '</span></label>').join('') + '</div>' +
         '<div class="sa-row"><label class="sa-f"><span>Time</span><input type="time" class="field" id="spe-time" value="' + e(pt.time || '') + '"></label>' +
         '<label class="sa-f"><span>Minutes</span><input type="number" class="field num" id="spe-min" min="5" max="600" step="5" value="' + e(pt.min || 30) + '"></label>' +
         '<label class="sa-f"><span>From</span><input type="date" class="field" id="spe-from" value="' + t + '"></label>' +
@@ -219,17 +253,27 @@
         '<div class="row-btns"><button type="button" class="btn small" data-se="add1">' + ED.icon('plus') + 'Add one session</button></div>';
     };
     const plansTab = () => {
-      const pl = ST.plan(), sh = ST.shelf();
-      const n = (ss, f) => (ss || []).filter(f || (() => true)).length;
-      const main = pl ? '<div class="spe-pl on"><div class="grow"><b>' + e(pl.title) + '</b> <span class="chip">shown</span><div class="hint">' + (pl.start ? e(U.fmtShort(pl.start)) + ' – ' + e(U.fmtShort(pl.end)) + ' · ' : '') + U.plural(pl.tracks.filter(t => !t.part).length, 'subject') + '</div></div>' +
-        '<button type="button" class="btn small danger" data-se="pdel">' + ED.icon('trash') + 'Delete this plan</button></div>' +
-        (pl.parts || []).map(x => { const tids = new Set(pl.tracks.filter(t => t.part === x.id).map(t => t.id)); const ss = ST.sessions().filter(y => tids.has(y.trackId)); return '<div class="spe-pl part"><div class="grow"><b>＋ ' + e(x.title) + '</b> <span class="chip">shown together</span><div class="hint">' + U.plural(tids.size, 'subject') + ' · ' + n(ss, y => y.done) + '/' + ss.length + ' sessions done</div></div>' +
-          '<button type="button" class="btn small" data-se="psep" data-id="' + e(x.id) + '">Separate again</button><button type="button" class="icon-btn sm" data-se="pdrop" data-id="' + e(x.id) + '" aria-label="Delete ' + e(x.title) + '" title="Delete this part">' + ED.icon('trash') + '</button></div>'; }).join('') : '<p class="hint">No plan is shown.</p>';
-      const others = sh.slice().reverse().map(x => '<div class="spe-pl"><div class="grow"><b>' + e(x.plan.title) + '</b><div class="hint">' + (x.plan.start ? e(U.fmtShort(x.plan.start)) + ' – ' + e(U.fmtShort(x.plan.end)) + ' · ' : '') + n(x.sessions, y => y.done) + '/' + n(x.sessions) + ' sessions done</div></div>' +
-        (pl ? '<button type="button" class="btn small primary" data-se="pjoin" data-id="' + e(x.id) + '">Show together</button>' : '') + '<button type="button" class="btn small" data-se="puse" data-id="' + e(x.id) + '">Show only this</button>' +
-        '<button type="button" class="icon-btn sm" data-se="pshdel" data-id="' + e(x.id) + '" aria-label="Delete ' + e(x.plan.title) + '" title="Delete">' + ED.icon('trash') + '</button></div>').join('');
-      return '<h4 class="spe-h">Shown now</h4>' + main + '<h4 class="spe-h">Your other plans</h4>' + (others || '<p class="hint">None. Import or make another plan — then “Show together” puts it on the same pages (e.g. your plan and a child’s class plan).</p>') +
-        '<p class="hint">Plans shown together keep their own subjects and times; sessions at the same time on the same day are marked ⚠ so you can move one.</p>' +
+      const pl = ST.plan(), sh = ST.shelf(), t = U.today();
+      const card = (P, ss, on, id) => {
+        ss = ss || []; const n = ss.length, d = ss.filter(z => z.done).length;
+        const dd = ss.map(z => z.date).filter(U.isKey).sort(), a = P.start || dd[0], z = P.end || dd[dd.length - 1];
+        const span = a && z ? Math.max(1, U.diffDays(a, z)) : 0, pos = span ? Math.max(0, Math.min(100, U.diffDays(a, t) / span * 100)) : -1;
+        const trs = (P.tracks || []).filter(x => x.name !== 'Subject (restored)');
+        return '<div class="spx-pl' + (on ? ' on' : '') + (P.aside ? ' aside' : '') + '">' + ring(d, n, on ? 'var(--accent)' : 'var(--ink-3)', 58) +
+          '<div class="spx-pli"><div class="spx-plt"><b>' + e(P.title) + '</b>' + (on ? '<span class="spx-badge">● Active</span>' : '') + '</div>' +
+          '<div class="hint">' + (a ? e(U.fmtShort(a)) + ' → ' + e(U.fmtShort(z)) + ' · ' : '') + d + ' of ' + U.plural(n, 'session') + ' done' + (P.aside ? ' · sessions that came back from plans no longer kept — look through them, make active, or delete' : '') + '</div>' +
+          (span ? '<div class="spx-tl"><i style="width:' + (pos < 0 ? 0 : pos).toFixed(1) + '%"></i>' + (pos >= 0 && pos <= 100 ? '<b style="left:' + pos.toFixed(1) + '%" title="Today"></b>' : '') + '</div>' : '') +
+          '<div class="spx-dots">' + trs.slice(0, 10).map((x, i) => '<span style="--c:' + (x.color || SERIES[i % 8]) + '"><i></i>' + e(x.name) + '</span>').join('') + (trs.length > 10 ? '<span>+' + (trs.length - 10) + '</span>' : '') + '</div>' +
+          '<div class="spx-acts">' + (on
+            ? '<label class="spx-rs"><span>🔁 Plan again from</span><input type="date" class="field" id="spx-from" value="' + t + '"></label><button type="button" class="btn small primary" data-se="restart">Move open sessions</button><button type="button" class="btn small spx-del" data-se="pdel">🗑 Delete plan</button>'
+            : '<button type="button" class="btn small primary" data-se="puse" data-id="' + e(id) + '">▶ Make active</button><button type="button" class="btn small spx-del" data-se="pshdel" data-id="' + e(id) + '">🗑 Delete</button>' + (pl && !P.aside ? '<button type="button" class="btn small ghost" data-se="pjoin" data-id="' + e(id) + '" title="Puts this plan’s subjects on the same pages as the active plan">Show together</button>' : '')) + '</div></div></div>';
+      };
+      const parts = pl ? (pl.parts || []).map(x => { const tids = new Set(pl.tracks.filter(t0 => t0.part === x.id).map(t0 => t0.id)); const ss = ST.sessions().filter(y => tids.has(y.trackId)); return '<div class="spe-pl part"><div class="grow"><b>＋ ' + e(x.title) + '</b> <span class="chip">shown together</span><div class="hint">' + U.plural(tids.size, 'subject') + ' · ' + ss.filter(y => y.done).length + '/' + ss.length + ' sessions done</div></div>' +
+        '<button type="button" class="btn small" data-se="psep" data-id="' + e(x.id) + '">Separate again</button><button type="button" class="icon-btn sm" data-se="pdrop" data-id="' + e(x.id) + '" aria-label="Delete ' + e(x.title) + '" title="Delete this part">' + ED.icon('trash') + '</button></div>'; }).join('') : '';
+      const others = sh.slice().reverse().map(x => card(x.plan, x.sessions, false, x.id)).join('');
+      return '<p class="hint spx-lead2">Only the <b>active</b> plan is on your Year, Month, Week & Day and Daily pages. Other plans are kept separately with their ticks — make one active at any time.</p>' +
+        '<h4 class="spe-h">Active plan</h4>' + (pl ? card(pl, ST.sessions(), true, pl.id) + parts : '<p class="hint">No plan is active.</p>') +
+        '<h4 class="spe-h">Your other plans</h4>' + (others || '<p class="hint">None yet.</p>') +
         '<div class="row-btns"><button type="button" class="btn small" data-se="pimp">' + ED.icon('upload') + 'Import a plan…</button><button type="button" class="btn small" data-se="pnew">' + ED.icon('plus') + 'Make a new plan…</button></div>';
     };
     const draw = () => {
@@ -245,7 +289,7 @@
     };
     const commit = (label, fn) => { ED.store.checkpoint(label); const r = fn(); ED.store.commit(); draw(); return r; };
     api = ED.ui.modal({
-      title: 'Edit the study plan', cls: 'st-modal wide spe-modal', body: '<div class="spe-body"></div>',
+      title: 'Plan studio — subjects, sessions & plans', cls: 'st-modal wide spe-modal', body: '<div class="spe-body"></div>',
       footer: '<span class="hint">Every change is saved at once; the Undo message that follows takes it back.</span><span class="grow"></span><button type="button" class="btn primary" data-mclose>Done</button>',
       onMount(root) {
         el = root;
@@ -271,6 +315,12 @@
           const b = ev.target.closest('[data-se]'); if (!b) return;
           const a = b.dataset.se, tr = b.dataset.tr;
           if (a === 'tab') { s.tab = b.dataset.k; draw(); }
+          if (a === 'qd') { const v = b.dataset.v.split(',').map(Number); U.$$('.spe-sched [data-d]', el).forEach(i => { i.checked = v.indexOf(+i.dataset.d) >= 0; }); prev(); return; }
+          if (a === 'qm') { const i = el.querySelector('#spe-min'); if (i) i.value = b.dataset.v; prev(); return; }
+          if (a === 'ql') { const f = el.querySelector('#spe-from'), to = el.querySelector('#spe-to'), pl0 = ST.plan(); if (f && to) to.value = b.dataset.v === 'end' ? pl0.end : U.addDays(U.isKey(f.value) ? f.value : U.today(), +b.dataset.v - 1); prev(); return; }
+          if (a === 'clear') { const t0 = ST.track(tr); const n = commit('Clear upcoming', () => SE.clearOpen(tr)); s.open = tr; draw(); ED.ui.undoToast('Cleared ' + U.plural(n, 'session') + ' of “' + t0.name + '” — choose its new days below'); return; }
+          if (a === 'readd') { const t0 = commit('Plan a subject again', () => SE.bringBack(b.dataset.id)); if (t0) { s.open = t0.id; draw(); const f = el.querySelector('.spe-sched'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); } return; }
+          if (a === 'restart') { const from = (el.querySelector('#spx-from') || {}).value; const r = commit('Plan again from a date', () => SE.restart(from)); ED.ui.undoToast(r.n ? U.plural(r.n, 'open session') + ' moved ' + Math.abs(r.d) + ' days ' + (r.d > 0 ? 'later' : 'earlier') + ' — the plan starts again on ' + U.fmtShort(from) : 'Nothing to move'); return; }
           if (a === 'open') { s.open = s.open === tr ? null : tr; draw(); const f = el.querySelector('.spe-sched'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); }
           if (a === 'close') { s.open = null; draw(); }
           if (a === 'apply') {
@@ -279,7 +329,7 @@
             else { const r = SE.reschedule(tr, v, true); if (!r.n) { ED.ui.toast(r.msg); return; } commit('Schedule', () => SE.reschedule(tr, v)); s.open = null; draw(); ED.ui.undoToast('Schedule changed — ' + r.msg); }
           }
           if (a === 'shift') { const n = Math.round(+el.querySelector('#spe-shift').value || 0); if (!n) return; const c = commit('Move dates', () => SE.shift(tr, U.today(), n)); ED.ui.undoToast(U.plural(c, 'session') + ' moved ' + Math.abs(n) + ' days ' + (n > 0 ? 'later' : 'earlier')); }
-          if (a === 'del') { const t0 = ST.track(tr); const pt = SE.pattern(tr); if (!await ED.ui.confirm({ title: 'Delete “' + t0.name + '”', message: U.plural(pt.n - pt.done, 'session') + ' not ticked will be deleted' + (pt.done ? '; its ' + pt.done + ' ticked ones stay in your progress' : '') + '.', ok: 'Delete', danger: true })) return; const r = commit('Delete subject', () => SE.deleteSubject(tr)); ED.ui.undoToast('Deleted ' + U.plural(r.removed, 'session')); }
+          if (a === 'del') { const t0 = ST.track(tr); if (!t0) return; const r = commit('Delete subject', () => { const x = SE.deleteSubject(tr); if (!x.kept) SE.remember(t0); return x; }); if (s.open === tr) s.open = null; draw(); ED.ui.undoToast('Deleted “' + t0.name + '” — ' + U.plural(r.removed, 'session') + (r.kept ? ' (' + r.kept + ' ticked kept)' : '') + '. Plan it again any time.'); }
           if (a === 'more') { s.f.lim += 120; draw(); }
           if (a === 'del1') { const x = ST.session(b.dataset.sid1); if (!x) return; commit('Delete session', () => { D().study.sessions = ST.sessions().filter(y => y !== x); s.sel.delete(x.id); }); ED.ui.undoToast('Session deleted'); }
           if (a === 'add1') { api.close(); ST.editSession(null, { date: U.today() }); }

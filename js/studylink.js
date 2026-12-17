@@ -71,6 +71,21 @@
       const made = c.made[pk] && typeof c.made[pk] === 'object' ? c.made[pk] : (c.made[pk] = {});
       const used = new Set();
       const isId = v => v && v !== 'gone' && v !== 'deleted';
+      /* 1.26.17.3: plans never mix — when you keep more than one plan, a plan the link has not worked with yet gets no
+         subjects made for it (an exam's "Add to my plans…" still adds one on purpose); subjects it made there, still
+         without a session, are taken away once */
+      const others = (ST().shelf ? ST().shelf() : []).length > 0;
+      const fresh = others && !Object.keys(made).some(k => isId(made[k]) && p.tracks.some(t => t.id === made[k] && ST().sessions().some(z => z.trackId === t.id)));
+      if (others && !p.linkSep) {
+        p.linkSep = 1; ch = true;
+        const empty = p.tracks.filter(t => t.auto === 'link' && !ST().sessions().some(z => z.trackId === t.id));
+        if (empty.length) {
+          const gone = new Set(empty.map(t => t.id));
+          p.tracks = p.tracks.filter(t => !gone.has(t.id)); p.tracks.forEach((t, i) => { t.idx = i; });
+          p.topics = p.topics.filter(x => !gone.has(x.trackId));
+          Object.keys(made).forEach(k => { if (gone.has(made[k])) made[k] = 'deleted'; });
+        }
+      }
       // a subject the link made and you deleted: remember, so it is not made again
       Object.keys(made).forEach(k => { if (isId(made[k]) && !p.tracks.some(t => t.id === made[k]) && !track(k)) { made[k] = 'deleted'; ch = true; } });
       const ensure = name => {
@@ -78,6 +93,7 @@
         let tr = track(name) || (isId(made[k]) ? p.tracks.find(t => t.id === made[k]) : null);   // also when you renamed it
         if (tr) { if (!isId(made[k])) made[k] = tr.id; used.add(low(tr.name)); return tr; }
         if (made[k] === 'deleted') return null;                     // you removed it: leave it out
+        if (fresh) return null;                                     // 1.26.17.3: not into a plan of its own
         tr = ST().addTrack(name); tr.auto = 'link'; made[k] = tr.id; ch = true; return tr;
       };
       const want = new Map();
