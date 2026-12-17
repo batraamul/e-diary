@@ -89,10 +89,12 @@
       });
       return o;
     };
-    out.study = nested('study', ['sessions', 'shelf']) || { plan: null, sessions: [] };
+    // 1.26.17.4: plan by plan — a session only ever lands in its own plan (js/studyplans.js)
+    const stM = ED.study && ED.study.merge3 ? ED.study.merge3(base.study, local.study, remote.study, gone0) : null;
+    out.study = stM || nested('study', ['sessions', 'shelf']) || { plan: null, sessions: [] };
     // the same plan changed on both sides: its lists (books, lectures, papers and other reading, categories, topics) merge item by item
     const pb = base.study && base.study.plan, pl = local.study && local.study.plan, pr = remote.study && remote.study.plan;
-    if (out.study.plan && pl && pr && pl.id === pr.id) {
+    if (!stM && out.study.plan && pl && pr && pl.id === pr.id) {
       const lists = {};
       ['books', 'lectures', 'items', 'srcCats', 'topics'].forEach(k => { lists[k] = mergeList(pb && pb.id === pl.id ? pb[k] : null, pl[k], pr[k]); });
       out.study.plan = Object.assign({}, out.study.plan, lists);

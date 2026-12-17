@@ -203,7 +203,7 @@
       }).join('');
       const gone = (pl.removed || []).filter(x => !pl.tracks.some(t0 => t0.id === x.id)).slice().reverse();
       const removed = gone.length ? '<h4 class="spe-h">Deleted subjects — plan any of them again</h4><div class="spx-gone">' + gone.map(x => '<button type="button" class="spx-chip" style="--c:' + (x.color || 'var(--ink-3)') + '" data-se="readd" data-id="' + e(x.id) + '"><i></i>' + e(x.name) + ' <b>🔁 Plan again</b></button>').join('') + '</div>' : '';
-      return '<div class="spx-lead"><b>' + e(pl.title) + '</b><span>' + U.plural(pl.tracks.length, 'subject') + ' · tap 🔁 to plan a subject again, 🗑 to delete it (Undo brings it back). Ticked sessions never change.</span></div>' +
+      return '<div class="spx-lead"><b>' + e(pl.title) + '</b><span>' + U.plural(pl.tracks.length, 'subject') + ' · tap 🔁 to plan a subject again, 🗑 to delete it (Undo brings it back). Ticked sessions never change.</span>' + (ST.shelf().some(x => !x.plan.aside) ? '<button type="button" class="btn small" data-se="tab" data-k="copy">📋 Copy subjects from another plan</button>' : '') + '</div>' +
         '<div class="spx-grid">' + cards +
         '<div class="spx-card spx-new' + (s.open === '__new' ? ' on' : '') + '"><div class="spx-top"><span class="spx-plus">＋</span><div class="spx-id"><input class="field spx-name" id="spe-newname" placeholder="New subject — e.g. Cyber security" value="' + e(s.newName || '') + '" aria-label="New subject name"><div class="hint">Name it, choose its days — done.</div></div></div>' +
         '<div class="spx-acts"><button type="button" class="btn small primary" data-se="open" data-tr="__new">' + ED.icon('calendar') + 'Plan it</button></div>' +
@@ -266,20 +266,42 @@
           '<div class="spx-dots">' + trs.slice(0, 10).map((x, i) => '<span style="--c:' + (x.color || SERIES[i % 8]) + '"><i></i>' + e(x.name) + '</span>').join('') + (trs.length > 10 ? '<span>+' + (trs.length - 10) + '</span>' : '') + '</div>' +
           '<div class="spx-acts">' + (on
             ? '<label class="spx-rs"><span>🔁 Plan again from</span><input type="date" class="field" id="spx-from" value="' + t + '"></label><button type="button" class="btn small primary" data-se="restart">Move open sessions</button><button type="button" class="btn small spx-del" data-se="pdel">🗑 Delete plan</button>'
-            : '<button type="button" class="btn small primary" data-se="puse" data-id="' + e(id) + '">▶ Make active</button><button type="button" class="btn small spx-del" data-se="pshdel" data-id="' + e(id) + '">🗑 Delete</button>' + (pl && !P.aside ? '<button type="button" class="btn small ghost" data-se="pjoin" data-id="' + e(id) + '" title="Puts this plan’s subjects on the same pages as the active plan">Show together</button>' : '')) + '</div></div></div>';
+            : '<button type="button" class="btn small primary" data-se="puse" data-id="' + e(id) + '">▶ Make active</button>' + (pl ? '<button type="button" class="btn small" data-se="pcopy" data-id="' + e(id) + '" title="Copy its subjects, topics and books into the active plan">📋 Copy from it</button>' : '') + '<button type="button" class="btn small spx-del" data-se="pshdel" data-id="' + e(id) + '">🗑 Delete</button>') + '</div></div></div>';
       };
       const parts = pl ? (pl.parts || []).map(x => { const tids = new Set(pl.tracks.filter(t0 => t0.part === x.id).map(t0 => t0.id)); const ss = ST.sessions().filter(y => tids.has(y.trackId)); return '<div class="spe-pl part"><div class="grow"><b>＋ ' + e(x.title) + '</b> <span class="chip">shown together</span><div class="hint">' + U.plural(tids.size, 'subject') + ' · ' + ss.filter(y => y.done).length + '/' + ss.length + ' sessions done</div></div>' +
         '<button type="button" class="btn small" data-se="psep" data-id="' + e(x.id) + '">Separate again</button><button type="button" class="icon-btn sm" data-se="pdrop" data-id="' + e(x.id) + '" aria-label="Delete ' + e(x.title) + '" title="Delete this part">' + ED.icon('trash') + '</button></div>'; }).join('') : '';
       const others = sh.slice().reverse().map(x => card(x.plan, x.sessions, false, x.id)).join('');
-      return '<p class="hint spx-lead2">Only the <b>active</b> plan is on your Year, Month, Week & Day and Daily pages. Other plans are kept separately with their ticks — make one active at any time.</p>' +
+      return '<p class="hint spx-lead2">Only the <b>active</b> plan is on your Year, Month, Week & Day and Daily pages. Other plans are kept separately with their ticks — make one active at any time; plans are never merged.</p>' +
         '<h4 class="spe-h">Active plan</h4>' + (pl ? card(pl, ST.sessions(), true, pl.id) + parts : '<p class="hint">No plan is active.</p>') +
         '<h4 class="spe-h">Your other plans</h4>' + (others || '<p class="hint">None yet.</p>') +
         '<div class="row-btns"><button type="button" class="btn small" data-se="pimp">' + ED.icon('upload') + 'Import a plan…</button><button type="button" class="btn small" data-se="pnew">' + ED.icon('plus') + 'Make a new plan…</button></div>';
     };
+    const copyTab = () => {
+      const pl = ST.plan(), sh = ST.shelf().filter(x => !x.plan.aside);
+      if (!pl) return '<p class="hint">Make a plan active first.</p>';
+      if (!sh.length) return '<p class="hint">You have no other plan to copy from. Import or make one in Plans.</p>';
+      if (!s.src || !sh.some(x => x.id === s.src)) s.src = sh[sh.length - 1].id;
+      const x = sh.find(y => y.id === s.src), src = x.plan;
+      if (!s.csel || s.csel.src !== s.src) s.csel = { src: s.src, tr: new Set(), loose: false, items: false };
+      const cs = s.csel, low = v => String(v || '').trim().toLowerCase();
+      const rows = (src.tracks || []).map((t, i) => {
+        const tp = (src.topics || []).filter(y => y.trackId === t.id).length, bk = (src.books || []).concat(src.lectures || []).filter(y => y.trackId === t.id).length;
+        const have = pl.tracks.some(y => low(y.name) === low(t.name));
+        return '<label class="spx-cp" style="--c:' + (t.color || SERIES[i % 8]) + '"><input type="checkbox" data-cp="tr" data-id="' + e(t.id) + '"' + (cs.tr.has(t.id) ? ' checked' : '') + '><i></i><b>' + e(t.name) + '</b><span>' + U.plural(tp, 'topic') + ' · ' + U.plural(bk, 'book') + '</span>' + (have ? '<em>already here — its topics and books are added to it</em>' : '') + '</label>';
+      }).join('');
+      const loose = (src.books || []).concat(src.lectures || []).filter(y => !y.trackId).length, items = (src.items || []).filter(y => !y.sample).length;
+      return '<div class="spx-lead"><b>📋 Copy into “' + e(pl.title) + '”</b><span>Subjects come with their topics, books and lectures. Nothing is taken from the other plan, and no sessions are copied — plan the copied subjects with 🔁 Plan again.</span></div>' +
+        '<label class="sa-f spx-srcsel"><span>Copy from</span><select class="field" data-cp="src">' + sh.slice().reverse().map(y => o(y.id, y.plan.title, y.id === s.src)).join('') + '</select></label>' +
+        '<div class="row-btns"><button type="button" class="btn small ghost" data-se="cpall">Choose all subjects</button><button type="button" class="btn small ghost" data-se="cpnone">None</button></div>' +
+        '<div class="spx-cps">' + (rows || '<p class="hint">That plan has no subjects.</p>') + '</div>' +
+        (loose ? '<label class="switch"><input type="checkbox" data-cp="loose"' + (cs.loose ? ' checked' : '') + '><span class="track"></span><span>Also its ' + U.plural(loose, 'book or lecture', 'books and lectures') + ' not tied to a subject</span></label>' : '') +
+        (items ? '<label class="switch"><input type="checkbox" data-cp="items"' + (cs.items ? ' checked' : '') + '><span class="track"></span><span>Also its ' + U.plural(items, 'paper, patent or reading item', 'papers, patents and reading items') + '</span></label>' : '') +
+        '<div class="row-btns"><button type="button" class="btn primary" data-se="cpgo">📋 Copy ' + (cs.tr.size ? U.plural(cs.tr.size, 'subject') : '') + ' into the active plan</button></div>';
+    };
     const draw = () => {
-      const tabs = [['subjects', 'Subjects'], ['sessions', 'Sessions'], ['plans', 'Plans']];
+      const tabs = [['subjects', 'Subjects'], ['sessions', 'Sessions'], ['plans', 'Plans'], ['copy', '📋 Copy']];
       el.querySelector('.spe-body').innerHTML = '<div class="seg spe-tabs" role="tablist">' + tabs.map(x => '<button type="button" role="tab" data-se="tab" data-k="' + x[0] + '" aria-pressed="' + (s.tab === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
-        '<div class="spe-pane">' + (s.tab === 'sessions' ? sessionsTab() : s.tab === 'plans' ? plansTab() : subjects()) + '</div>';
+        '<div class="spe-pane">' + (s.tab === 'sessions' ? sessionsTab() : s.tab === 'plans' ? plansTab() : s.tab === 'copy' ? copyTab() : subjects()) + '</div>';
       prev();
     };
     const prev = () => {
@@ -297,6 +319,7 @@
         el.addEventListener('change', ev => {
           const t = ev.target;
           if (t.closest('.spe-sched')) { prev(); return; }
+          if (t.dataset.cp) { const cs = s.csel; if (t.dataset.cp === 'src') { s.src = t.value; s.csel = null; } else if (t.dataset.cp === 'tr') { if (t.checked) cs.tr.add(t.dataset.id); else cs.tr.delete(t.dataset.id); } else cs[t.dataset.cp] = t.checked; draw(); return; }
           if (t.dataset.se === 'rename') { const tr = ST.track(t.dataset.tr); if (!tr || !t.value.trim()) return; commit('Rename subject', () => { tr.name = t.value.trim(); delete tr.short; ST.plan().updatedAt = Date.now(); }); return; }
           if (t.dataset.sf) { s.f[t.dataset.sf] = t.type === 'checkbox' ? t.checked : t.value; s.sel.clear(); draw(); return; }
           if (t.dataset.ck) {
@@ -315,6 +338,9 @@
           const b = ev.target.closest('[data-se]'); if (!b) return;
           const a = b.dataset.se, tr = b.dataset.tr;
           if (a === 'tab') { s.tab = b.dataset.k; draw(); }
+          if (a === 'pcopy') { s.tab = 'copy'; s.src = b.dataset.id; s.csel = null; draw(); return; }
+          if (a === 'cpall' || a === 'cpnone') { const x = ST.shelf().find(y => y.id === s.src); s.csel.tr = new Set(a === 'cpall' && x ? (x.plan.tracks || []).map(t => t.id) : []); draw(); return; }
+          if (a === 'cpgo') { const cs = s.csel; if (!cs.tr.size && !cs.loose && !cs.items) { ED.ui.toast('Tick the subjects to copy'); return; } const x = ST.shelf().find(y => y.id === s.src); const n = commit('Copy from another plan', () => ST.copyFrom(s.src, { tracks: cs.tr, loose: cs.loose, items: cs.items })); s.csel = null; s.tab = 'subjects'; draw(); ED.ui.undoToast('Copied from “' + (x ? x.plan.title : '') + '”: ' + U.plural(n.tracks, 'new subject') + ', ' + U.plural(n.topics, 'topic') + ', ' + U.plural(n.books, 'book') + (n.items ? ', ' + U.plural(n.items, 'reading item') : '') + '. Use 🔁 Plan again to give them days.'); return; }
           if (a === 'qd') { const v = b.dataset.v.split(',').map(Number); U.$$('.spe-sched [data-d]', el).forEach(i => { i.checked = v.indexOf(+i.dataset.d) >= 0; }); prev(); return; }
           if (a === 'qm') { const i = el.querySelector('#spe-min'); if (i) i.value = b.dataset.v; prev(); return; }
           if (a === 'ql') { const f = el.querySelector('#spe-from'), to = el.querySelector('#spe-to'), pl0 = ST.plan(); if (f && to) to.value = b.dataset.v === 'end' ? pl0.end : U.addDays(U.isKey(f.value) ? f.value : U.today(), +b.dataset.v - 1); prev(); return; }

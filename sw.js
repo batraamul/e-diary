@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.3';   // 1.26.17.3 — study plans never mix (only the active plan is shown); Plan studio: easy delete and plan again
+const VERSION = 'e-diary-1.26.17.4';   // 1.26.17.4 — study plans revamped: each plan kept whole, synced plan by plan, repaired; plans bar; copy subjects, topics and books
 const ASSETS = [
   './',
   './index.html',
@@ -94,6 +94,7 @@ const ASSETS = [
   './js/studyadjust.js',
   './js/aarti.js',
   './js/studyedit.js',
+  './js/studyplans.js',
   './js/roadmap.js',
   './js/wmimages.js',
   './js/watermark.js',

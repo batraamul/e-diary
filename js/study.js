@@ -170,63 +170,11 @@
      • the plan's start, end and its heading ("… to …", "N weeks", "N hours") follow the sessions;
      • sessions whose subject is gone (e.g. brought by a sync) get a subject again, so no total counts what no page shows. */
   const wkLabel = ws => U.fmtDM(ws) + ' – ' + U.fmtDM(U.addDays(ws, 6)) + ' ' + U.addDays(ws, 6).slice(0, 4);
-  /* 1.26.17.3 — plans never mix. Every session belongs to one plan (s.pid = the plan's id). Only the active plan's
-     sessions stay in study.sessions; any other session — brought back by a sync from a copy that still showed another
-     plan, or left over from a plan that was set aside or replaced — goes back to its own plan on the shelf. Nothing is
-     thrown away: sessions whose plan is not kept any more go to a plan of their own, “Sessions put aside”, which can be
-     looked at, made active or deleted in one click. Plans deleted or replaced on purpose are listed in study.dropped and
-     their returning sessions are dropped quietly. */
-  const ASIDE = 'sp-aside';
-  ST.separate = () => {
-    const sd = D().study, p = sd && sd.plan; if (!p) return false;
-    let ch = false;
-    if (!p.id) { p.id = U.uid('sp'); ch = true; }
-    const shelf = ST.shelf(), dropped = new Set(Array.isArray(sd.dropped) ? sd.dropped : []);
-    shelf.forEach(x => { if (!x.id) x.id = (x.plan && x.plan.id) || U.uid('sp'); if (x.plan && x.plan.id !== x.id) x.plan.id = x.id; (x.sessions || []).forEach(z => { if (z.pid !== x.id) { z.pid = x.id; ch = true; } }); });
-    const inShelf = new Map(), trOwner = new Map();
-    shelf.forEach(x => { (x.sessions || []).forEach(z => inShelf.set(z.id, x)); ((x.plan && x.plan.tracks) || []).forEach(t => { if (!trOwner.has(t.id)) trOwner.set(t.id, x); }); });
-    const isRest = t => t.name === 'Subject (restored)';
-    const mine = new Set(p.tracks.filter(t => !isRest(t)).map(t => t.id));
-    const keep = [], away = [];
-    (sd.sessions || []).forEach(z => {
-      if (z.pid === p.id) { keep.push(z); return; }
-      let home;
-      if (z.pid) home = shelf.find(x => x.id === z.pid) || (dropped.has(z.pid) ? 'drop' : 'aside');
-      else if (inShelf.has(z.id)) home = inShelf.get(z.id);
-      else if (z.trackId && !mine.has(z.trackId)) home = trOwner.get(z.trackId) || 'aside';
-      else { z.pid = p.id; keep.push(z); ch = true; return; }
-      away.push([z, home]);
-    });
-    if (!away.length) return ch;
-    const names = new Map(); p.tracks.concat(...shelf.map(x => (x.plan && x.plan.tracks) || [])).forEach(t => { if (!isRest(t) && !names.has(t.id)) names.set(t.id, t); });
-    let aside = null;
-    away.forEach(([z, home]) => {
-      if (home === 'drop') return;
-      if (home === 'aside') {
-        aside = aside || shelf.find(x => x.id === ASIDE);
-        if (!aside) { aside = { id: ASIDE, plan: { id: ASIDE, title: 'Sessions put aside (from older plans)', subtitle: '', tracks: [], weeks: [], slots: U.clone(p.slots || []), books: [], lectures: [], items: [], srcCats: [], topics: [], aside: true }, sessions: [], savedAt: Date.now(), updatedAt: Date.now() }; shelf.push(aside); sd.shelf = shelf; }
-        if (z.trackId && !aside.plan.tracks.some(t => t.id === z.trackId)) { const t0 = names.get(z.trackId), i = aside.plan.tracks.length; aside.plan.tracks.push({ id: z.trackId, name: t0 ? t0.name : 'Older subject ' + (i + 1), short: '', day: null, slot: '', idx: i, color: SERIES[i % 8] }); }
-        home = aside;
-      }
-      home.sessions = home.sessions || [];
-      if (!home.sessions.some(y => y.id === z.id)) { z.pid = home.id; home.sessions.push(z); }
-      home.updatedAt = Date.now();
-    });
-    if (aside) { const dd = aside.sessions.map(z => z.date).filter(U.isKey).sort(); aside.plan.start = dd[0]; aside.plan.end = dd[dd.length - 1]; }
-    sd.sessions = keep;
-    // the stand-in subjects made for those sessions are not needed any more
-    const used = new Set(keep.map(z => z.trackId));
-    const before = p.tracks.length;
-    p.tracks = p.tracks.filter(t => !isRest(t) || used.has(t.id));
-    if (p.tracks.length !== before) { p.tracks.forEach((t, i) => { t.idx = i; }); p.topics = (p.topics || []).filter(x => p.tracks.some(t => t.id === x.trackId)); }
-    ST.lastSeparated = away.length;
-    return true;
-  };
   // a plan deleted or replaced on purpose: its sessions never come back through a sync
   ST.markDropped = id => { const sd = D().study; if (!sd || !id) return; sd.dropped = (Array.isArray(sd.dropped) ? sd.dropped : []).filter(x => x !== id).concat([id]).slice(-50); };
   ST.keepInStep = () => {
     const p = ST.plan(); if (!p) return false;
-    let ch = ST.separate();
+    let ch = ST.repair ? ST.repair() : false;
     if (!Array.isArray(p.weeks)) p.weeks = [];
     if (!Array.isArray(p.tracks)) p.tracks = [];
     const ss = ST.sessions();
@@ -235,7 +183,7 @@
     ss.forEach(s => {
       if (ids.has(s.trackId)) return;
       if (!s.trackId) { const t = p.tracks.find(x => x.name === 'Study') || ST.addTrack('Study'); s.trackId = t.id; ids.add(t.id); ch = true; return; }
-      const i = p.tracks.length; p.tracks.push({ id: s.trackId, name: 'Subject (restored)', short: '', day: null, slot: '', idx: i, color: i < 8 ? SERIES[i] : 'var(--ink-3)' }); ids.add(s.trackId); ch = true;
+      const i = p.tracks.length, nm = (ST.shelf().map(x => ((x.plan && x.plan.tracks) || []).find(t => t.id === s.trackId)).find(Boolean) || {}).name; p.tracks.push({ id: s.trackId, name: nm || 'Subject (restored)', short: '', day: null, slot: '', idx: i, color: i < 8 ? SERIES[i] : 'var(--ink-3)' }); ids.add(s.trackId); ch = true;
     });
     const dates = ss.map(s => s.date).filter(U.isKey).sort();
     if (dates.length) {
@@ -703,6 +651,7 @@
     D().study = { plan: res.plan, sessions: res.sessions, shelf: ST.shelf(), dropped: (D().study && D().study.dropped) || dropped0 };
     if (!res.plan.id) res.plan.id = U.uid('sp');
     res.sessions.forEach(z => { z.pid = res.plan.id; });
+    D().study.activeAt = Date.now(); D().study.v = 2;
     ED.state.study = {};
     ST.extendWeeks();
     ED.store.commit();
@@ -1564,7 +1513,7 @@
           if (keep) ST.stash(); else if (ST.plan() && ST.plan().id) ST.markDropped(ST.plan().id);
           if (!r.plan.id) r.plan.id = U.uid('sp');
           r.sessions.forEach(z => { z.pid = r.plan.id; });
-          r.shelf = ST.shelf(); r.dropped = D().study.dropped; D().study = r; ED.state.study = {};
+          r.shelf = ST.shelf(); r.dropped = D().study.dropped; r.activeAt = Date.now(); r.v = 2; D().study = r; ED.state.study = {};
           ED.store.commit(); api.close();
           ED.ui.undoToast('Plan made: ' + U.plural(r.sessions.length, 'session') + '. Click a week’s topic to fill it in.');
           ED.go.tab('studyWeek');
@@ -1601,6 +1550,7 @@
   ST.stash = () => {
     const sd = D().study; if (!sd || !sd.plan) return;
     if (!sd.plan.id) sd.plan.id = U.uid('sp');
+    (sd.sessions || []).forEach(z => { z.pid = sd.plan.id; });
     sd.shelf = ST.shelf().filter(x => x.id !== sd.plan.id).concat([{ id: sd.plan.id, plan: sd.plan, sessions: sd.sessions || [], savedAt: Date.now(), updatedAt: Date.now() }]);
   };
   ST.switchTo = id => {
@@ -1609,6 +1559,8 @@
     const rest = ST.shelf().filter(y => y.id !== id);
     D().study.shelf = rest; ST.stash();
     D().study.plan = x.plan; D().study.sessions = x.sessions || [];
+    (D().study.sessions || []).forEach(z => { z.pid = x.id; });
+    D().study.activeAt = Date.now();
     ED.state.study = {};
     ED.store.commit(); ED.ui.undoToast('Now showing “' + x.plan.title + '”');
   };
@@ -1624,9 +1576,9 @@
     const row = (pl, ss, on) => { const w = (pl.weeks || []).length, n = (ss || []).length, d = (ss || []).filter(s => s.done).length;
       return '<div class="st-pl' + (on ? ' on' : '') + '"><div class="grow"><b>' + e(pl.title) + '</b>' + (on ? ' <span class="chip">● active</span>' : '') +
         '<div class="hint">' + (pl.start ? e(U.fmtShort(pl.start)) + ' – ' + e(U.fmtShort(pl.end)) + ' · ' : '') + U.plural(w, 'week') + ' · ' + d + '/' + n + ' sessions done</div></div>' +
-        (on ? '' : '<button type="button" class="btn small primary" data-x="use" data-id="' + e(pl.id) + '">▶ Make active</button>' + (ED.studyEdit && ST.plan() && !pl.aside ? '<button type="button" class="btn small ghost" data-x="join" data-id="' + e(pl.id) + '">Show together</button>' : '') + '<button type="button" class="icon-btn sm" data-x="drop" data-id="' + e(pl.id) + '" aria-label="Delete ' + e(pl.title) + '" title="Delete">' + ED.icon('trash') + '</button>') + '</div>'; };
+        (on ? '' : '<button type="button" class="btn small primary" data-x="use" data-id="' + e(pl.id) + '">▶ Make active</button>' + '<button type="button" class="icon-btn sm" data-x="drop" data-id="' + e(pl.id) + '" aria-label="Delete ' + e(pl.title) + '" title="Delete">' + ED.icon('trash') + '</button>') + '</div>'; };
     const body = '<div class="st-pls">' + (p ? row(p, ST.sessions(), true) : '') + sh.slice().reverse().map(x => row(x.plan, x.sessions, false)).join('') + '</div>' +
-      '<p class="hint">Only the active plan is on your pages; the others are kept separately with their sessions and ticks. “▶ Make active” switches plans. “Show together” (only if you want it) puts another plan on the same pages.</p>' +
+      '<p class="hint">Only the active plan is on your pages; the others are kept separately with their sessions and ticks. “▶ Make active” switches plans; Plan studio → Copy brings subjects, topics and books from one plan into another.</p>' +
       '<div class="row-btns"><button type="button" class="btn small" data-x="imp">' + ED.icon('upload') + 'Import another plan…</button><button type="button" class="btn small" data-x="mk">' + ED.icon('plus') + 'Make a new plan…</button></div>';
     ED.ui.modal({ title: 'My study plans', body, onMount(el, api) {
       el.addEventListener('click', async ev => {

@@ -13,7 +13,7 @@
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 
   /* ---------- shared bits ---------- */
-  const compass = which => ED.studyPlus && (!ED.part || ED.part('study.compass')) ? ED.studyPlus.compass(which) : '';   // 1.22: today's card (js/studyplus.js)
+  const compass = which => (ST.planBar ? ST.planBar() : '') + (ED.studyPlus && (!ED.part || ED.part('study.compass')) ? ED.studyPlus.compass(which) : '');   // 1.26.17.4: the plans, one click to switch   // 1.22: today's card (js/studyplus.js)
   const menuBtn = '<button type="button" class="btn small" data-act="study-menu" aria-haspopup="menu">' + ED.icon('book') + 'Plan ' + ED.icon('chevD') + '</button>';
   const trackChip = (tr, extra) => '<span class="trk" style="--c:' + ST.color(tr) + '"><i class="sw"></i>' + e(ST.short(tr)) + (extra ? '<span class="hint"> · ' + e(extra) + '</span>' : '') + '</span>';
   const tick = s => '<button type="button" class="stick' + (s.done ? ' on' : '') + '" data-act="study-toggle" data-sid="' + e(s.id) + '" aria-pressed="' + !!s.done + '" aria-label="' + (s.done ? 'Done — click to undo' : 'Mark done') + '" title="' + (s.done ? 'Done' : 'Mark done') + '">' + ED.tasksUI.statusIcon(s.done ? 'done' : 'open') + '</button>';
