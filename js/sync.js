@@ -146,6 +146,8 @@
     // changed again after it was deleted
     const gone = Object.assign({}, (remote.meta && remote.meta.gone) || {});
     Object.entries((local.meta && local.meta.gone) || {}).forEach(([id, t]) => { if (!(gone[id] >= t)) gone[id] = t; });
+    // 1.26.17.5: study sessions that a merge of two plans had moved (not deleted) are back in their own plan — not deleted
+    if (stM && ED.study.lastResurrected) ED.study.lastResurrected.forEach(id => { delete gone[id]; });
     if (Object.keys(gone).length) {
       const res = JSON.parse(JSON.stringify(out));   // a copy: the two sides' own lists are never changed here
       res.meta = Object.assign({}, res.meta, { gone });

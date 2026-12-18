@@ -98,7 +98,7 @@
     const copies = new Map();
     E.forEach(en => (en.sessions || []).forEach(z => { if (!z || !z.id) return; (copies.get(z.id) || copies.set(z.id, []).get(z.id)).push({ en, z }); }));
     copies.forEach((list, id) => {
-      if (gone[id] && !list.some(c => (+c.z.updatedAt || 0) > gone[id])) return;        // deleted on a device
+      const isGone = !!(gone[id] && !list.some(c => (+c.z.updatedAt || 0) > gone[id]));    // deleted on a device (looked at again below)
       const top = Math.max.apply(null, list.map(c => PRI[c.en.role]));
       const cand = list.filter(c => PRI[c.en.role] === top);
       const pids = Array.from(new Set(cand.map(c => c.en.id)));
@@ -115,11 +115,37 @@
       const s = Object.assign({}, v); delete s.part; s.pid = owner;
       if (!s.done) { const d = list.filter(c => c.z.done).sort((a, b) => (+b.z.updatedAt || 0) - (+a.z.updatedAt || 0))[0]; if (d) { s.done = true; s.doneAt = d.z.doneAt; s.doneOn = d.z.doneOn; if (d.z.spent != null) s.spent = d.z.spent; report.ticks++; } }
       const sig = Array.from(new Set(list.map(c => c.en.side + c.en.role))).sort().join(',');
-      plans.get(owner).sessions.push({ s, sig, top });
+      plans.get(owner).sessions.push({ s, sig, top, gone: isGone });
     });
 
-    // 3. inside each plan: one subject per name, one session per copy
+    // 2a. a session "deleted" on a device whose twin sits in ANOTHER plan there was not deleted: the merge of two plans
+    // had moved it (and its copy took its place). It comes back to its own plan; the twin goes; ticks and later edits kept.
     const trackName = new Map(); plans.forEach(x => x.plan.tracks.forEach(t => trackName.set(x.id + '|' + t.id, t.name)));
+    const subj = (pid, z) => low(trackName.get(pid + '|' + z.trackId) || '');
+    const resurrected = [];
+    {
+      const idx = new Map();                                            // day|minutes|subject → live sessions
+      plans.forEach(x => x.sessions.forEach(o => { if (o.gone) return; const k = [o.s.date, o.s.min, subj(x.id, o.s)].join('|'); (idx.get(k) || idx.set(k, []).get(k)).push({ x, o }); }));
+      const used = new Set();
+      plans.forEach(x => {
+        x.sessions = x.sessions.filter(o => {
+          if (!o.gone) return true;
+          const k = [o.s.date, o.s.min, subj(x.id, o.s)].join('|');
+          const tw = (idx.get(k) || []).filter(y => y.x !== x && !used.has(y.o) && y.o.top <= 2 && (!o.s.time || !y.o.s.time || o.s.time === y.o.s.time));
+          if (!tw.length) return false;                                  // really deleted
+          const t = tw.find(y => low(y.o.s.topic) === low(o.s.topic)) || (tw.length === 1 ? tw[0] : null);
+          if (!t) return false;
+          used.add(t.o);
+          if ((+t.o.s.updatedAt || 0) > (+o.s.updatedAt || 0)) ['topic', 'sourceId', 'source', 'note', 'spent', 'done', 'doneAt', 'doneOn', 'time'].forEach(f => { if (t.o.s[f] !== undefined) o.s[f] = t.o.s[f]; });
+          if (t.o.s.done && !o.s.done) { o.s.done = true; o.s.doneAt = t.o.s.doneAt; o.s.doneOn = t.o.s.doneOn; }
+          o.gone = false; o.top = 3; resurrected.push(o.s.id); report.moved++;
+          return true;
+        });
+      });
+      if (used.size) plans.forEach(x => { x.sessions = x.sessions.filter(o => !used.has(o)); });
+    }
+
+    // 3. inside each plan: one subject per name, one session per copy
     plans.forEach(x => {
       const pl = x.plan, n = new Map();
       x.sessions.forEach(o => n.set(o.s.trackId, (n.get(o.s.trackId) || 0) + 1));
@@ -153,11 +179,13 @@
     const nameKey = (pid, s) => [s.date, s.min, low(trackName.get(pid + '|' + s.trackId) || ''), low(s.topic), s.sourceId || '', low(s.source)].join('|');
     const sameTime = (a, b) => !a.time || !b.time || a.time === b.time;
     const homeKeys = new Map();
-    plans.forEach(x => x.sessions.forEach(o => { if (o.top >= 3) { const k = nameKey(x.id, o.s); if (!homeKeys.has(k)) homeKeys.set(k, []); homeKeys.get(k).push({ x, o }); } }));
+    plans.forEach(x => x.sessions.forEach(o => { if (o.top >= 2) { const k = nameKey(x.id, o.s); if (!homeKeys.has(k)) homeKeys.set(k, []); homeKeys.get(k).push({ x, o }); } }));
+    // the original: a session in a plan kept aside, or an older one (a copy is made after its original)
+    const isHome = (y, o) => y.o.top >= 3 || (y.o.top === 2 && tOf(y.o.s.id) < tOf(o.s.id));
     plans.forEach(x => {
       x.sessions = x.sessions.filter(o => {
         if (o.top !== 2 && x.id !== ASIDE) return true;
-        const k = nameKey(x.id, o.s), h = (homeKeys.get(k) || []).find(y => y.x !== x && sameTime(y.o.s, o.s));
+        const k = nameKey(x.id, o.s), h = (homeKeys.get(k) || []).find(y => y.x !== x && sameTime(y.o.s, o.s) && isHome(y, o));
         if (!h) {
           if (x.id !== ASIDE) return true;
           // the sessions put aside by 1.26.17.3: back to a plan with the same day, time, minutes and topic
@@ -206,7 +234,7 @@
         if (other.o.s.done && !keep.o.s.done) { keep.o.s.done = true; keep.o.s.doneAt = other.o.s.doneAt; keep.o.s.doneOn = other.o.s.doneOn; }
         dropO.add(other.o); report.merged++;
       } else {
-        const z = a.o.top === 2 && b.o.top >= 3 ? a : b.o.top === 2 && a.o.top >= 3 ? b : null; if (!z) return;
+        const z = a.o.top === 2 && isHome(b, a.o) ? a : b.o.top === 2 && isHome(a, b.o) ? b : null; if (!z) return;
         const h = z === a ? b : a;
         if (z.o.s.done && !h.o.s.done) { h.o.s.done = true; h.o.s.doneAt = z.o.s.doneAt; h.o.s.doneOn = z.o.s.doneOn; }
         dropO.add(z.o); report.merged++;
@@ -225,6 +253,37 @@
       });
     });
     if (dropO.size) plans.forEach(x => { x.sessions = x.sessions.filter(o => !dropO.has(o)); });
+    // a copy in the plan shown, edited there (another topic), of a session of a plan kept aside: same day, start time,
+    // minutes and subject, one on each side
+    {
+      const slot = (pid, z) => z.time ? [z.date, z.time, z.min, subj(pid, z)].join('|') : null;
+      const home = new Map(), here = new Map();
+      plans.forEach(x => x.sessions.forEach(o => { const k = slot(x.id, o.s); if (!k || o.top < 2) return; (here.get(k) || here.set(k, []).get(k)).push({ x, o }); }));
+      const drop2 = new Set();
+      here.forEach((l0, k) => {
+        if (l0.length !== 2 || l0[0].x === l0[1].x) return;
+        const [a, b] = l0, l = isHome(b, a.o) && a.o.top === 2 ? [a] : isHome(a, b.o) && b.o.top === 2 ? [b] : null; if (!l) return;
+        const h = [l[0] === a ? b : a];
+        const z = l[0].o, y = h[0].o;
+        if ((+z.s.updatedAt || 0) > (+y.s.updatedAt || 0)) ['topic', 'sourceId', 'source', 'note', 'spent'].forEach(f => { if (z.s[f] !== undefined) y.s[f] = z.s[f]; });
+        if (z.s.done && !y.s.done) { y.s.done = true; y.s.doneAt = z.s.doneAt; y.s.doneOn = z.s.doneOn; }
+        drop2.add(z); report.merged++;
+      });
+      if (drop2.size) plans.forEach(x => { x.sessions = x.sessions.filter(o => !drop2.has(o)); });
+    }
+    // subjects left empty in a plan that another plan holds with sessions — brought in by a merge — go, with their topics
+    // and books (that plan has them); subjects you copied on purpose (copiedAt) or made there stay
+    plans.forEach(x => {
+      if (x.id === ASIDE) return;
+      const used = new Set(x.sessions.map(o => o.s.trackId));
+      const elsewhere = t => { let f = false; plans.forEach(y => { if (!f && y !== x && y.id !== ASIDE && tOf(y.id) < tOf(x.id) && y.plan.tracks.some(q => q.id === t.id || (low(q.name) === low(t.name) && /^tr-p[0-9a-z]{8}/.test(t.id)))) f = true; }); return f; };
+      const drop = x.plan.tracks.filter(t => !used.has(t.id) && !t.copiedAt && x.plan.tracks.length > 1 && elsewhere(t));
+      if (!drop.length || drop.length >= x.plan.tracks.length) return;
+      const ids = new Set(drop.map(t => t.id));
+      x.plan.tracks = x.plan.tracks.filter(t => !ids.has(t.id)); x.plan.tracks.forEach((t, i) => { t.idx = i; });
+      LISTS.forEach(k => { if (Array.isArray(x.plan[k])) x.plan[k] = x.plan[k].filter(y => !(y.trackId && ids.has(y.trackId))); });
+      (x.plan.weeks || []).forEach(w => { if (w && w.themes) ids.forEach(i => { delete w.themes[i]; }); });
+    });
 
     // 4. which plan is active: the one chosen last on any device; else this device's
     const act = E.filter(en => en.role === 'active');
@@ -248,7 +307,7 @@
     if (activeAt) out.activeAt = activeAt; else delete out.activeAt;
     out.v = VER;
     report.plans = plans.size;
-    ST.lastRepair = report;
+    ST.lastRepair = report; ST.lastResurrected = resurrected;
     return out;
   };
 
@@ -307,7 +366,7 @@
       if (!sel.tracks.has(t.id)) return;
       const have = p.tracks.find(y => low(y.name) === low(t.name));
       if (have) { map[t.id] = have.id; return; }
-      const i = p.tracks.length, nt = { id: 'tr-' + U.uid('c'), name: t.name, short: t.short || '', day: null, slot: '', idx: i, color: t.color || SERIES[i % 8] };
+      const i = p.tracks.length, nt = { id: 'tr-' + U.uid('c'), copiedAt: Date.now(), name: t.name, short: t.short || '', day: null, slot: '', idx: i, color: t.color || SERIES[i % 8] };
       p.tracks.push(nt); map[t.id] = nt.id; n.tracks++;
     });
     p.topics = p.topics || [];
