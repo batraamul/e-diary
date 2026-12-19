@@ -88,7 +88,7 @@
   };
   L.on = k => build().map.get(k) || [];
   L.isHoliday = k => build().gh.has(k);
-  const rhOn = k => { const y = DOPT[yearOf(k)]; return y ? y.rh.filter(r => r[0] === k) : []; };
+  const rhOn = k => { const y = L.listFor(yearOf(k)); return y ? y.rh.filter(r => r[0] === k) : []; };
   // the one that colours the date: a leave before a holiday
   L.main = k => { const l = L.on(k); if (!l.length) return null; return l.slice().sort((a, b) => PRIO.indexOf(a.type) - PRIO.indexOf(b.type))[0]; };
   const label = x => (T[x.type] ? T[x.type].name : x.type) + (x.title ? ' — ' + x.title : '') + (x.note && isPlace(x.type) ? ' (' + x.note + ')' : '') + (x.half ? ' (half day)' : '');
@@ -158,14 +158,95 @@
   /* ---------------- changes ---------------- */
   L.add = x => { const l = data(); const it = Object.assign({ id: U.uid('lv'), updatedAt: Date.now() }, x); l.list.push(it); return it; };
   L.remove = id => { const l = data(); const n = l.list.length; l.list = l.list.filter(x => x.id !== id); return n - l.list.length; };
-  L.loadDopt = (year, kinds) => {
-    const y = DOPT[year]; if (!y) return 0; const l = data(); let n = 0;
-    (kinds.gh ? y.gh : []).forEach((h, i) => { const id = 'lv-dopt-gh-' + h[0] + '-' + i; if (l.list.some(x => x.id === id || (x.type === 'GH' && x.from === h[0] && x.title === h[1]))) return; l.list.push({ id, type: 'GH', from: h[0], to: h[0], title: h[1], src: 'DoPT ' + y.om, updatedAt: Date.now() }); n++; });
-    return n;
+  /* 1.26.17.9 — the holiday list for ANY year: the official DoPT list built in (2026, 2027); a newer official list put on
+     the diary's website (data/holidays-<year>.json — { "om": "...", "gh": [["YYYY-MM-DD", "name"]], "rh": [...] }),
+     kept on this device once read; else the list computed by the diary (js/holcalc.js), marked provisional. */
+  const ONLINE_KEY = 'e-diary-holidays-online';
+  const online = () => U.lsGet(ONLINE_KEY, {}) || {};
+  L.listFor = y => {
+    if (DOPT[y]) return Object.assign({ kind: 'official' }, DOPT[y]);
+    const on = online()[y]; if (on && Array.isArray(on.gh)) return { kind: 'online', om: on.om || 'DoPT list from the diary’s website', gh: on.gh, rh: on.rh || [] };
+    if (!ED.holcalc) return null;
+    const c = ED.holcalc.year(y);
+    return { kind: 'prov', om: 'Computed by the diary — provisional until DoPT issues the list for ' + y + ' (usually in July of ' + (y - 1) + ')', gh: c.gh, rh: c.rh };
   };
-  L.availRh = (date, title) => { const l = data(); if (l.list.some(x => x.type === 'RH' && x.from === date)) return null; return L.add({ type: 'RH', from: date, to: date, title, src: 'DoPT restricted holiday' }); };
+  const seenOnline = {};
+  L.checkOnline = (y, force) => {
+    if (DOPT[y] || (seenOnline[y] && !force)) return Promise.resolve(false);
+    seenOnline[y] = true;
+    const ok = r => Array.isArray(r) && r.every(h => Array.isArray(h) && U.isKey(h[0]) && +h[0].slice(0, 4) === y && typeof h[1] === 'string');
+    return fetch('data/holidays-' + y + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || !ok(j.gh) || (j.rh && !ok(j.rh))) return false;
+      const all = online(); all[y] = { om: String(j.om || '').slice(0, 200), gh: j.gh, rh: j.rh || [], at: Date.now() }; U.lsSet(ONLINE_KEY, all);
+      return true;
+    }).catch(() => false);
+  };
+  // the dates and names in a list pasted from the DoPT O.M. (or any table of it)
+  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const MRX = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+  const RX_MD = new RegExp('\\b' + MRX + '\\.?,?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b', 'i');
+  const RX_DM = new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+' + MRX + '\\b', 'i');
+  L.parseList = (text, year) => {
+    const out = []; let carry = '';
+    String(text || '').split(/\r?\n/).forEach(raw => {
+      const line = raw.replace(/\t/g, ' ').replace(/\s+/g, ' ').trim(); if (!line) return;
+      let d = null, m = null, y = year, mt;
+      if ((mt = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/.exec(line))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }
+      else if ((mt = /\b(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})\b/.exec(line))) { d = +mt[1]; m = +mt[2]; y = +mt[3] < 100 ? 2000 + +mt[3] : +mt[3]; }
+      else if ((mt = RX_MD.exec(line))) { m = MON[mt[1].slice(0, 3).toLowerCase()]; d = +mt[2]; }
+      else if ((mt = RX_DM.exec(line))) { d = +mt[1]; m = MON[mt[2].slice(0, 3).toLowerCase()]; }
+      if (!d || !m || m > 12 || d > 31) { carry = (carry + ' ' + line).trim().slice(-120); return; }
+      const k = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      if (!U.isKey(k) || U.addDays(k, 0) !== k) { carry = ''; return; }
+      let name = line.replace(mt[0], ' ')
+        .replace(/\b(19|20)\d{2}\b/g, ' ')
+        .replace(/\b(monday|tuesday|wednesday|thursday|thrusday|friday|saturday|sunday|mon|tue|wed|thu|fri|sat|sun)\b\.?/gi, ' ')
+        .replace(/\b(chaitra|vaisakha|vaishakha|jyaishtha|jyaistha|jyeshtha|ashadha|asadha|sravana|shravana|bhadra|bhadrapada|asvina|ashvina|ashwin|kartika|agrahayana|pausa|pausha|magha|phalguna)\s*\d{1,2}\b/gi, ' ')
+        .replace(/\bsaka\b.*$/i, ' ').replace(/^\s*(s\.?\s*no\.?)?\s*\d{1,2}\s*[.)\]:-]?\s+/i, ' ')
+        .replace(/[|]+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,.:;–—-]+|[\s,.:;–—-]+$/g, '').trim();
+      if (!/[a-z]/i.test(name)) name = carry.replace(/^\s*\d{1,2}\s*[.)]?\s+/, '').trim();
+      carry = '';
+      if (name) out.push([k, name.slice(0, 120)]);
+    });
+    return out;
+  };
+  // put the list's gazetted (or restricted) holidays in: a provisional one on the same day becomes the official one; when
+  // the list is official, the provisional ones you have not changed and that it does not have go
+  L.loadDopt = (year, kinds) => {
+    const ls = (kinds && kinds.list) || L.listFor(year); if (!ls) return 0;
+    const l = data(), prov = ls.kind === 'prov', src = (prov ? 'Provisional (computed by the diary)' : (ls.kind === 'online' ? 'DoPT (diary website) ' : ls.kind === 'pasted' ? 'Pasted from the DoPT O.M. ' : 'DoPT ') + (ls.om || '')).trim();
+    let n = 0, up = 0, gone = 0;
+    const type = (kinds && kinds.type) || 'GH', items = ls[type === 'RH' ? 'rh' : 'gh'] || [];
+    items.forEach((h, i) => {
+      const id = (prov ? 'lv-prov-' : 'lv-dopt-') + type.toLowerCase() + '-' + h[0] + '-' + i;
+      if (l.list.some(x => x.id === id)) return;
+      const same = l.list.find(x => x.type === type && x.from === h[0] && (x.title === h[1] || x.prov));
+      // a provisional one on the same day becomes official — keeping the name you gave it if you changed it
+      if (same) { if (same.prov && !prov) { if (!same.edited) same.title = h[1]; same.src = src + (same.edited ? ' (changed)' : ''); delete same.prov; same.updatedAt = Date.now(); up++; } return; }
+      l.list.push(Object.assign({ id, type, from: h[0], to: h[0], title: h[1], src, updatedAt: Date.now() }, prov ? { prov: true } : {})); n++;
+    });
+    if (!prov && type === 'GH') {
+      const keep = new Set(items.map(h => h[0])), before = l.list.length;
+      l.list = l.list.filter(x => !(x.type === type && x.prov && yearOf(x.from) === year && !keep.has(x.from) && !x.edited && !/changed/.test(x.src || '')));
+      gone = before - l.list.length;
+    }
+    L.lastLoad = { added: n, upgraded: up, removed: gone };
+    return n + up + gone;
+  };
+  L.availRh = (date, title, prov) => { const l = data(); if (l.list.some(x => x.type === 'RH' && x.from === date)) return null; return L.add(Object.assign({ type: 'RH', from: date, to: date, title, src: prov ? 'Provisional restricted holiday (computed)' : 'DoPT restricted holiday' }, prov ? { prov: true } : {})); };
 
   /* ---------------- Settings → Leaves & holidays ---------------- */
+  // paste the official list: the diary reads the dates and names, you check them, they go in
+  const pasteBox = y => {
+    const P = st.paste; if (!P || !P.open) return '';
+    return '<div class="lv-paste"><p class="hint">Copy the table of holidays from the DoPT O.M. for ' + y + ' (PDF or web page) and paste it here — one holiday a line, with its date in any usual form (26 January, Jan 26, 26.01.' + y + ', ' + y + '-01-26). Saka dates and weekdays are left out by themselves.</p>' +
+      '<div class="lv-types" role="group" aria-label="Which list"><button type="button" class="lv-tb' + (P.type === 'GH' ? ' on' : '') + '" style="--lv:' + T.GH.color + '" data-lv="ptype" data-t="GH"><i></i>Gazetted (Annexure-I)</button><button type="button" class="lv-tb' + (P.type === 'RH' ? ' on' : '') + '" style="--lv:' + T.RH.color + '" data-lv="ptype" data-t="RH"><i></i>Restricted (Annexure-II)</button></div>' +
+      '<textarea class="field lv-ptext" rows="7" data-lv="ptext" placeholder="1. Republic Day   January 26   Magha 06   Tuesday">' + e(P.text || '') + '</textarea>' +
+      '<div class="row-btns"><button type="button" class="btn" data-lv="pread">Read the list</button><button type="button" class="btn ghost" data-lv="pclose">Close</button></div>' +
+      (P.rows ? (P.rows.length ? '<p class="hint">' + U.plural(P.rows.length, 'holiday') + ' found — check the dates and names, untick any you do not want:</p><div class="lv-prows">' + P.rows.map((r, i) => '<label class="lv-prow"><input type="checkbox" data-lv="pon" data-i="' + i + '"' + (r[2] !== false ? ' checked' : '') + '><input type="date" class="field" data-lv="pdate" data-i="' + i + '" value="' + e(r[0]) + '"><input class="field" data-lv="pname" data-i="' + i + '" value="' + e(r[1]) + '"><span class="hint num">' + U.DAY3[U.dow(r[0])] + '</span></label>').join('') + '</div>' +
+        '<div class="row-btns"><button type="button" class="btn primary" data-lv="padd">' + ED.icon('plus') + 'Put these ' + (P.type === 'GH' ? 'gazetted' : 'restricted') + ' holidays in' + (P.type === 'GH' ? ' (provisional ones of ' + y + ' are replaced)' : '') + '</button></div>'
+        : '<p class="lv-provnote">No dates found in what was pasted.</p>') : '') + '</div>';
+  };
   const st = { year: null, form: { type: 'CL', from: '', to: '', half: false, note: '', title: '' } };
   const fmtN = v => (Math.round(v * 10) / 10).toString();
   const card = (c, title, big, sub, extra) => '<div class="lv-card" style="--lv:' + c + '"><div class="lv-card-h">' + title + '</div><div class="lv-card-n">' + big + '</div><div class="lv-card-s">' + sub + '</div>' + (extra || '') + '</div>';
@@ -173,9 +254,11 @@
   L.settingsHtml = () => {
     const today = U.today(), y = st.year || yearOf(today), o = opt(), R = L.record(y, today), f = st.form;
     if (!f.from) f.from = today;
-    const years = Array.from(new Set([yearOf(today) - 1, yearOf(today), yearOf(today) + 1].concat(Object.keys(DOPT).map(Number)).concat((peek().list || []).map(x => yearOf(x.from))))).filter(v => v > 2000).sort();
-    const dp = DOPT[y];
-    const ghLoaded = dp ? dp.gh.filter(h => (peek().list || []).some(x => x.type === 'GH' && x.from === h[0])).length : 0;
+    const years = Array.from(new Set([yearOf(today) - 1, yearOf(today), yearOf(today) + 1, yearOf(today) + 2, y].concat((peek().list || []).map(x => yearOf(x.from))))).filter(v => v > 2000 && v < 2200).sort();
+    const dp = L.listFor(y);
+    if (dp && dp.kind === 'prov' && L.redraw) L.checkOnline(y).then(found => { if (found && L.redraw) L.redraw(); });
+    const ghLoaded = dp ? dp.gh.filter(h => (peek().list || []).some(x => x.type === 'GH' && x.from === h[0] && (dp.kind === 'prov' || !x.prov))).length : 0;
+    const provIn = (peek().list || []).filter(x => x.prov && x.type === 'GH' && yearOf(x.from) === y).length;
     const t = T[f.type] || T.CL;
     const prev = L.days({ type: f.type, from: f.from, to: f.to && f.to >= f.from ? f.to : f.from, half: f.half && f.type === 'CL' }, '9999-12-31');
     const list = (peek().list || []).filter(x => yearOf(x.from) === y || yearOf(x.to || x.from) === y).sort((a, b) => a.from.localeCompare(b.from));
@@ -183,7 +266,7 @@
     const others = ['SCL', 'SL', 'CCL', 'PL', 'EOL', 'OTH'].filter(id => R.sum[id].n);
     const trav = ['TOUR', 'TRG', 'TRAV', 'LTC', 'DUTY'].filter(id => R.sum[id].n);
     return '<div class="lv-set">' +
-      '<div class="lv-yr" role="group" aria-label="Year">' + years.map(v => '<button type="button" class="lv-yb' + (v === y ? ' on' : '') + '" data-lv="year" data-y="' + v + '">' + v + '</button>').join('') + '<span class="hint">Counted as on ' + e(U.fmtShort(today)) + ' — days before and on today are taken, days after are planned.</span></div>' +
+      '<div class="lv-yr" role="group" aria-label="Year"><button type="button" class="lv-yb" data-lv="year" data-y="' + (y - 1) + '" aria-label="Earlier year">‹</button>' + years.map(v => '<button type="button" class="lv-yb' + (v === y ? ' on' : '') + '" data-lv="year" data-y="' + v + '">' + v + '</button>').join('') + '<button type="button" class="lv-yb" data-lv="year" data-y="' + (y + 1) + '" aria-label="Later year">›</button><span class="hint">Counted as on ' + e(U.fmtShort(today)) + ' — days before and on today are taken, days after are planned.</span></div>' +
       // the record
       '<h3 class="lv-h">Your record for ' + y + '</h3><div class="lv-cards">' +
       card(T.GH.color, 'Gazetted holidays', R.gh.weekdays + '<small> on working days</small>', R.gh.total + ' days in all' + (R.gh.weekend ? ' · ' + R.gh.weekend + ' fall on Sat/Sun' : '') + (dp ? '' : ' · add your own below')) +
@@ -213,16 +296,20 @@
       '<p class="hint lv-prev">= <b>' + fmtN(prev.taken + prev.planned) + ' ' + (prev.taken + prev.planned === 1 ? 'day' : 'days') + '</b> of ' + e(t.name) + (t.work ? ' — Saturdays, Sundays and gazetted holidays are not counted' : ' — every calendar day from the first to the last') + (t.group === 'travel' || t.group === 'duty' ? '. Not counted as leave' : '') + '.</p></div>' +
       // DoPT
       '<h3 class="lv-h">Government holidays ' + y + ' (DoPT, Delhi / New Delhi)</h3>' +
-      (dp ? '<div class="lv-dopt"><p class="hint">' + e(dp.om) + ' — Annexure-I (gazetted) and Annexure-II (restricted). Each employee may avail any two restricted holidays.</p>' +
-        '<div class="row-btns"><button type="button" class="btn' + (ghLoaded < dp.gh.length ? ' primary' : '') + '" data-lv="dopt" data-y="' + y + '">' + ED.icon('download') + (ghLoaded ? (ghLoaded < dp.gh.length ? 'Add the ' + (dp.gh.length - ghLoaded) + ' missing gazetted holidays' : 'All ' + dp.gh.length + ' gazetted holidays are in') : 'Load the ' + dp.gh.length + ' gazetted holidays') + '</button>' +
+      (dp ? '<div class="lv-dopt">' + (dp.kind === 'prov'
+          ? '<p class="lv-provnote">⏳ <b>Provisional for ' + y + '.</b> ' + e(dp.om) + '. Fixed dates, the Panchang, Easter and the new moon give the days DoPT chose for 2026 and 2027 (99 of 100 alike). When the O.M. comes out, paste it below — or the diary picks it up from its website — and the provisional ones are replaced.</p>'
+          : '<p class="hint">' + e(dp.om) + (dp.kind === 'online' ? ' — read from the diary’s website' : '') + ' — Annexure-I (gazetted) and Annexure-II (restricted). Each employee may avail any two restricted holidays.</p>' +
+            (provIn ? '<p class="lv-provnote">' + U.plural(provIn, 'provisional holiday') + ' of ' + y + ' are in your list. <button type="button" class="btn small primary" data-lv="dopt" data-y="' + y + '">Replace them with this official list</button></p>' : '')) +
+        '<div class="row-btns"><button type="button" class="btn' + (ghLoaded < dp.gh.length ? ' primary' : '') + '" data-lv="dopt" data-y="' + y + '">' + ED.icon('download') + (ghLoaded ? (ghLoaded < dp.gh.length ? 'Add the ' + (dp.gh.length - ghLoaded) + ' missing gazetted holidays' : 'All ' + dp.gh.length + ' gazetted holidays are in') : 'Load the ' + dp.gh.length + ' gazetted holidays' + (dp.kind === 'prov' ? ' (provisional)' : '')) + '</button>' +
+        '<button type="button" class="btn" data-lv="paste">' + ED.icon('upload') + 'Paste the official list…</button>' + (dp.kind === 'prov' ? '<button type="button" class="btn" data-lv="online" data-y="' + y + '">Check the diary’s website</button>' : '') +
         '<button type="button" class="btn" data-lv="newhol" data-t="GH">' + ED.icon('plus') + 'Add a gazetted holiday that is missing</button><button type="button" class="btn" data-lv="newhol" data-t="RH">' + ED.icon('plus') + 'Add a restricted holiday that is missing</button></div>' +
-        '<p class="hint">Any holiday can be changed (✏️ in the list below) — e.g. when an Id holiday moves with the moon — or deleted.</p>' +
-        '<details class="lv-rhl"' + (st.rhOpen ? ' open' : '') + '><summary>Restricted holidays ' + y + ' — tick to avail (' + dp.rh.length + ' in the list)</summary><div class="lv-rhg">' +
-        dp.rh.map(r => { const has = (peek().list || []).find(x => x.type === 'RH' && x.from === r[0]); return '<label class="lv-rh' + (has ? ' on' : '') + (isWeekend(r[0]) ? ' we' : '') + '"><input type="checkbox" data-lv="rh" data-d="' + r[0] + '" data-t="' + e(r[1]) + '"' + (has ? ' checked' : '') + (has && has.title !== r[1] ? ' disabled' : '') + '><span class="num">' + e(U.fmtShort(r[0])) + ' ' + U.DAY3[U.dow(r[0])] + '</span><b>' + e(r[1]) + '</b></label>'; }).join('') + '</div></details></div>'
+        '<p class="hint">Any holiday can be changed (✏️ in the list below) — e.g. when an Id holiday moves with the moon — or deleted.</p>' + pasteBox(y) +
+        '<details class="lv-rhl"' + (st.rhOpen ? ' open' : '') + '><summary>Restricted holidays ' + y + ' — tick to avail (' + dp.rh.length + ' in the list' + (dp.kind === 'prov' ? ', provisional' : '') + ')</summary><div class="lv-rhg">' +
+        dp.rh.map(r => { const has = (peek().list || []).find(x => x.type === 'RH' && x.from === r[0]); return '<label class="lv-rh' + (has ? ' on' : '') + (isWeekend(r[0]) ? ' we' : '') + '"><input type="checkbox" data-lv="rh" data-d="' + r[0] + '" data-t="' + e(r[1]) + '"' + (dp.kind === 'prov' ? ' data-prov="1"' : '') + (has ? ' checked' : '') + (has && has.title !== r[1] ? ' disabled' : '') + '><span class="num">' + e(U.fmtShort(r[0])) + ' ' + U.DAY3[U.dow(r[0])] + '</span><b>' + e(r[1]) + '</b>' + (isWeekend(r[0]) ? '<em class="lv-we">weekend — not counted</em>' : '') + '</label>'; }).join('') + '</div></details></div>'
         : '<p class="hint">The DoPT list for ' + y + ' is not in this version — add the holidays yourself:</p><div class="row-btns"><button type="button" class="btn" data-lv="newhol" data-t="GH">' + ED.icon('plus') + 'Add a gazetted holiday</button><button type="button" class="btn" data-lv="newhol" data-t="RH">' + ED.icon('plus') + 'Add a restricted holiday</button></div>') +
       // the list
       '<h3 class="lv-h">All entries for ' + y + ' <span class="hint">(' + list.length + ')</span></h3>' +
-      (list.length ? '<div class="lv-list">' + list.map(x => { const d = L.days(x, today, y), tt = T[x.type] || T.OTH; return '<div class="lv-it' + (x.from > today ? ' fut' : '') + (x.id === st.editId ? ' on' : '') + '" style="--lv:' + tt.color + '"><i></i><span class="lv-it-d num">' + e(U.fmtShort(x.from)) + (x.to && x.to !== x.from ? ' – ' + e(U.fmtShort(x.to)) : '') + '</span><b>' + e(tt.short) + '</b><span class="lv-it-t">' + e((x.title || x.note || tt.name) + (x.title && x.note ? ' — ' + x.note : '')) + (x.half ? ' · half day' : '') + '</span><span class="lv-it-n num">' + fmtN(d.taken + d.planned) + (tt.group === 'hol' ? '' : ' d') + (x.from > today ? ' · planned' : '') + '</span><span class="lv-it-b"><button type="button" class="icon-btn sm" data-lv="edit" data-id="' + e(x.id) + '" aria-label="Change" title="Change date, name or type">' + ED.icon('pencil') + '</button><button type="button" class="icon-btn sm" data-lv="del" data-id="' + e(x.id) + '" aria-label="Delete" title="Delete">' + ED.icon('trash') + '</button></span></div>'; }).join('') + '</div>' : '<p class="hint">Nothing yet for ' + y + '.</p>') +
+      (list.length ? '<div class="lv-list">' + list.map(x => { const d = L.days(x, today, y), tt = T[x.type] || T.OTH; return '<div class="lv-it' + (x.from > today ? ' fut' : '') + (x.id === st.editId ? ' on' : '') + '" style="--lv:' + tt.color + '"><i></i><span class="lv-it-d num">' + e(U.fmtShort(x.from)) + (x.to && x.to !== x.from ? ' – ' + e(U.fmtShort(x.to)) : '') + '</span><b>' + e(tt.short) + '</b><span class="lv-it-t">' + e((x.title || x.note || tt.name) + (x.title && x.note ? ' — ' + x.note : '')) + (x.half ? ' · half day' : '') + (x.prov ? ' <span class="lv-prov" title="Computed by the diary — replaced when the official list is put in">provisional</span>' : '') + '</span><span class="lv-it-n num">' + fmtN(d.taken + d.planned) + (tt.group === 'hol' ? '' : ' d') + (x.from > today ? ' · planned' : '') + '</span><span class="lv-it-b"><button type="button" class="icon-btn sm" data-lv="edit" data-id="' + e(x.id) + '" aria-label="Change" title="Change date, name or type">' + ED.icon('pencil') + '</button><button type="button" class="icon-btn sm" data-lv="del" data-id="' + e(x.id) + '" aria-label="Delete" title="Delete">' + ED.icon('trash') + '</button></span></div>'; }).join('') + '</div>' : '<p class="hint">Nothing yet for ' + y + '.</p>') +
       // where it shows
       '<h3 class="lv-h">Show on</h3><div class="lv-show">' + SHOW.map(s => '<label class="switch"><input type="checkbox" data-lv="show" data-k="' + s[0] + '"' + (o.show[s[0]] ? ' checked' : '') + '><span class="track"></span><span>' + e(s[1]) + '</span></label>').join('') +
       '<label class="switch"><input type="checkbox" data-lv="rhall"' + (o.rhAll ? ' checked' : '') + '><span class="track"></span><span>Also mark the restricted holidays you have not taken (dotted circle)</span></label></div>' +
@@ -233,6 +320,7 @@
     if (body.dataset.lvBound) return; body.dataset.lvBound = '1';
     const commit = (label, fn) => { ED.store.checkpoint(label); const r = fn(); ED.store.commit(); return r; };
     const again = () => { const b = body.querySelector('.lv-set'); if (!b || !b.isConnected) return; const sc = body.scrollTop; const w = document.createElement('div'); w.innerHTML = L.settingsHtml(); try { b.replaceWith(w.firstElementChild); } catch (x) { return; } body.scrollTop = sc; };
+    L.redraw = () => { if (body.isConnected && body.querySelector('.lv-set')) again(); };
     const toForm = k => { const h = body.querySelector('#lv-formh'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); const i = body.querySelector('[data-lv="f"][data-k="' + k + '"]'); if (i) setTimeout(() => { try { i.focus(); } catch (x) {} }, 250); };
     // typing a date or a note changes only the line that counts the days — no redraw, so a click on Add is never lost
     const preview = () => {
@@ -258,7 +346,7 @@
         const f = st.form, x = (peek().list || []).find(y => y.id === st.editId); if (!x) { st.editId = null; again(); return; }
         if (!U.isKey(f.from)) { ED.ui.toast('Choose the date'); return; }
         const t = T[f.type] || T.OTH, to = U.isKey(f.to) && f.to >= f.from ? f.to : f.from;
-        commit('Change ' + t.name, () => { Object.assign(x, { type: f.type, from: f.from, to, half: !!(f.half && f.type === 'CL'), title: t.group === 'hol' || t.group === 'travel' ? (f.title || '').trim() : '', note: t.group === 'hol' ? '' : (f.note || '').trim(), updatedAt: Date.now() }); if (x.src && /^DoPT/.test(x.src) && !/changed/.test(x.src)) x.src += ' (changed)'; });
+        commit('Change ' + t.name, () => { Object.assign(x, { type: f.type, from: f.from, to, half: !!(f.half && f.type === 'CL'), title: t.group === 'hol' || t.group === 'travel' ? (f.title || '').trim() : '', note: t.group === 'hol' ? '' : (f.note || '').trim(), updatedAt: Date.now() }); x.edited = Date.now(); if (x.src && !/changed/.test(x.src)) x.src += ' (changed)'; });
         const d = L.days(x, '9999-12-31'); st.editId = null; st.form = { type: f.type, from: '', to: '', half: false, note: '', title: '' }; st.year = yearOf(x.from); again();
         ED.ui.undoToast('Saved: ' + t.name + (x.title ? ' — ' + x.title : '') + ', ' + U.fmtShort(x.from) + (to !== x.from ? ' – ' + U.fmtShort(to) : '') + ' (' + fmtN(d.taken + d.planned) + ' ' + (d.taken + d.planned === 1 ? 'day' : 'days') + ')');
       }
@@ -271,16 +359,32 @@
         st.form = { type: f.type, from: '', to: '', half: false, note: '', title: '' }; st.year = yearOf(x.from); again();
         ED.ui.undoToast(t.name + (x.title && t.group === 'travel' ? ' to ' + x.title : '') + ' added — ' + fmtN(d.taken + d.planned) + ' ' + (d.taken + d.planned === 1 ? 'day' : 'days') + (clash ? ' (there was already one that day)' : ''));
       } else if (a === 'del') { const x = (peek().list || []).find(y => y.id === b.dataset.id); if (st.editId === b.dataset.id) { st.editId = null; st.form = { type: st.form.type, from: '', to: '', half: false, note: '', title: '' }; } commit('Delete leave', () => L.remove(b.dataset.id)); again(); ED.ui.undoToast('Deleted ' + (x ? (T[x.type] || T.OTH).name : 'entry')); }
-      else if (a === 'dopt') { const n = commit('Load DoPT holidays', () => L.loadDopt(+b.dataset.y, { gh: true })); again(); ED.ui.undoToast(n ? U.plural(n, 'gazetted holiday') + ' added for ' + b.dataset.y : 'They are all in already'); }
+      else if (a === 'dopt') { const n = commit('Load DoPT holidays', () => L.loadDopt(+b.dataset.y, { gh: true })); again(); const r = L.lastLoad || {}; ED.ui.undoToast(n ? [r.added ? U.plural(r.added, 'gazetted holiday') + ' added' : '', r.upgraded ? U.plural(r.upgraded, 'provisional holiday') + ' confirmed' : '', r.removed ? U.plural(r.removed, 'provisional holiday') + ' taken out' : ''].filter(Boolean).join(', ') + ' for ' + b.dataset.y : 'They are all in already'); }
+      else if (a === 'online') { b.disabled = true; b.textContent = 'Looking…'; L.checkOnline(+b.dataset.y, true).then(found => { again(); ED.ui.toast(found ? 'The official DoPT list for ' + b.dataset.y + ' was found on the diary’s website' : 'No official list for ' + b.dataset.y + ' on the diary’s website yet — the provisional list stays; you can paste the O.M. when it is out'); }); }
+      else if (a === 'paste') { st.paste = st.paste && st.paste.open ? Object.assign(st.paste, { open: false }) : { open: true, type: 'GH', text: '', rows: null }; again(); const t0 = body.querySelector('.lv-ptext'); if (t0) t0.focus(); }
+      else if (a === 'pclose') { st.paste = null; again(); }
+      else if (a === 'ptype') { st.paste.type = b.dataset.t; again(); }
+      else if (a === 'pread') { const t0 = body.querySelector('.lv-ptext'); st.paste.text = t0 ? t0.value : st.paste.text; st.paste.rows = L.parseList(st.paste.text, st.year || yearOf(U.today())); again(); }
+      else if (a === 'padd') {
+        const P = st.paste, y = st.year || yearOf(U.today()), rows = (P.rows || []).filter(r => r[2] !== false && U.isKey(r[0]) && String(r[1]).trim());
+        if (!rows.length) { ED.ui.toast('Nothing ticked'); return; }
+        const byYear = {}; rows.forEach(r => { const yy = yearOf(r[0]); (byYear[yy] = byYear[yy] || []).push([r[0], String(r[1]).trim()]); });
+        let n = 0; const res = { added: 0, upgraded: 0, removed: 0 };
+        commit('Paste holidays', () => Object.keys(byYear).forEach(yy => { const ls = { kind: 'pasted', om: 'for ' + yy, gh: P.type === 'GH' ? byYear[yy] : [], rh: P.type === 'RH' ? byYear[yy] : [] }; n += L.loadDopt(+yy, { list: ls, type: P.type }); const r = L.lastLoad || {}; res.added += r.added || 0; res.upgraded += r.upgraded || 0; res.removed += r.removed || 0; }));
+        st.paste = null; st.year = y; again();
+        ED.ui.undoToast(n ? [res.added ? U.plural(res.added, P.type === 'GH' ? 'gazetted holiday' : 'restricted holiday') + ' put in' : '', res.upgraded ? U.plural(res.upgraded, 'provisional one') + ' confirmed' : '', res.removed ? U.plural(res.removed, 'provisional one') + ' taken out' : ''].filter(Boolean).join(', ') : 'They were all in already');
+      }
     });
     body.addEventListener('input', ev => { const t = ev.target; if (t.dataset && t.dataset.lv === 'f' && t.type !== 'checkbox') { st.form[t.dataset.k] = t.value; if (t.dataset.k === 'from' && (!st.form.to || st.form.to < t.value)) st.form.to = t.value; preview(); } });
     body.addEventListener('change', ev => {
       const t = ev.target; if (!t.dataset || !t.dataset.lv || !body.querySelector('.lv-set')) return;
       const a = t.dataset.lv;
       if (a === 'f') { st.form[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.k === 'from' && (!st.form.to || st.form.to < t.value)) st.form.to = t.value; preview(); return; }
+      if (a === 'pon' || a === 'pdate' || a === 'pname') { const r = st.paste && st.paste.rows && st.paste.rows[+t.dataset.i]; if (!r) return; if (a === 'pon') r[2] = t.checked; else if (a === 'pdate') r[0] = t.value; else r[1] = t.value; return; }
+      if (a === 'ptext') { if (st.paste) st.paste.text = t.value; return; }
       if (a === 'rh') {
         st.rhOpen = true;
-        if (t.checked) { const y = yearOf(t.dataset.d), R = L.record(y); const used = R.rh.taken + R.rh.planned; commit('Avail restricted holiday', () => L.availRh(t.dataset.d, t.dataset.t)); again(); ED.ui.undoToast('Restricted holiday availed: ' + t.dataset.t + (used + 1 > R.rh.quota ? ' — that is more than your ' + R.rh.quota + ' for ' + y : ' — ' + (used + 1) + ' of ' + R.rh.quota)); }
+        if (t.checked) { const y = yearOf(t.dataset.d), R = L.record(y); const used = R.rh.taken + R.rh.planned; commit('Avail restricted holiday', () => L.availRh(t.dataset.d, t.dataset.t, t.dataset.prov === '1')); again(); ED.ui.undoToast('Restricted holiday availed: ' + t.dataset.t + (used + 1 > R.rh.quota ? ' — that is more than your ' + R.rh.quota + ' for ' + y : ' — ' + (used + 1) + ' of ' + R.rh.quota)); }
         else { const x = (peek().list || []).find(y => y.type === 'RH' && y.from === t.dataset.d); if (x) commit('Remove restricted holiday', () => L.remove(x.id)); again(); }
         return;
       }

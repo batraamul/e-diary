@@ -1179,3 +1179,13 @@ tr.st-clash::after { display: none; }
 .lv-it { grid-template-columns: 16px 150px 52px 1fr auto auto; }
 .lv-it-b { display: inline-flex; gap: 2px; }
 .lv-it.on { outline: 2px solid var(--accent); }
+/* 1.26.17.9 — holidays for any year: provisional lists, paste the O.M. */
+.lv-provnote { margin: 4px 0 8px; padding: 8px 11px; border-radius: 10px; font-size: 12.5px; background: color-mix(in srgb, #f59e0b 13%, var(--paper-3)); border: 1px dashed color-mix(in srgb, #f59e0b 60%, transparent); color: var(--ink-2); }
+.lv-provnote .btn { margin-left: 6px; }
+.lv-prov { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #92400e; background: #fef3c7; border: 1px dashed #f59e0b; vertical-align: middle; }
+.lv-paste { margin: 10px 0; padding: 12px; border-radius: 14px; border: 1px solid var(--card-border); background: var(--paper-3); }
+.lv-ptext { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; margin: 6px 0; }
+.lv-prows { display: grid; gap: 4px; margin: 6px 0 10px; max-height: 340px; overflow: auto; }
+.lv-prow { display: grid; grid-template-columns: auto 150px 1fr 40px; gap: 6px; align-items: center; }
+.lv-prow .field { padding: 3px 6px; font-size: 12.5px; }
+.lv-rh .lv-we { margin-left: auto; font-style: normal; font-size: 10.5px; color: #b91c1c; white-space: nowrap; }
