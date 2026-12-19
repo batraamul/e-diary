@@ -359,38 +359,78 @@
   (ED.actions = ED.actions || {})['study-switch'] = el => ST.switchTo(el.dataset.id);
 
   /* ---------------- copy subjects, topics, books from another plan ---------------- */
+  /* 1.26.17.10 — copy whole subjects or single items. sel = {
+       tracks:   Set of source subject ids copied whole (the subject itself, all its topics, books, lectures and papers),
+       topics, books, lectures, readings: Sets of source item ids chosen one by one,
+       dest:     { sourceSubjectId: activeSubjectId | 'new' } — where a subject's items go (default: the subject of the
+                 same name in the active plan, else a new subject) }.
+     The pre-1.26.17.10 form { tracks, loose: bool, items: bool } still works. A topic keeps its place under its parent
+     when the parent is copied too (or the active plan has a topic of the parent's name), else it goes to the top level.
+     Books, lectures and papers tied to a subject that the other plan no longer has count as not tied to a subject.
+     Items already in the active plan (same name in the same place) are not copied twice. Nothing is taken from the
+     other plan, and no sessions are copied. */
   ST.copyFrom = (srcId, sel) => {
     const p = ST.plan(), x = ST.shelf().find(y => y.id === srcId); if (!p || !x) return null;
-    const src = x.plan, map = {}, n = { tracks: 0, topics: 0, books: 0, items: 0 };
+    sel = sel || {};
+    const src = x.plan, srcTr = new Map((src.tracks || []).map(t => [t.id, t]));
+    const tied = y => (y && y.trackId && srcTr.has(y.trackId) ? y.trackId : '');
+    const asSet = v => (v instanceof Set ? v : Array.isArray(v) ? new Set(v) : null);
+    const whole = asSet(sel.tracks) || new Set();
+    const pick = (list, ids, legacy) => { const S = asSet(ids); return (list || []).filter(y => y && (S ? S.has(y.id) || (tied(y) && whole.has(y.trackId)) : legacy(y))); };
+    const topics = pick(src.topics, sel.topics, y => whole.has(y.trackId)).filter(y => srcTr.has(y.trackId));
+    const books = pick(src.books, sel.books, y => (tied(y) ? whole.has(y.trackId) : !!sel.loose));
+    const lectures = pick(src.lectures, sel.lectures, y => (tied(y) ? whole.has(y.trackId) : !!sel.loose));
+    const readings = pick((src.items || []).filter(y => !y.sample), sel.readings, y => sel.items === true && (!tied(y) || whole.has(y.trackId)));
+    const need = new Set(Array.from(whole).filter(id => srcTr.has(id)));
+    topics.concat(books, lectures, readings).forEach(y => { const t = tied(y); if (t) need.add(t); });
+    const dest = sel.dest || {}, map = {}, n = { tracks: 0, into: 0, topics: 0, books: 0, lectures: 0, items: 0, skipped: 0 };
     (src.tracks || []).forEach(t => {
-      if (!sel.tracks.has(t.id)) return;
-      const have = p.tracks.find(y => low(y.name) === low(t.name));
-      if (have) { map[t.id] = have.id; return; }
+      if (!need.has(t.id)) return;
+      const want = dest[t.id], exact = p.tracks.find(y => low(y.name) === low(t.name));
+      if (want && want !== 'new' && p.tracks.some(y => y.id === want)) { map[t.id] = want; n.into++; return; }
+      if (exact) { map[t.id] = exact.id; n.into++; return; }
       const i = p.tracks.length, nt = { id: 'tr-' + U.uid('c'), copiedAt: Date.now(), name: t.name, short: t.short || '', day: null, slot: '', idx: i, color: t.color || SERIES[i % 8] };
       p.tracks.push(nt); map[t.id] = nt.id; n.tracks++;
     });
+    const label = tid => { const dt = p.tracks.find(q => q.id === tid); return dt ? dt.short || dt.name : ''; };
+    // topics: parents before children
     p.topics = p.topics || [];
+    const byId = new Map((src.topics || []).map(y => [y.id, y]));
+    const depth = y => { let d = 0, q = y; const seen = new Set(); while (q && q.parent && byId.has(q.parent) && !seen.has(q.parent) && d < 30) { seen.add(q.parent); q = byId.get(q.parent); d++; } return d; };
     const tmap = {};
-    (src.topics || []).filter(y => map[y.trackId]).sort((a, b) => (a.parent ? 1 : 0) - (b.parent ? 1 : 0)).forEach(y => {
-      const tid = map[y.trackId], have = p.topics.find(z => z.trackId === tid && low(z.name) === low(y.name) && (z.parent || null) === (y.parent ? tmap[y.parent] || null : null));
-      if (have) { tmap[y.id] = have.id; return; }
-      const c = Object.assign({}, y, { id: U.uid('tp'), trackId: tid }); delete c.auto;
-      if (y.parent) { if (tmap[y.parent]) c.parent = tmap[y.parent]; else delete c.parent; }
+    topics.slice().sort((a, b) => depth(a) - depth(b)).forEach(y => {
+      const tid = map[y.trackId]; if (!tid) return;
+      let par = null;
+      if (y.parent) {
+        if (tmap[y.parent]) par = tmap[y.parent];
+        else { const sp = byId.get(y.parent); const ex = sp && p.topics.find(z => z.trackId === tid && low(z.name) === low(sp.name)); if (ex) par = ex.id; }
+      }
+      const have = p.topics.find(z => z.trackId === tid && low(z.name) === low(y.name) && (z.parent || null) === par);
+      if (have) { tmap[y.id] = have.id; n.skipped++; return; }
+      const c = U.clone(y); c.id = U.uid('tp'); c.trackId = tid; c.updatedAt = Date.now(); delete c.auto;
+      if (par) c.parent = par; else delete c.parent;
       tmap[y.id] = c.id; p.topics.push(c); n.topics++;
     });
-    ['books', 'lectures'].forEach(k => {
+    // books and lectures
+    [['books', books, 'bk'], ['lectures', lectures, 'lc']].forEach(([k, list, pre]) => {
       p[k] = p[k] || [];
-      (src[k] || []).forEach(y => {
-        const tied = y.trackId && map[y.trackId], loose = !y.trackId && sel.loose;
-        if (!tied && !loose) return;
-        if (p[k].some(z => low(z.title) === low(y.title))) return;
-        p[k].push(Object.assign({}, y, { id: U.uid(k === 'books' ? 'bk' : 'lc'), trackId: tied ? map[y.trackId] : '' })); n.books++;
+      list.forEach(y => {
+        if (p[k].some(z => low(z.title) === low(y.title))) { n.skipped++; return; }
+        const t = tied(y), c = U.clone(y); c.id = U.uid(pre); c.trackId = t ? map[t] || '' : ''; c.updatedAt = Date.now();
+        if (c.trackId) c.track = label(c.trackId);
+        p[k].push(c); n[k]++;
       });
     });
-    if (sel.items) {
+    // papers, patents and reading
+    if (readings.length) {
       p.items = p.items || []; p.srcCats = p.srcCats || [];
-      (src.srcCats || []).forEach(c => { if (!p.srcCats.some(z => z.id === c.id)) p.srcCats.push(Object.assign({}, c)); });
-      (src.items || []).forEach(y => { if (y.sample) return; if (y.trackId && !map[y.trackId]) return; if (p.items.some(z => low(z.title) === low(y.title) && z.kind === y.kind)) return; p.items.push(Object.assign({}, y, { id: U.uid('ri'), trackId: y.trackId ? map[y.trackId] : '' })); n.items++; });
+      (src.srcCats || []).forEach(c => { if (!p.srcCats.some(z => z.id === c.id)) p.srcCats.push(U.clone(c)); });
+      readings.forEach(y => {
+        if (p.items.some(z => low(z.title) === low(y.title) && z.kind === y.kind)) { n.skipped++; return; }
+        const t = tied(y), c = U.clone(y); c.id = U.uid('ri'); c.trackId = t ? map[t] || '' : ''; c.updatedAt = Date.now();
+        c.track = c.trackId ? label(c.trackId) : (t ? '' : c.track || '');
+        p.items.push(c); n.items++;
+      });
     }
     p.updatedAt = Date.now();
     return n;

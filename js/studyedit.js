@@ -276,32 +276,116 @@
         '<h4 class="spe-h">Your other plans</h4>' + (others || '<p class="hint">None yet.</p>') +
         '<div class="row-btns"><button type="button" class="btn small" data-se="pimp">' + ED.icon('upload') + 'Import a plan…</button><button type="button" class="btn small" data-se="pnew">' + ED.icon('plus') + 'Make a new plan…</button></div>';
     };
+    /* 1.26.17.10 — Copy: whole subjects, or single topics, books, lectures and papers, into a subject of your choice */
+    const lowS = v => String(v || '').trim().toLowerCase();
+    const GENERIC = new Set(['with', 'from', 'into', 'book', 'books', 'paper', 'papers', 'reading', 'work', 'news', 'study', 'course', 'class', 'notes', 'basics', 'general', 'learn', 'learning', 'self', 'improvement', 'and', 'the', 'part', 'level', 'exam', 'exams']);
+    // the subject of the active plan this source subject goes to by default: the same name; else the one subject sharing
+    // a distinctive word with it — a word found in this subject only, on both sides (Linux Basics → Linux: KR Network…;
+    // not General Science Awareness → Science Bits, as two subjects there have “science”); else a new subject
+    const words = n => lowS(n).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !GENERIC.has(w));
+    const destGuess = (t, pl, srcTracks) => {
+      const ex = pl.tracks.find(y => lowS(y.name) === lowS(t.name)); if (ex) return { id: ex.id, how: 'same' };
+      const others = (srcTracks || []).filter(y => y.id !== t.id);
+      const own = words(t.name).filter(w => !others.some(y => words(y.name).indexOf(w) >= 0));
+      const hits = pl.tracks.filter(y => own.some(w => words(y.name).indexOf(w) >= 0));
+      const hitWords = own.filter(w => pl.tracks.filter(y => words(y.name).indexOf(w) >= 0).length === 1);
+      return hits.length === 1 && hitWords.length ? { id: hits[0].id, how: 'similar' } : { id: 'new', how: 'new' };
+    };
+    // the source plan, grouped: a group per subject, and one for what is not tied to a subject
+    const cpGroups = src => {
+      const trs = src.tracks || [], ids = new Set(trs.map(t => t.id));
+      const tied = y => (y && y.trackId && ids.has(y.trackId) ? y.trackId : '');
+      const g = trs.map((t, i) => ({ id: t.id, t, color: t.color || SERIES[i % 8], tp: (src.topics || []).filter(y => y.trackId === t.id), bk: (src.books || []).filter(y => tied(y) === t.id), lc: (src.lectures || []).filter(y => tied(y) === t.id), ri: (src.items || []).filter(y => !y.sample && tied(y) === t.id) }));
+      const loose = { id: '__loose', t: null, color: 'var(--ink-3)', tp: [], bk: (src.books || []).filter(y => !tied(y)), lc: (src.lectures || []).filter(y => !tied(y)), ri: (src.items || []).filter(y => !y.sample && !tied(y)) };
+      if (loose.bk.length || loose.lc.length || loose.ri.length) g.push(loose);
+      return g;
+    };
+    const gKeys = G => G.tp.map(y => 'tp:' + y.id).concat(G.bk.map(y => 'bk:' + y.id), G.lc.map(y => 'lc:' + y.id), G.ri.map(y => 'ri:' + y.id));
+    const cpCounts = G => [[G.tp.length, 'topic'], [G.bk.length, 'book'], [G.lc.length, 'lecture'], [G.ri.length, 'paper / reading item', 'papers / reading items']].filter(c => c[0]).map(c => U.plural(c[0], c[1], c[2])).join(' · ') || 'nothing in it yet';
+    const cpState = () => {
+      const x = ST.shelf().find(y => y.id === s.src); if (!x) return null;
+      if (!s.csel || s.csel.src !== s.src) s.csel = { src: s.src, keys: new Set(), whole: new Set(), open: new Set(), dest: {}, q: {} };
+      return { cs: s.csel, x, groups: cpGroups(x.plan) };
+    };
+    const cpSummary = () => {
+      const st0 = cpState(); if (!st0) return '';
+      const { cs, groups } = st0, pl = ST.plan();
+      const c = { tp: 0, bk: 0, lc: 0, ri: 0 }; cs.keys.forEach(k => { c[k.slice(0, 2)]++; });
+      const subs = groups.filter(G => G.t && (cs.whole.has(G.id) || gKeys(G).some(k => cs.keys.has(k))));
+      const srcT = groups.filter(G => G.t).map(G => G.t);
+      const fresh = subs.filter(G => (cs.dest[G.id] || destGuess(G.t, pl, srcT).id) === 'new').length;
+      const parts = [subs.length ? U.plural(subs.length, 'subject') + (fresh ? ' (' + fresh + ' new)' : '') : '', c.tp ? U.plural(c.tp, 'topic') : '', c.bk ? U.plural(c.bk, 'book') : '', c.lc ? U.plural(c.lc, 'lecture') : '', c.ri ? U.plural(c.ri, 'paper / reading item', 'papers / reading items') : ''].filter(Boolean);
+      return parts.length ? 'To copy: ' + parts.join(', ') + '.' : 'Nothing chosen yet — tick whole subjects, or open one with “Choose items”.';
+    };
     const copyTab = () => {
       const pl = ST.plan(), sh = ST.shelf().filter(x => !x.plan.aside);
       if (!pl) return '<p class="hint">Make a plan active first.</p>';
       if (!sh.length) return '<p class="hint">You have no other plan to copy from. Import or make one in Plans.</p>';
       if (!s.src || !sh.some(x => x.id === s.src)) s.src = sh[sh.length - 1].id;
-      const x = sh.find(y => y.id === s.src), src = x.plan;
-      if (!s.csel || s.csel.src !== s.src) s.csel = { src: s.src, tr: new Set(), loose: false, items: false };
-      const cs = s.csel, low = v => String(v || '').trim().toLowerCase();
-      const rows = (src.tracks || []).map((t, i) => {
-        const tp = (src.topics || []).filter(y => y.trackId === t.id).length, bk = (src.books || []).concat(src.lectures || []).filter(y => y.trackId === t.id).length;
-        const have = pl.tracks.some(y => low(y.name) === low(t.name));
-        return '<label class="spx-cp" style="--c:' + (t.color || SERIES[i % 8]) + '"><input type="checkbox" data-cp="tr" data-id="' + e(t.id) + '"' + (cs.tr.has(t.id) ? ' checked' : '') + '><i></i><b>' + e(t.name) + '</b><span>' + U.plural(tp, 'topic') + ' · ' + U.plural(bk, 'book') + '</span>' + (have ? '<em>already here — its topics and books are added to it</em>' : '') + '</label>';
+      const { cs, groups } = cpState();
+      const srcT = groups.filter(G => G.t).map(G => G.t);
+      const destSel = G => {
+        const gs = destGuess(G.t, pl, srcT), v = cs.dest[G.id] || gs.id, exact = gs.how === 'same';
+        return '<label class="spx-cgd"><span>Copy into</span><select class="field" data-cp="dest" data-id="' + e(G.id) + '">' +
+          (exact ? '' : o('new', 'a new subject “' + G.t.name + '”', v === 'new')) +
+          pl.tracks.map(y => o(y.id, '“' + y.name + '”' + (y.id === gs.id ? (exact ? ' — same name, already in this plan' : ' — similar name') : ''), v === y.id)).join('') + '</select></label>';
+      };
+      const sec = (G, kind, title, list, row) => !list.length ? '' :
+        '<div class="spx-cs"><div class="spx-csh"><b>' + title + '</b><span class="hint">' + list.length + '</span>' +
+        '<button type="button" class="link-btn" data-se="cpsec" data-g="' + e(G.id) + '" data-k="' + kind + '" data-v="1">All</button><button type="button" class="link-btn" data-se="cpsec" data-g="' + e(G.id) + '" data-k="' + kind + '" data-v="0">None</button>' +
+        (list.length > 12 ? '<input class="field spx-cf" type="search" data-cpf="' + e(G.id + '|' + kind) + '" placeholder="Find…" value="' + e(cs.q[G.id + '|' + kind] || '') + '" aria-label="Find in ' + e(title) + '">' : '') + '</div>' +
+        '<div class="spx-cl">' + list.map(row).join('') + '</div></div>';
+      const itemRow = (G, kind, label, meta, depth) => y => {
+        const k = kind + ':' + y.id, q = lowS(cs.q[G.id + '|' + kind]);
+        return '<label class="spx-ci" style="--d:' + (depth ? depth(y) : 0) + '"' + (q && lowS(label(y)).indexOf(q) < 0 ? ' hidden' : '') + '><input type="checkbox" data-cp="it" data-k="' + e(k) + '" data-g="' + e(G.id) + '"' + (cs.keys.has(k) ? ' checked' : '') + '><span>' + e(label(y)) + '</span>' + (meta && meta(y) ? '<em>' + e(meta(y)) + '</em>' : '') + '</label>';
+      };
+      // a paper's kind by its name: Papers (reading), Patents (writing), News… or a category of your own (Magazines)
+      const srcPlan = ST.shelf().find(y => y.id === s.src).plan;
+      const kindName = k => { const c = (ST.SRC_CATS || []).concat(srcPlan.srcCats || []).find(z => z.id === k); return c ? (c.icon ? c.icon + ' ' : '') + c.name : k; };
+      const cards = groups.map(G => {
+        const keys = gKeys(G), on = keys.filter(k => cs.keys.has(k)).length, whole = G.t && cs.whole.has(G.id), open = cs.open.has(G.id);
+        const all = G.t ? whole : keys.length && on === keys.length;
+        const byId = new Map(G.tp.map(y => [y.id, y]));
+        const depth = y => { let d = 0, q = y; while (q && q.parent && byId.has(q.parent) && d < 6) { q = byId.get(q.parent); d++; } return d; };
+        // topics in the plan's order, each child under its parent
+        const ordered = []; { const kids = new Map(); G.tp.forEach(y => { const pk = y.parent && byId.has(y.parent) ? y.parent : ''; (kids.get(pk) || kids.set(pk, []).get(pk)).push(y); }); const walk = (pk, n) => (kids.get(pk) || []).forEach(y => { if (n > 30) return; ordered.push(y); walk(y.id, n + 1); }); walk('', 0); G.tp.forEach(y => { if (ordered.indexOf(y) < 0) ordered.push(y); }); }
+        return '<div class="spx-cg' + (open ? ' open' : '') + (all || on ? ' some' : '') + '" style="--c:' + G.color + '" data-cg="' + e(G.id) + '">' +
+          '<div class="spx-cgh"><label class="spx-cgc"><input type="checkbox" data-cp="tr" data-id="' + e(G.id) + '"' + (all ? ' checked' : '') + (!all && on ? ' data-ind="1"' : '') + '><i></i><b>' + e(G.t ? G.t.name : 'Not tied to a subject') + '</b></label>' +
+          '<span class="spx-cgn">' + (G.t ? '' : 'books, lectures and reading · ') + cpCounts(G) + '</span>' +
+          (keys.length ? '<button type="button" class="btn small ghost spx-cgo" data-se="cpopen" data-g="' + e(G.id) + '" aria-expanded="' + open + '">' + (open ? '▴ Close' : '▾ Choose items') + '</button>' : '') + '</div>' +
+          (G.t ? destSel(G) : '') +
+          (open ? '<div class="spx-cgb">' +
+            sec(G, 'tp', 'Topics', ordered, itemRow(G, 'tp', y => y.name, null, depth)) +
+            sec(G, 'bk', 'Books', G.bk, itemRow(G, 'bk', y => y.title, y => [y.use, G.t ? '' : y.track].filter(Boolean).join(' · '))) +
+            sec(G, 'lc', 'Lectures', G.lc, itemRow(G, 'lc', y => y.title, y => [y.use, G.t ? '' : y.track].filter(Boolean).join(' · '))) +
+            sec(G, 'ri', 'Papers, patents & reading', G.ri, itemRow(G, 'ri', y => y.title, y => [kindName(y.kind), y.status].filter(Boolean).join(' · '))) + '</div>' : '') + '</div>';
       }).join('');
-      const loose = (src.books || []).concat(src.lectures || []).filter(y => !y.trackId).length, items = (src.items || []).filter(y => !y.sample).length;
-      return '<div class="spx-lead"><b>📋 Copy into “' + e(pl.title) + '”</b><span>Subjects come with their topics, books and lectures. Nothing is taken from the other plan, and no sessions are copied — plan the copied subjects with 🔁 Plan again.</span></div>' +
+      return '<div class="spx-lead"><b>📋 Copy into “' + e(pl.title) + '”</b><span>Tick a whole subject, or open it with “Choose items” and tick only the topics, books, lectures or papers you want. Nothing is taken from the other plan, and no sessions are copied — give copied subjects days with 🔁 Plan again.</span></div>' +
         '<label class="sa-f spx-srcsel"><span>Copy from</span><select class="field" data-cp="src">' + sh.slice().reverse().map(y => o(y.id, y.plan.title, y.id === s.src)).join('') + '</select></label>' +
-        '<div class="row-btns"><button type="button" class="btn small ghost" data-se="cpall">Choose all subjects</button><button type="button" class="btn small ghost" data-se="cpnone">None</button></div>' +
-        '<div class="spx-cps">' + (rows || '<p class="hint">That plan has no subjects.</p>') + '</div>' +
-        (loose ? '<label class="switch"><input type="checkbox" data-cp="loose"' + (cs.loose ? ' checked' : '') + '><span class="track"></span><span>Also its ' + U.plural(loose, 'book or lecture', 'books and lectures') + ' not tied to a subject</span></label>' : '') +
-        (items ? '<label class="switch"><input type="checkbox" data-cp="items"' + (cs.items ? ' checked' : '') + '><span class="track"></span><span>Also its ' + U.plural(items, 'paper, patent or reading item', 'papers, patents and reading items') + '</span></label>' : '') +
-        '<div class="row-btns"><button type="button" class="btn primary" data-se="cpgo">📋 Copy ' + (cs.tr.size ? U.plural(cs.tr.size, 'subject') : '') + ' into the active plan</button></div>';
+        '<div class="row-btns"><button type="button" class="btn small ghost" data-se="cpall">Choose everything</button><button type="button" class="btn small ghost" data-se="cpnone">Clear</button></div>' +
+        '<div class="spx-cgs">' + (cards || '<p class="hint">That plan has nothing to copy.</p>') + '</div>' +
+        '<div class="spx-cpgo"><span class="spx-sum" aria-live="polite">' + e(cpSummary()) + '</span><button type="button" class="btn primary" data-se="cpgo">📋 Copy into the active plan</button></div>';
     };
+    // after a tick: the subject boxes (ticked / part-ticked), the summary — no redraw, so long lists keep their place
+    const cpRefresh = () => {
+      const st0 = cpState(); if (!st0) return; const { cs, groups } = st0;
+      groups.forEach(G => {
+        const box = el.querySelector('.spx-cg[data-cg="' + CSS.escape(G.id) + '"]'); if (!box) return;
+        const keys = gKeys(G), on = keys.filter(k => cs.keys.has(k)).length;
+        if (G.t && keys.length && on === keys.length) cs.whole.add(G.id);
+        const all = G.t ? cs.whole.has(G.id) : keys.length && on === keys.length;
+        const cb = box.querySelector('[data-cp="tr"]'); if (cb) { cb.checked = !!all; cb.indeterminate = !all && on > 0; }
+        box.classList.toggle('some', !!(all || on));
+        U.$$('[data-cp="it"]', box).forEach(i => { i.checked = cs.keys.has(i.dataset.k); });
+      });
+      const sm = el.querySelector('.spx-sum'); if (sm) sm.textContent = cpSummary();
+    };
+    const cpTick = (G, keys, on) => { const cs = s.csel; keys.forEach(k => { if (on) cs.keys.add(k); else cs.keys.delete(k); }); if (!on && G.t) cs.whole.delete(G.id); };
     const draw = () => {
       const tabs = [['subjects', 'Subjects'], ['sessions', 'Sessions'], ['plans', 'Plans'], ['copy', '📋 Copy']];
       el.querySelector('.spe-body').innerHTML = '<div class="seg spe-tabs" role="tablist">' + tabs.map(x => '<button type="button" role="tab" data-se="tab" data-k="' + x[0] + '" aria-pressed="' + (s.tab === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
         '<div class="spe-pane">' + (s.tab === 'sessions' ? sessionsTab() : s.tab === 'plans' ? plansTab() : s.tab === 'copy' ? copyTab() : subjects()) + '</div>';
+      if (s.tab === 'copy') cpRefresh();                               // part-ticked subjects
       prev();
     };
     const prev = () => {
@@ -315,11 +399,31 @@
       footer: '<span class="hint">Every change is saved at once; the Undo message that follows takes it back.</span><span class="grow"></span><button type="button" class="btn primary" data-mclose>Done</button>',
       onMount(root) {
         el = root;
-        el.addEventListener('input', ev => { if (ev.target.id === 'spe-newname') s.newName = ev.target.value; if (ev.target.closest('.spe-sched')) prev(); });
+        el.addEventListener('input', ev => {
+          if (ev.target.id === 'spe-newname') s.newName = ev.target.value; if (ev.target.closest('.spe-sched')) prev();
+          const f = ev.target.dataset && ev.target.dataset.cpf;
+          if (f && s.csel) { s.csel.q[f] = ev.target.value; const q = lowS(ev.target.value), list = ev.target.closest('.spx-cs').querySelector('.spx-cl'); U.$$('.spx-ci', list).forEach(r => { r.hidden = !!q && lowS(r.querySelector('span').textContent).indexOf(q) < 0; }); }
+        });
         el.addEventListener('change', ev => {
           const t = ev.target;
           if (t.closest('.spe-sched')) { prev(); return; }
-          if (t.dataset.cp) { const cs = s.csel; if (t.dataset.cp === 'src') { s.src = t.value; s.csel = null; } else if (t.dataset.cp === 'tr') { if (t.checked) cs.tr.add(t.dataset.id); else cs.tr.delete(t.dataset.id); } else cs[t.dataset.cp] = t.checked; draw(); return; }
+          if (t.dataset.cp) {
+            const st0 = cpState(); if (!st0 && t.dataset.cp !== 'src') return;
+            if (t.dataset.cp === 'src') { s.src = t.value; s.csel = null; draw(); return; }
+            const { cs, groups } = st0;
+            if (t.dataset.cp === 'dest') { cs.dest[t.dataset.id] = t.value; cpRefresh(); return; }
+            if (t.dataset.cp === 'tr') { const G = groups.find(g => g.id === t.dataset.id); if (!G) return; cpTick(G, gKeys(G), t.checked); if (G.t) { if (t.checked) cs.whole.add(G.id); else cs.whole.delete(G.id); } cpRefresh(); return; }
+            if (t.dataset.cp === 'it') {
+              const G = groups.find(g => g.id === t.dataset.g); if (!G) return;
+              let keys = [t.dataset.k];
+              if (t.dataset.k.slice(0, 3) === 'tp:') {                 // a topic takes the topics under it along
+                const id = t.dataset.k.slice(3), kids = new Map(); G.tp.forEach(y => { if (y.parent) (kids.get(y.parent) || kids.set(y.parent, []).get(y.parent)).push(y.id); });
+                const walk = (pid, d) => (kids.get(pid) || []).forEach(c => { if (d > 30) return; keys.push('tp:' + c); walk(c, d + 1); }); walk(id, 0);
+              }
+              cpTick(G, keys, t.checked); cpRefresh(); return;
+            }
+            return;
+          }
           if (t.dataset.se === 'rename') { const tr = ST.track(t.dataset.tr); if (!tr || !t.value.trim()) return; commit('Rename subject', () => { tr.name = t.value.trim(); delete tr.short; ST.plan().updatedAt = Date.now(); }); return; }
           if (t.dataset.sf) { s.f[t.dataset.sf] = t.type === 'checkbox' ? t.checked : t.value; s.sel.clear(); draw(); return; }
           if (t.dataset.ck) {
@@ -339,8 +443,21 @@
           const a = b.dataset.se, tr = b.dataset.tr;
           if (a === 'tab') { s.tab = b.dataset.k; draw(); }
           if (a === 'pcopy') { s.tab = 'copy'; s.src = b.dataset.id; s.csel = null; draw(); return; }
-          if (a === 'cpall' || a === 'cpnone') { const x = ST.shelf().find(y => y.id === s.src); s.csel.tr = new Set(a === 'cpall' && x ? (x.plan.tracks || []).map(t => t.id) : []); draw(); return; }
-          if (a === 'cpgo') { const cs = s.csel; if (!cs.tr.size && !cs.loose && !cs.items) { ED.ui.toast('Tick the subjects to copy'); return; } const x = ST.shelf().find(y => y.id === s.src); const n = commit('Copy from another plan', () => ST.copyFrom(s.src, { tracks: cs.tr, loose: cs.loose, items: cs.items })); s.csel = null; s.tab = 'subjects'; draw(); ED.ui.undoToast('Copied from “' + (x ? x.plan.title : '') + '”: ' + U.plural(n.tracks, 'new subject') + ', ' + U.plural(n.topics, 'topic') + ', ' + U.plural(n.books, 'book') + (n.items ? ', ' + U.plural(n.items, 'reading item') : '') + '. Use 🔁 Plan again to give them days.'); return; }
+          if (a === 'cpall' || a === 'cpnone') { const st0 = cpState(); if (!st0) return; const { cs, groups } = st0; cs.keys.clear(); cs.whole.clear(); if (a === 'cpall') groups.forEach(G => { gKeys(G).forEach(k => cs.keys.add(k)); if (G.t) cs.whole.add(G.id); }); cpRefresh(); return; }
+          if (a === 'cpopen') { const cs = s.csel; if (!cs) return; if (cs.open.has(b.dataset.g)) cs.open.delete(b.dataset.g); else cs.open.add(b.dataset.g); draw(); return; }
+          if (a === 'cpsec') { const st0 = cpState(); if (!st0) return; const G = st0.groups.find(g => g.id === b.dataset.g); if (!G) return; const list = G[b.dataset.k] || [], q = lowS(st0.cs.q[G.id + '|' + b.dataset.k]); const names = y => lowS(y.name || y.title); cpTick(G, list.filter(y => !q || names(y).indexOf(q) >= 0).map(y => b.dataset.k + ':' + y.id), b.dataset.v === '1'); cpRefresh(); return; }
+          if (a === 'cpgo') {
+            const st0 = cpState(); if (!st0) return; const { cs, x, groups } = st0;
+            if (!cs.keys.size && !cs.whole.size) { ED.ui.toast('Tick whole subjects, or open one and tick its items'); return; }
+            const pick = pre => new Set(Array.from(cs.keys).filter(k => k.slice(0, 3) === pre + ':').map(k => k.slice(3)));
+            const srcT = groups.filter(G => G.t).map(G => G.t);
+            const dest = {}; groups.forEach(G => { if (G.t) dest[G.id] = cs.dest[G.id] || destGuess(G.t, ST.plan(), srcT).id; });
+            const n = commit('Copy from another plan', () => ST.copyFrom(s.src, { tracks: new Set(Array.from(cs.whole).filter(id => id !== '__loose')), topics: pick('tp'), books: pick('bk'), lectures: pick('lc'), readings: pick('ri'), dest }));
+            s.csel = null; s.tab = 'subjects'; draw();
+            const parts = [n.tracks ? U.plural(n.tracks, 'new subject') : '', n.topics ? U.plural(n.topics, 'topic') : '', n.books ? U.plural(n.books, 'book') : '', n.lectures ? U.plural(n.lectures, 'lecture') : '', n.items ? U.plural(n.items, 'reading item') : ''].filter(Boolean);
+            ED.ui.undoToast('Copied from “' + x.plan.title + '”: ' + (parts.join(', ') || 'nothing new') + (n.skipped ? ' (' + n.skipped + ' were already here)' : '') + '. Use 🔁 Plan again to give subjects days.');
+            return;
+          }
           if (a === 'qd') { const v = b.dataset.v.split(',').map(Number); U.$$('.spe-sched [data-d]', el).forEach(i => { i.checked = v.indexOf(+i.dataset.d) >= 0; }); prev(); return; }
           if (a === 'qm') { const i = el.querySelector('#spe-min'); if (i) i.value = b.dataset.v; prev(); return; }
           if (a === 'ql') { const f = el.querySelector('#spe-from'), to = el.querySelector('#spe-to'), pl0 = ST.plan(); if (f && to) to.value = b.dataset.v === 'end' ? pl0.end : U.addDays(U.isKey(f.value) ? f.value : U.today(), +b.dataset.v - 1); prev(); return; }

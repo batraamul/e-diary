@@ -1100,14 +1100,6 @@ tr.st-clash::after { display: none; }
 .spb-m svg { width: 14px; height: 14px; }
 .spx-lead .btn { margin-left: auto; }
 .spx-srcsel { max-width: 420px; margin-bottom: 6px; }
-.spx-cps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 8px 0 12px; }
-.spx-cp { display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--card-border); border-left: 5px solid var(--c); background: var(--paper-3); cursor: pointer; }
-.spx-cp:has(input:checked) { background: color-mix(in srgb, var(--c) 14%, var(--paper-3)); box-shadow: 0 0 0 1px var(--c); }
-.spx-cp input { grid-row: 1 / 3; }
-.spx-cp i { grid-row: 1 / 3; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
-.spx-cp b { font-size: 13.5px; }
-.spx-cp span, .spx-cp em { grid-column: 3; font-size: 11.5px; color: var(--ink-3); font-style: normal; }
-.spx-cp em { color: var(--ink-2); }
 /* 1.26.17.6 — Leaves & holidays: a coloured circle round the date, the day's pill, Settings */
 .mc-day.lv span { box-shadow: inset 0 0 0 2.5px var(--lv); background: color-mix(in srgb, var(--lv) 12%, transparent); font-weight: 600; }
 .mc-day.lv.sel span { background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4.5px var(--lv); }
@@ -1189,3 +1181,32 @@ tr.st-clash::after { display: none; }
 .lv-prow { display: grid; grid-template-columns: auto 150px 1fr 40px; gap: 6px; align-items: center; }
 .lv-prow .field { padding: 3px 6px; font-size: 12.5px; }
 .lv-rh .lv-we { margin-left: auto; font-style: normal; font-size: 10.5px; color: #b91c1c; white-space: nowrap; }
+/* 1.26.17.10 — Plan studio → Copy: whole subjects or single topics, books, lectures, papers */
+.spx-cgs { display: grid; gap: 8px; margin: 8px 0 12px; }
+.spx-cg { border-radius: 14px; border: 1px solid var(--card-border); border-left: 5px solid var(--c); background: var(--paper-3); padding: 8px 12px; }
+.spx-cg.some { background: color-mix(in srgb, var(--c) 10%, var(--paper-3)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); }
+.spx-cgh { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.spx-cgc { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; min-width: 0; }
+.spx-cgc i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.spx-cgc b { font-size: 14px; }
+.spx-cgn { font-size: 12px; color: var(--ink-3); }
+.spx-cgo { margin-left: auto; }
+.spx-cgd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 2px 28px; font-size: 12px; color: var(--ink-2); }
+.spx-cgd .field { padding: 3px 6px; font-size: 12.5px; max-width: 100%; }
+.spx-cgb { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 10px 0 4px 28px; }
+.spx-cs { border-radius: 10px; background: var(--paper); border: 1px solid var(--card-border); padding: 7px 9px; min-width: 0; }
+.spx-csh { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 4px; font-size: 12.5px; }
+.spx-csh .hint { font-size: 11.5px; }
+.spx-csh .link-btn { font-size: 12px; }
+.spx-cf { flex: 1; min-width: 110px; padding: 2px 6px; font-size: 12px; }
+.spx-cl { max-height: 260px; overflow: auto; display: grid; gap: 1px; padding-right: 2px; }
+.spx-ci { display: flex; gap: 7px; align-items: baseline; padding: 2px 4px 2px calc(4px + var(--d, 0) * 16px); border-radius: 6px; font-size: 12.5px; cursor: pointer; line-height: 1.35; }
+.spx-ci:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
+.spx-ci input { flex: none; position: relative; top: 2px; }
+.spx-ci span { min-width: 0; overflow-wrap: anywhere; }
+.spx-ci em { margin-left: auto; padding-left: 8px; font-style: normal; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.spx-ci[hidden] { display: none; }
+.spx-cpgo { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: flex-end; padding: 10px 0 4px; background: linear-gradient(transparent, var(--paper-2, var(--paper)) 30%); }
+.spx-sum { font-size: 12.5px; color: var(--ink-2); margin-right: auto; }
+@media (max-width: 640px) { .spx-cgb, .spx-cgd { margin-left: 0; } .spx-cgo { margin-left: 0; } }
+.spx-cg:not(.some):not(.open) .spx-cgd { display: none; }
