@@ -1,11 +1,12 @@
 /* E-Diary — 1.26.17.6: Leaves & holidays.
    Settings → Leaves & holidays: the DoPT holiday lists (gazetted and restricted holidays for central government offices
    in Delhi/New Delhi) loaded with one click, leaves added in a few taps (CL, EL, HPL, Commuted, Comp off, Study Leave,
-   Special CL, Child Care, Paternity/Maternity, EOL, On duty / tour, other), and a record for the year that counts
+   Special CL, Child Care, Paternity/Maternity, EOL, on duty, other; 1.26.17.7: official tours, training, personal travel
+   and LTC journeys, with their place — not counted as leave), and a record for the year that counts
    itself from the days you have marked: taken as on today, planned ahead, quota and balance.
    On the calendars (if chosen): a coloured circle round the date — one colour per kind of leave or holiday — on the
    mini calendars (daily page, planner), the Month grid, the Week & Day column heads and the study Month calendar; the
-   daily page shows the day's leave or holiday under its date.
+   daily page shows the day's leave or holiday under its date (no circle round its big date, 1.26.17.7).
    Counting (CCS (Leave) Rules, simply): CL, Special CL, RH and Comp off count working days only — Saturdays, Sundays and
    gazetted holidays in the middle are not counted; CL may be a half day. EL, HPL, Commuted, Study, Child Care,
    Paternity/Maternity and EOL count every calendar day from the first to the last. EL is credited 15 days on 1 January
@@ -34,11 +35,16 @@
     ['CCL', 'CCL', 'Child Care Leave', '#ea580c', 'leave', false],
     ['PL', 'Pat./Mat.', 'Paternity / Maternity Leave', '#c026d3', 'leave', false],
     ['EOL', 'EOL', 'Extraordinary Leave', '#64748b', 'leave', false],
-    ['DUTY', 'Duty', 'On duty / tour / training', '#a16207', 'duty', false],
+    ['TOUR', 'Tour', 'Official tour', '#0369a1', 'travel', false],
+    ['TRG', 'Training', 'Training / workshop / conference', '#b45309', 'travel', false],
+    ['TRAV', 'Travel', 'Personal travel / trip', '#0f766e', 'travel', false],
+    ['LTC', 'LTC', 'Leave Travel Concession (LTC) journey', '#9d174d', 'travel', false],
+    ['DUTY', 'Duty', 'On duty outside office', '#a16207', 'duty', false],
     ['OTH', 'Leave', 'Other leave', '#78716c', 'leave', false],
   ];
   const T = {}; TYPES.forEach(t => { T[t[0]] = { id: t[0], short: t[1], name: t[2], color: t[3], group: t[4], work: t[5] }; });
-  const PRIO = ['CL', 'SCL', 'EL', 'HPL', 'COM', 'CO', 'SL', 'CCL', 'PL', 'EOL', 'OTH', 'DUTY', 'COE', 'GH', 'RH', 'OH'];
+  const PRIO = ['CL', 'SCL', 'EL', 'HPL', 'COM', 'CO', 'SL', 'CCL', 'PL', 'EOL', 'OTH', 'TOUR', 'TRG', 'LTC', 'TRAV', 'DUTY', 'COE', 'GH', 'RH', 'OH'];
+  const isPlace = id => T[id] && T[id].group === 'travel';             // tours and travel: the field is the place
 
   const DOPT = {
     2026: {
@@ -84,7 +90,7 @@
   const rhOn = k => { const y = DOPT[yearOf(k)]; return y ? y.rh.filter(r => r[0] === k) : []; };
   // the one that colours the date: a leave before a holiday
   L.main = k => { const l = L.on(k); if (!l.length) return null; return l.slice().sort((a, b) => PRIO.indexOf(a.type) - PRIO.indexOf(b.type))[0]; };
-  const label = x => (T[x.type] ? T[x.type].name : x.type) + (x.title ? ' — ' + x.title : '') + (x.half ? ' (half day)' : '');
+  const label = x => (T[x.type] ? T[x.type].name : x.type) + (x.title ? ' — ' + x.title : '') + (x.note && isPlace(x.type) ? ' (' + x.note + ')' : '') + (x.half ? ' (half day)' : '');
   // attributes for a date number: class + style + title ('' when nothing to show there)
   L.attrs = (k, where) => {
     const o = opt(); if (!o.show[where]) return { cls: '', style: '', title: '' };
@@ -97,7 +103,7 @@
   L.tag = (k, where) => {
     const o = opt(); if (!o.show[where]) return '';
     const l = L.on(k); if (!l.length) return '';
-    return l.slice().sort((a, b) => PRIO.indexOf(a.type) - PRIO.indexOf(b.type)).map(x => '<span class="lv-tag" style="--lv:' + T[x.type].color + '" title="' + e(label(x)) + '">' + e(T[x.type].short + (x.title && T[x.type].group === 'hol' ? ' · ' + x.title : '') + (x.half ? ' ½' : '')) + '</span>').join('');
+    return l.slice().sort((a, b) => PRIO.indexOf(a.type) - PRIO.indexOf(b.type)).map(x => '<span class="lv-tag" style="--lv:' + T[x.type].color + '" title="' + e(label(x)) + '">' + e(T[x.type].short + (x.title && (T[x.type].group === 'hol' || isPlace(x.type)) ? ' · ' + x.title : '') + (x.half ? ' ½' : '')) + '</span>').join('');
   };
   // the daily page: the day's leave or holiday under its date
   L.dailyStrip = k => {
@@ -105,7 +111,7 @@
     const l = L.on(k).slice().sort((a, b) => PRIO.indexOf(a.type) - PRIO.indexOf(b.type));
     const r = o.rhAll && !l.some(x => x.type === 'RH') ? rhOn(k) : [];
     if (!l.length && !r.length) return '';
-    return '<div class="lv-strip">' + l.map(x => '<span class="lv-pill" style="--lv:' + T[x.type].color + '"><i></i><b>' + e(T[x.type].name) + '</b>' + (x.title ? ' ' + e(x.title) : '') + (x.half ? ' · half day' : '') + (x.note ? ' <em>· ' + e(x.note) + '</em>' : '') +
+    return '<div class="lv-strip">' + l.map(x => '<span class="lv-pill" style="--lv:' + T[x.type].color + '"><i></i><b>' + e(T[x.type].name) + '</b>' + (x.title ? (isPlace(x.type) ? ' → ' : ' ') + e(x.title) : '') + (x.half ? ' · half day' : '') + (x.note ? ' <em>· ' + e(x.note) + '</em>' : '') +
       (x.from !== (x.to || x.from) ? ' <em>· ' + e(U.fmtShort(x.from)) + ' – ' + e(U.fmtShort(x.to)) + '</em>' : '') + '</span>').join('') +
       r.map(x => '<span class="lv-pill opt" style="--lv:' + T.RH.color + '"><i></i><b>Restricted holiday you could take</b> ' + e(x[1]) + '</span>').join('') +
       '<button type="button" class="link-btn" data-act="leaves-open">Leaves</button></div>';
@@ -144,6 +150,7 @@
       el: { open: +op.EL || 0, credit: credit(q.EL), taken: sum.EL.taken, planned: sum.EL.planned },
       hpl: { open: +op.HPL || 0, credit: credit(q.HPL), taken: sum.HPL.taken + sum.COM.taken * 2, planned: sum.HPL.planned + sum.COM.planned * 2 },
       co: { open: +op.CO || 0, earned: sum.COE.taken + sum.COE.planned, taken: sum.CO.taken, planned: sum.CO.planned },
+      travel: ['TOUR', 'TRG', 'TRAV', 'LTC', 'DUTY'].reduce((m, id) => { m.taken += sum[id].taken; m.planned += sum[id].planned; m.n += sum[id].n; return m; }, { taken: 0, planned: 0, n: 0 }),
     };
   };
 
@@ -172,7 +179,8 @@
     const prev = L.days({ type: f.type, from: f.from, to: f.to && f.to >= f.from ? f.to : f.from, half: f.half && f.type === 'CL' }, '9999-12-31');
     const list = (peek().list || []).filter(x => yearOf(x.from) === y || yearOf(x.to || x.from) === y).sort((a, b) => a.from.localeCompare(b.from));
     const clLeft = R.cl.quota - R.cl.taken - R.cl.planned, elBal = R.el.open + R.el.credit - R.el.taken, hplBal = R.hpl.open + R.hpl.credit - R.hpl.taken, coBal = R.co.open + R.co.earned - R.co.taken;
-    const others = ['SCL', 'SL', 'CCL', 'PL', 'EOL', 'DUTY', 'OTH'].filter(id => R.sum[id].n);
+    const others = ['SCL', 'SL', 'CCL', 'PL', 'EOL', 'OTH'].filter(id => R.sum[id].n);
+    const trav = ['TOUR', 'TRG', 'TRAV', 'LTC', 'DUTY'].filter(id => R.sum[id].n);
     return '<div class="lv-set">' +
       '<div class="lv-yr" role="group" aria-label="Year">' + years.map(v => '<button type="button" class="lv-yb' + (v === y ? ' on' : '') + '" data-lv="year" data-y="' + v + '">' + v + '</button>').join('') + '<span class="hint">Counted as on ' + e(U.fmtShort(today)) + ' — days before and on today are taken, days after are planned.</span></div>' +
       // the record
@@ -184,6 +192,7 @@
       card(T.HPL.color, 'Half Pay Leave', fmtN(hplBal) + '<small> balance</small>', 'opening ' + fmtN(R.hpl.open) + ' + credited ' + fmtN(R.hpl.credit) + ' − taken ' + fmtN(R.hpl.taken) + (R.sum.COM.taken ? ' (Commuted counts double)' : '')) +
       card(T.CO.color, 'Compensatory off', fmtN(coBal) + '<small> balance</small>', 'opening ' + fmtN(R.co.open) + ' + earned ' + fmtN(R.co.earned) + ' − taken ' + fmtN(R.co.taken) + (R.co.planned ? ' · ' + fmtN(R.co.planned) + ' planned' : '')) +
       others.map(id => card(T[id].color, e(T[id].name), fmtN(R.sum[id].taken) + '<small> days</small>', (R.sum[id].planned ? fmtN(R.sum[id].planned) + ' planned · ' : '') + U.plural(R.sum[id].n, 'entry', 'entries'))).join('') +
+      (trav.length ? card(T.TOUR.color, 'Tours & travel', fmtN(R.travel.taken) + '<small> days away</small>', trav.map(id => e(T[id].short) + ' ' + fmtN(R.sum[id].taken + R.sum[id].planned)).join(' · ') + (R.travel.planned ? ' · ' + fmtN(R.travel.planned) + ' planned' : '') + ' · not counted as leave') : '') +
       '</div>' +
       '<details class="lv-q"><summary>Quotas and opening balances</summary><div class="lv-qg">' +
       [['CL', 'Casual Leave a year'], ['RH', 'Restricted holidays a year'], ['EL', 'Earned Leave a year (half on 1 Jan, half on 1 Jul)'], ['HPL', 'Half Pay Leave a year (half on 1 Jan, half on 1 Jul)']].map(q => '<label class="sa-f"><span>' + q[1] + '</span><input type="number" class="field" min="0" max="365" step="0.5" data-lv="quota" data-k="' + q[0] + '" value="' + o.quota[q[0]] + '"></label>').join('') +
@@ -196,9 +205,10 @@
       '<label class="sa-f"><span>From</span><input type="date" class="field" data-lv="f" data-k="from" value="' + e(f.from) + '"></label>' +
       '<label class="sa-f"><span>To</span><input type="date" class="field" data-lv="f" data-k="to" value="' + e(f.to && f.to >= f.from ? f.to : f.from) + '"></label>' +
       (f.type === 'CL' ? '<label class="switch"><input type="checkbox" data-lv="f" data-k="half"' + (f.half ? ' checked' : '') + '><span class="track"></span><span>Half day</span></label>' : '') +
-      '<label class="sa-f grow"><span>' + (t.group === 'hol' ? 'Name of the holiday' : 'Reason / note') + '</span><input class="field" data-lv="f" data-k="' + (t.group === 'hol' ? 'title' : 'note') + '" value="' + e(t.group === 'hol' ? f.title : f.note) + '" placeholder="' + (t.group === 'hol' ? 'e.g. Christmas Day' : 'optional') + '"></label>' +
+      (t.group === 'travel' ? '<label class="sa-f grow"><span>Place</span><input class="field" data-lv="f" data-k="title" value="' + e(f.title) + '" placeholder="e.g. Pune / IITM"></label><label class="sa-f grow"><span>Purpose / note</span><input class="field" data-lv="f" data-k="note" value="' + e(f.note) + '" placeholder="optional"></label>'
+        : '<label class="sa-f grow"><span>' + (t.group === 'hol' ? 'Name of the holiday' : 'Reason / note') + '</span><input class="field" data-lv="f" data-k="' + (t.group === 'hol' ? 'title' : 'note') + '" value="' + e(t.group === 'hol' ? f.title : f.note) + '" placeholder="' + (t.group === 'hol' ? 'e.g. Christmas Day' : 'optional') + '"></label>') +
       '<button type="button" class="btn primary" data-lv="add">' + ED.icon('plus') + 'Add</button></div>' +
-      '<p class="hint lv-prev">= <b>' + fmtN(prev.taken + prev.planned) + ' ' + (prev.taken + prev.planned === 1 ? 'day' : 'days') + '</b> of ' + e(t.name) + (t.work ? ' — Saturdays, Sundays and gazetted holidays are not counted' : ' — every calendar day from the first to the last') + '.</p></div>' +
+      '<p class="hint lv-prev">= <b>' + fmtN(prev.taken + prev.planned) + ' ' + (prev.taken + prev.planned === 1 ? 'day' : 'days') + '</b> of ' + e(t.name) + (t.work ? ' — Saturdays, Sundays and gazetted holidays are not counted' : ' — every calendar day from the first to the last') + (t.group === 'travel' || t.group === 'duty' ? '. Not counted as leave' : '') + '.</p></div>' +
       // DoPT
       '<h3 class="lv-h">Government holidays ' + y + ' (DoPT, Delhi / New Delhi)</h3>' +
       (dp ? '<div class="lv-dopt"><p class="hint">' + e(dp.om) + ' — Annexure-I (gazetted) and Annexure-II (restricted). Each employee may avail any two restricted holidays.</p>' +
@@ -208,7 +218,7 @@
         : '<p class="hint">The DoPT list for ' + y + ' is not in this version — add the holidays yourself above (type GH or RH).</p>') +
       // the list
       '<h3 class="lv-h">All entries for ' + y + ' <span class="hint">(' + list.length + ')</span></h3>' +
-      (list.length ? '<div class="lv-list">' + list.map(x => { const d = L.days(x, today, y), tt = T[x.type] || T.OTH; return '<div class="lv-it' + (x.from > today ? ' fut' : '') + '" style="--lv:' + tt.color + '"><i></i><span class="lv-it-d num">' + e(U.fmtShort(x.from)) + (x.to && x.to !== x.from ? ' – ' + e(U.fmtShort(x.to)) : '') + '</span><b>' + e(tt.short) + '</b><span class="lv-it-t">' + e(x.title || x.note || tt.name) + (x.half ? ' · half day' : '') + '</span><span class="lv-it-n num">' + fmtN(d.taken + d.planned) + (tt.group === 'hol' ? '' : ' d') + (x.from > today ? ' · planned' : '') + '</span><button type="button" class="icon-btn sm" data-lv="del" data-id="' + e(x.id) + '" aria-label="Delete" title="Delete">' + ED.icon('trash') + '</button></div>'; }).join('') + '</div>' : '<p class="hint">Nothing yet for ' + y + '.</p>') +
+      (list.length ? '<div class="lv-list">' + list.map(x => { const d = L.days(x, today, y), tt = T[x.type] || T.OTH; return '<div class="lv-it' + (x.from > today ? ' fut' : '') + '" style="--lv:' + tt.color + '"><i></i><span class="lv-it-d num">' + e(U.fmtShort(x.from)) + (x.to && x.to !== x.from ? ' – ' + e(U.fmtShort(x.to)) : '') + '</span><b>' + e(tt.short) + '</b><span class="lv-it-t">' + e((x.title || x.note || tt.name) + (x.title && x.note ? ' — ' + x.note : '')) + (x.half ? ' · half day' : '') + '</span><span class="lv-it-n num">' + fmtN(d.taken + d.planned) + (tt.group === 'hol' ? '' : ' d') + (x.from > today ? ' · planned' : '') + '</span><button type="button" class="icon-btn sm" data-lv="del" data-id="' + e(x.id) + '" aria-label="Delete" title="Delete">' + ED.icon('trash') + '</button></div>'; }).join('') + '</div>' : '<p class="hint">Nothing yet for ' + y + '.</p>') +
       // where it shows
       '<h3 class="lv-h">Show on</h3><div class="lv-show">' + SHOW.map(s => '<label class="switch"><input type="checkbox" data-lv="show" data-k="' + s[0] + '"' + (o.show[s[0]] ? ' checked' : '') + '><span class="track"></span><span>' + e(s[1]) + '</span></label>').join('') +
       '<label class="switch"><input type="checkbox" data-lv="rhall"' + (o.rhAll ? ' checked' : '') + '><span class="track"></span><span>Also mark the restricted holidays you have not taken (dotted circle)</span></label></div>' +
@@ -226,7 +236,7 @@
       const toIn = body.querySelector('[data-lv="f"][data-k="to"]'); if (toIn && toIn.value !== to && U.isKey(to)) toIn.value = to;
       const d = U.isKey(f.from) ? L.days({ type: f.type, from: f.from, to, half: f.half && f.type === 'CL' }, '9999-12-31') : { taken: 0, planned: 0 };
       const n = d.taken + d.planned;
-      el.innerHTML = '= <b>' + fmtN(n) + ' ' + (n === 1 ? 'day' : 'days') + '</b> of ' + e(t.name) + (t.work ? ' — Saturdays, Sundays and gazetted holidays are not counted' : ' — every calendar day from the first to the last') + '.';
+      el.innerHTML = '= <b>' + fmtN(n) + ' ' + (n === 1 ? 'day' : 'days') + '</b> of ' + e(t.name) + (t.work ? ' — Saturdays, Sundays and gazetted holidays are not counted' : ' — every calendar day from the first to the last') + (t.group === 'travel' || t.group === 'duty' ? '. Not counted as leave' : '') + '.';
     };
     body.addEventListener('click', ev => {
       const b = ev.target.closest('[data-lv]'); if (!b || !body.querySelector('.lv-set') || !body.contains(b)) return;
@@ -237,10 +247,10 @@
         const f = st.form; if (!U.isKey(f.from)) { ED.ui.toast('Choose the date'); return; }
         const to = U.isKey(f.to) && f.to >= f.from ? f.to : f.from, t = T[f.type];
         const clash = L.on(f.from).find(x => x.type === f.type);
-        const x = commit('Add ' + t.name, () => L.add({ type: f.type, from: f.from, to, half: !!(f.half && f.type === 'CL'), title: t.group === 'hol' ? f.title.trim() : '', note: t.group === 'hol' ? '' : f.note.trim() }));
+        const x = commit('Add ' + t.name, () => L.add({ type: f.type, from: f.from, to, half: !!(f.half && f.type === 'CL'), title: t.group === 'hol' || t.group === 'travel' ? (f.title || '').trim() : '', note: t.group === 'hol' ? '' : (f.note || '').trim() }));
         const d = L.days(x, '9999-12-31');
         st.form = { type: f.type, from: '', to: '', half: false, note: '', title: '' }; st.year = yearOf(x.from); again();
-        ED.ui.undoToast(t.name + ' added — ' + fmtN(d.taken + d.planned) + ' ' + (d.taken + d.planned === 1 ? 'day' : 'days') + (clash ? ' (there was already one that day)' : ''));
+        ED.ui.undoToast(t.name + (x.title && t.group === 'travel' ? ' to ' + x.title : '') + ' added — ' + fmtN(d.taken + d.planned) + ' ' + (d.taken + d.planned === 1 ? 'day' : 'days') + (clash ? ' (there was already one that day)' : ''));
       } else if (a === 'del') { const x = (peek().list || []).find(y => y.id === b.dataset.id); commit('Delete leave', () => L.remove(b.dataset.id)); again(); ED.ui.undoToast('Deleted ' + (x ? (T[x.type] || T.OTH).name : 'entry')); }
       else if (a === 'dopt') { const n = commit('Load DoPT holidays', () => L.loadDopt(+b.dataset.y, { gh: true })); again(); ED.ui.undoToast(n ? U.plural(n, 'gazetted holiday') + ' added for ' + b.dataset.y : 'They are all in already'); }
     });
