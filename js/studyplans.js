@@ -358,6 +358,27 @@
   };
   (ED.actions = ED.actions || {})['study-switch'] = el => ST.switchTo(el.dataset.id);
 
+  /* ---------------- 1.26.17.11: rename any plan — the active one or one kept aside ---------------- */
+  // the change time is stamped, so the new name wins at the next sync over an older copy on another device
+  ST.renamePlan = (id, name) => {
+    name = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 120); if (!name) return null;
+    const p = ST.plan(); let pl = p && p.id === id ? p : null, entry = null;
+    if (!pl) { entry = ST.shelf().find(x => x.id === id); pl = entry && entry.plan; }
+    if (!pl) return null;
+    if (pl.title === name) return { same: true, was: name, title: name };
+    const was = pl.title; pl.title = name; pl.updatedAt = Date.now(); if (entry) entry.updatedAt = Date.now();
+    return { was, title: name, dup: ST.allPlans().some(x => x.id !== id && low(x.plan.title) === low(name)) };
+  };
+  ST.renamePrompt = async id => {
+    const x = ST.allPlans().find(y => y.id === (id || (ST.plan() || {}).id)); if (!x) return null;
+    const v = await ED.ui.prompt({ title: 'Rename the study plan', label: 'Plan name', value: x.plan.title, ok: 'Rename', hint: 'Only the name changes — its subjects, sessions and ticks stay as they are.' });
+    if (v == null) return null;
+    if (!String(v).trim()) { ED.ui.toast('A plan needs a name'); return null; }
+    ED.store.checkpoint('Rename plan'); const r = ST.renamePlan(x.id, v); ED.store.commit();
+    if (r && !r.same) ED.ui.undoToast('Renamed “' + r.was + '” to “' + r.title + '”' + (r.dup ? ' — another plan has the same name' : ''));
+    return r;
+  };
+
   /* ---------------- copy subjects, topics, books from another plan ---------------- */
   /* 1.26.17.10 — copy whole subjects or single items. sel = {
        tracks:   Set of source subject ids copied whole (the subject itself, all its topics, books, lectures and papers),

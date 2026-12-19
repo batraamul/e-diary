@@ -1576,6 +1576,7 @@
     const row = (pl, ss, on) => { const w = (pl.weeks || []).length, n = (ss || []).length, d = (ss || []).filter(s => s.done).length;
       return '<div class="st-pl' + (on ? ' on' : '') + '"><div class="grow"><b>' + e(pl.title) + '</b>' + (on ? ' <span class="chip">● active</span>' : '') +
         '<div class="hint">' + (pl.start ? e(U.fmtShort(pl.start)) + ' – ' + e(U.fmtShort(pl.end)) + ' · ' : '') + U.plural(w, 'week') + ' · ' + d + '/' + n + ' sessions done</div></div>' +
+        '<button type="button" class="icon-btn sm" data-x="ren" data-id="' + e(pl.id) + '" aria-label="Rename ' + e(pl.title) + '" title="Rename this plan">' + ED.icon('pencil') + '</button>' +
         (on ? '' : '<button type="button" class="btn small primary" data-x="use" data-id="' + e(pl.id) + '">▶ Make active</button>' + '<button type="button" class="icon-btn sm" data-x="drop" data-id="' + e(pl.id) + '" aria-label="Delete ' + e(pl.title) + '" title="Delete">' + ED.icon('trash') + '</button>') + '</div>'; };
     const body = '<div class="st-pls">' + (p ? row(p, ST.sessions(), true) : '') + sh.slice().reverse().map(x => row(x.plan, x.sessions, false)).join('') + '</div>' +
       '<p class="hint">Only the active plan is on your pages; the others are kept separately with their sessions and ticks. “▶ Make active” switches plans; Plan studio → Copy brings subjects, topics and books from one plan into another.</p>' +
@@ -1584,6 +1585,7 @@
       el.addEventListener('click', async ev => {
         const b = ev.target.closest('[data-x]'); if (!b) return;
         if (b.dataset.x === 'use') { api.close(); ST.switchTo(b.dataset.id); }
+        else if (b.dataset.x === 'ren') { const r = ST.renamePrompt ? await ST.renamePrompt(b.dataset.id) : null; const t = r && b.closest('.st-pl') && b.closest('.st-pl').querySelector('b'); if (t) t.textContent = r.title; }
         else if (b.dataset.x === 'join') { api.close(); ED.store.checkpoint('Show plans together'); const n = ED.studyEdit.combine(b.dataset.id); ED.store.commit(); ED.ui.undoToast('Shown together — ' + U.plural(n, 'session') + ' added'); }
         else if (b.dataset.x === 'drop') { api.close(); await ST.dropShelved(b.dataset.id); }
         else if (b.dataset.x === 'imp') { api.close(); ST.importFile(); }
@@ -1813,6 +1815,7 @@
     if (p || sh.length) items.push({ label: 'My plans (' + (sh.length + (p ? 1 : 0)) + ')…', icon: 'list', onClick: () => ST.myPlans() });
     if (p) items.push({ sep: true },
       { label: 'Edit the plan — subjects, sessions, plans together…', icon: 'pencil', onClick: () => ED.studyEdit && ED.studyEdit.open() },
+      { label: 'Rename this plan…', icon: 'pencil', onClick: () => ST.renamePrompt && ST.renamePrompt(p.id) },
       { label: 'Adjust the plan — catch up, close a gap, days off…', icon: 'sync', onClick: () => ED.studyAdjust && ED.studyAdjust.open() },
       { label: 'Add to the schedule (slots, subjects, days)…', icon: 'calendar', onClick: () => ST.bulkAdd() },
       { label: 'Log study time…', icon: 'clock', onClick: () => A['study-log']({ dataset: {} }) },

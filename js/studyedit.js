@@ -260,7 +260,10 @@
         const span = a && z ? Math.max(1, U.diffDays(a, z)) : 0, pos = span ? Math.max(0, Math.min(100, U.diffDays(a, t) / span * 100)) : -1;
         const trs = (P.tracks || []).filter(x => x.name !== 'Subject (restored)');
         return '<div class="spx-pl' + (on ? ' on' : '') + (P.aside ? ' aside' : '') + '">' + ring(d, n, on ? 'var(--accent)' : 'var(--ink-3)', 58) +
-          '<div class="spx-pli"><div class="spx-plt"><b>' + e(P.title) + '</b>' + (on ? '<span class="spx-badge">● Active</span>' : '') + '</div>' +
+          '<div class="spx-pli"><div class="spx-plt">' + (s.ren === id
+            ? '<span class="spx-ren"><input class="field spx-renin" data-se="renin" data-id="' + e(id) + '" value="' + e(P.title) + '" maxlength="120" aria-label="Plan name"><button type="button" class="btn small primary" data-se="rensave" data-id="' + e(id) + '">Save</button><button type="button" class="btn small" data-se="rencancel">Cancel</button></span>'
+            : '<b class="spx-pln" data-id="' + e(id) + '" title="Double-click to rename">' + e(P.title) + '</b><button type="button" class="icon-btn sm spx-renb" data-se="ren" data-id="' + e(id) + '" aria-label="Rename ' + e(P.title) + '" title="Rename this plan">' + ED.icon('pencil') + '</button>') +
+          (on ? '<span class="spx-badge">● Active</span>' : '') + '</div>' +
           '<div class="hint">' + (a ? e(U.fmtShort(a)) + ' → ' + e(U.fmtShort(z)) + ' · ' : '') + d + ' of ' + U.plural(n, 'session') + ' done' + (P.aside ? ' · sessions that came back from plans no longer kept — look through them, make active, or delete' : '') + '</div>' +
           (span ? '<div class="spx-tl"><i style="width:' + (pos < 0 ? 0 : pos).toFixed(1) + '%"></i>' + (pos >= 0 && pos <= 100 ? '<b style="left:' + pos.toFixed(1) + '%" title="Today"></b>' : '') + '</div>' : '') +
           '<div class="spx-dots">' + trs.slice(0, 10).map((x, i) => '<span style="--c:' + (x.color || SERIES[i % 8]) + '"><i></i>' + e(x.name) + '</span>').join('') + (trs.length > 10 ? '<span>+' + (trs.length - 10) + '</span>' : '') + '</div>' +
@@ -394,11 +397,28 @@
       pv.textContent = s.open === '__new' ? (v.days.length && U.isKey(v.from) && U.isKey(v.to) ? 'Adds ' + U.plural(U.range(v.from, Math.max(0, U.diffDays(v.from, v.to)) + 1).filter(k => v.days.indexOf(U.dow(k)) >= 0).length, 'session') + ' of ' + fm(v.min) + (v.time ? ' at ' + ED.fx.time(v.time) : '') + '.' : 'Choose days and dates.') : SE.reschedule(s.open, v, true).msg;
     };
     const commit = (label, fn) => { ED.store.checkpoint(label); const r = fn(); ED.store.commit(); draw(); return r; };
+    const startRename = id => { s.ren = id; draw(); const i = el.querySelector('.spx-renin'); if (i) { i.focus(); i.select(); } };
+    const saveRename = id => {
+      const i = el.querySelector('.spx-renin'), v = i ? i.value : '';
+      if (!v.trim()) { ED.ui.toast('A plan needs a name'); if (i) i.focus(); return; }
+      s.ren = null;
+      const r = commit('Rename plan', () => ST.renamePlan(id, v));
+      if (r && !r.same) ED.ui.undoToast('Renamed “' + r.was + '” to “' + r.title + '”' + (r.dup ? ' — another plan has the same name' : ''));
+    };
     api = ED.ui.modal({
       title: 'Plan studio — subjects, sessions & plans', cls: 'st-modal wide spe-modal', body: '<div class="spe-body"></div>',
+      // Esc while a plan's new name is being typed cancels the rename instead of closing the Plan studio
+      beforeClose() { const f = document.activeElement; if (s.ren && f && f.classList && f.classList.contains('spx-renin')) { s.ren = null; draw(); return false; } return true; },
       footer: '<span class="hint">Every change is saved at once; the Undo message that follows takes it back.</span><span class="grow"></span><button type="button" class="btn primary" data-mclose>Done</button>',
       onMount(root) {
         el = root;
+        // 1.26.17.11: rename a plan in place — Enter saves, Esc cancels (and does not close the Plan studio)
+        el.addEventListener('keydown', ev => {
+          const t = ev.target; if (!t.dataset || t.dataset.se !== 'renin') return;
+          if (ev.key === 'Enter') { ev.preventDefault(); saveRename(t.dataset.id); }
+          else if (ev.key === 'Escape') { ev.preventDefault(); if (s.ren) { s.ren = null; draw(); } }   // (the dialog's own Esc is held back by beforeClose)
+        });
+        el.addEventListener('dblclick', ev => { const t = ev.target.closest('.spx-pln'); if (t) startRename(t.dataset.id); });
         el.addEventListener('input', ev => {
           if (ev.target.id === 'spe-newname') s.newName = ev.target.value; if (ev.target.closest('.spe-sched')) prev();
           const f = ev.target.dataset && ev.target.dataset.cpf;
@@ -441,8 +461,11 @@
         el.addEventListener('click', async ev => {
           const b = ev.target.closest('[data-se]'); if (!b) return;
           const a = b.dataset.se, tr = b.dataset.tr;
-          if (a === 'tab') { s.tab = b.dataset.k; draw(); }
+          if (a === 'tab') { s.tab = b.dataset.k; s.ren = null; draw(); }
           if (a === 'pcopy') { s.tab = 'copy'; s.src = b.dataset.id; s.csel = null; draw(); return; }
+          if (a === 'ren') { startRename(b.dataset.id); return; }
+          if (a === 'rencancel') { s.ren = null; draw(); return; }
+          if (a === 'rensave') { saveRename(b.dataset.id); return; }
           if (a === 'cpall' || a === 'cpnone') { const st0 = cpState(); if (!st0) return; const { cs, groups } = st0; cs.keys.clear(); cs.whole.clear(); if (a === 'cpall') groups.forEach(G => { gKeys(G).forEach(k => cs.keys.add(k)); if (G.t) cs.whole.add(G.id); }); cpRefresh(); return; }
           if (a === 'cpopen') { const cs = s.csel; if (!cs) return; if (cs.open.has(b.dataset.g)) cs.open.delete(b.dataset.g); else cs.open.add(b.dataset.g); draw(); return; }
           if (a === 'cpsec') { const st0 = cpState(); if (!st0) return; const G = st0.groups.find(g => g.id === b.dataset.g); if (!G) return; const list = G[b.dataset.k] || [], q = lowS(st0.cs.q[G.id + '|' + b.dataset.k]); const names = y => lowS(y.name || y.title); cpTick(G, list.filter(y => !q || names(y).indexOf(q) >= 0).map(y => b.dataset.k + ':' + y.id), b.dataset.v === '1'); cpRefresh(); return; }

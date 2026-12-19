@@ -1210,3 +1210,9 @@ tr.st-clash::after { display: none; }
 .spx-sum { font-size: 12.5px; color: var(--ink-2); margin-right: auto; }
 @media (max-width: 640px) { .spx-cgb, .spx-cgd { margin-left: 0; } .spx-cgo { margin-left: 0; } }
 .spx-cg:not(.some):not(.open) .spx-cgd { display: none; }
+/* 1.26.17.11 — rename a plan */
+.spx-plt .spx-pln { cursor: text; }
+.spx-renb { opacity: .55; }
+.spx-pl:hover .spx-renb, .spx-renb:focus-visible { opacity: 1; }
+.spx-ren { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; min-width: 0; }
+.spx-renin { flex: 1; min-width: 200px; font-size: 15px; font-weight: 700; padding: 4px 8px; }

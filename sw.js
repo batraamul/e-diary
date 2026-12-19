@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.10';   // 1.26.17.10 — Plan studio → Copy: single topics, books, lectures or papers, into a subject of your choice
+const VERSION = 'e-diary-1.26.17.11';   // 1.26.17.11 — rename any study plan (Plan studio, My plans, Plan menu)
 const ASSETS = [
   './',
   './index.html',
