@@ -28,7 +28,7 @@
       const main =
         '<div class="dl-main">' +
         '<header class="dl-date">' +
-        '<button type="button" class="dl-num num" data-act="date-pick" title="Choose a date" aria-label="Choose a date">' + d.getDate() + '</button>' +
+        (lvA => '<button type="button" class="dl-num num' + lvA.cls + '"' + lvA.style + ' data-act="date-pick" title="' + e(lvA.title || 'Choose a date') + '" aria-label="Choose a date">' + d.getDate() + '</button>')(ED.leaves ? ED.leaves.attrs(k, 'daily') : { cls: '', style: '', title: '' }) +
         '<div class="dl-words"><div class="dl-dw">' + U.DAYS[d.getDay()] + '</div><div class="dl-my">' + U.MONTHS[d.getMonth()] + ' ' + d.getFullYear() + '</div></div>' +
         '<div class="dl-rel"><span class="day-nav"><button type="button" class="icon-btn sm" data-act="day-prev" aria-label="Previous day" title="Previous day (←)">' + ED.icon('chevL') + '</button>' +
         '<button type="button" class="icon-btn sm" data-act="day-next" aria-label="Next day" title="Next day (→)">' + ED.icon('chevR') + '</button></span>' +
@@ -36,6 +36,7 @@
         '<span class="hint num">Week ' + U.weekNumber(k, S().weekStart) + '</span>' +
         (diff !== 0 ? '<button type="button" class="btn small" data-act="goto-today">' + ED.icon('today') + 'Today</button>' : '') + '</div>' +
         '</header>' +
+        (ED.leaves ? ED.leaves.dailyStrip(k) : '') +
         (ED.pooja && ED.pooja.dailyStrip ? ED.pooja.dailyStrip(k) : '') +
         '<form class="addtask" data-form="quick-add">' +
         '<input class="addtask-in" id="quick-add" type="text" placeholder="Add Task" autocomplete="off" aria-label="Add a task. Start with A1, B2 or C3 to set its priority; end with @9:30 to set a time.">' +

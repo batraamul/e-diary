@@ -31,7 +31,8 @@
           if (k === today) c.push('today');
           if (k === selected) c.push('sel');
           if (marks && marks.has(k)) c.push('has');
-          return '<button type="button" class="' + c.join(' ') + '" data-act="mc-pick" data-mc="' + e(id) + '" data-date="' + k + '" data-drop="day" aria-label="' + e(U.fmtLong(k)) + '"' +
+          const lv = ED.leaves ? ED.leaves.attrs(k, 'mini') : { cls: '', style: '', title: '' };   // 1.26.17.6: a circle for a leave or holiday
+          return '<button type="button" class="' + c.join(' ') + lv.cls + '"' + lv.style + (lv.title ? ' title="' + e(lv.title) + '"' : '') + ' data-act="mc-pick" data-mc="' + e(id) + '" data-date="' + k + '" data-drop="day" aria-label="' + e(U.fmtLong(k) + (lv.title ? ' — ' + lv.title : '')) + '"' +
             (k === selected ? ' aria-current="date"' : '') + '><span>' + (+k.slice(8)) + '</span></button>';
         }).join('') +
         '</div></div>';
@@ -142,7 +143,7 @@
       const n = days.length;
       const compact = n >= 5;
       const heads = days.map(k => '<button type="button" class="cp-dh' + (k === today ? ' today' : '') + (k === ED.state.date ? ' sel' : '') + '" data-act="goto-day" data-date="' + k + '" data-drop="day" title="' + e(U.fmtLong(k)) + '">' +
-        '<span class="cp-dh-w">' + U.DAY3[U.dow(k)] + ',</span> ' + (compact ? '<span class="cp-dh-m">' + U.MON[+k.slice(5, 7) - 1] + ' </span>' : U.MON[+k.slice(5, 7) - 1] + ' ') + (+k.slice(8)) + '</button>').join('');
+        '<span class="cp-dh-w">' + U.DAY3[U.dow(k)] + ',</span> ' + (compact ? '<span class="cp-dh-m">' + U.MON[+k.slice(5, 7) - 1] + ' </span>' : U.MON[+k.slice(5, 7) - 1] + ' ') + (+k.slice(8)) + (ED.leaves ? ED.leaves.tag(k, 'week') : '') + '</button>').join('');
       const allday = days.map(k => '<div class="cp-ad" data-drop="allday" data-date="' + k + '" title="Drop a task or event here to make it all-day">' + CP.allDayChips(k, s) + '</div>').join('');
 
       const hours = Array.from({ length: 24 }, (_, h) => '<div class="cp-hr' + (h >= S().activeFrom && h < S().activeTo ? ' active' : '') + '"><span>' + U.pad(h) + '</span></div>').join('');
@@ -282,8 +283,8 @@
           }
         }
         return '<div class="m-cell' + (other ? ' other' : '') + (k === today ? ' today' : '') + (k === ED.state.date ? ' sel' : '') + '" data-drop="day" data-date="' + k + '">' +
-          '<button type="button" class="m-num num" data-act="goto-day" data-date="' + k + '" aria-label="Open ' + e(U.fmtLong(k)) + '">' + (+k.slice(8)) + '</button>' +
-          '<div class="m-items">' + items + study + '</div>' + (ED.habits && !other ? ED.habits.cellBadge(k) : '') + '</div>';
+          (lvA => '<button type="button" class="m-num num' + lvA.cls + '"' + lvA.style + ' data-act="goto-day" data-date="' + k + '" aria-label="Open ' + e(U.fmtLong(k)) + '"' + (lvA.title ? ' title="' + e(lvA.title) + '"' : '') + '>' + (+k.slice(8)) + '</button>')(ED.leaves ? ED.leaves.attrs(k, 'month') : { cls: '', style: '', title: '' }) +
+          '<div class="m-items">' + (ED.leaves ? ED.leaves.tag(k, 'month') : '') + items + study + '</div>' + (ED.habits && !other ? ED.habits.cellBadge(k) : '') + '</div>';
       }).join('');
       return '<div class="cp-month"><div class="m-wd">' + wd + '</div><div class="m-grid">' + cells + '</div></div>';
     },

@@ -416,7 +416,7 @@
             '<button type="button" class="sc-t" data-act="study-open" title="' + e(ST.short(tr) + (s.kind ? ' (' + s.kind + ')' : '') + ' — ' + ST.topicText(s) + ' · ' + s.min + ' min') + '">' + e(ST.short(tr)) + (s.kind ? '<span class="hint"> ' + e(s.kind) + '</span>' : '') + '</button></span>';
         }).join('');
         return '<div class="sm-cell' + (other ? ' other' : '') + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + (d.n && d.done === d.n ? ' full' : '') + '">' +
-          '<button type="button" class="sm-num num" data-act="study-day" data-date="' + k + '" data-go="studyWeek" aria-label="Open ' + e(U.fmtLong(k)) + '">' + (+k.slice(8)) + (U.dow(k) === 1 && w ? '<span class="sm-wk">W' + w.n + '</span>' : '') + '</button>' +
+          (lvA => '<button type="button" class="sm-num num' + lvA.cls + '"' + lvA.style + (lvA.title ? ' title="' + e(lvA.title) + '"' : '') + ' data-act="study-day" data-date="' + k + '" data-go="studyWeek" aria-label="Open ' + e(U.fmtLong(k)) + '"><span class="sm-d">' + (+k.slice(8)) + '</span>')(ED.leaves ? ED.leaves.attrs(k, 'study') : { cls: '', style: '', title: '' }) + (U.dow(k) === 1 && w ? '<span class="sm-wk">W' + w.n + '</span>' : '') + '</button>' +
           (d.n || sm ? '<span class="sm-h hint num" title="' + e(h1(sm) + ' h studied that day · ' + d.done + ' of ' + d.n + ' planned sessions ticked') + '">' + (d.n ? d.done + '/' + d.n : h1(sm) + ' h') + '</span>' : '') +
           '<div class="sm-items">' + chips + '</div></div>';
       }).join('');

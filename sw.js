@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.5';   // 1.26.17.5 — study plans: sessions copied into another plan by “Show together” go back to their own plan on sync
+const VERSION = 'e-diary-1.26.17.6';   // 1.26.17.6 — Leaves & holidays: DoPT lists, leave records that count themselves, coloured circles on the calendars
 const ASSETS = [
   './',
   './index.html',
@@ -68,6 +68,7 @@ const ASSETS = [
   './js/gdrive.js',
   './js/reminders.js',
   './js/holidays.js',
+  './js/leaves.js',
   './js/cover.js',
   './js/app.js',
   './js/panchang.js',
