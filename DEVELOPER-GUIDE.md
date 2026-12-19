@@ -738,6 +738,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.7 (sw `e-diary-1.26.17.7`):** view-daily.js — `.dl-num` no longer gets `L.attrs` (CSS `.dl-num.lv` removed). leaves.js — types TOUR, TRG, TRAV, LTC (group `travel`: `title` = place, `note` = purpose; calendar days; not leave), DUTY renamed “On duty outside office”; `isPlace`; `record().travel`; “Tours & travel” card; travel pill “→ place”. `.lv-pill` is inline-block so long labels flow. Regression: all 16 pages and 12 Settings tabs open without errors on the owner's data; study plan scenarios and the three-device sync tests unchanged (102 / 228).
 
+**1.26.17.8 (sw `e-diary-1.26.17.8`):** leaves.js — `st.editId`: list rows get ✏️ (`data-lv="edit"`), the form becomes “Change this entry” with Save changes / Cancel (`save` updates the entry in place, keeps its id — so `loadDopt`, which skips ids `lv-dopt-gh-…`, never re-adds a moved DoPT holiday; `src` gets “(changed)”); `newhol` buttons (GH / RH) preset the form and focus the name. The day cache key is now every entry's id, type, dates and half flag (was length + latest updatedAt, which missed an edit made in the same millisecond).
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.

@@ -71,7 +71,8 @@
 
   /* ---------------- which days carry what ---------------- */
   let cache = { sig: '', map: null, gh: null };
-  const sigOf = () => { const l = peek().list || []; let m = 0; l.forEach(x => { if (+x.updatedAt > m) m = +x.updatedAt; }); return l.length + ':' + m; };
+  // rebuilt whenever an entry is added, changed or removed — here, by a sync or by Undo (the dates are part of the key)
+  const sigOf = () => { const l = peek().list || []; let h = l.length + ':'; for (const x of l) h += (x && x.id) + x.type + x.from + (x.to || '') + (x.half ? 'h' : '') + '|'; return h; };
   const build = () => {
     const sig = sigOf(); if (cache.sig === sig && cache.map) return cache;
     const map = new Map(), gh = new Set(), list = (peek().list || []).filter(x => x && T[x.type] && U.isKey(x.from));
@@ -199,7 +200,7 @@
       [['EL', 'EL balance on 1 Jan ' + y], ['HPL', 'HPL balance on 1 Jan ' + y], ['CO', 'Comp off balance on 1 Jan ' + y]].map(q => '<label class="sa-f"><span>' + q[1] + '</span><input type="number" class="field" min="0" max="500" step="0.5" data-lv="open" data-k="' + q[0] + '" value="' + ((o.open[y] || {})[q[0]] || 0) + '"></label>').join('') +
       '</div></details>' +
       // add a leave
-      '<h3 class="lv-h">Add a leave or holiday</h3><div class="lv-add">' +
+      '<h3 class="lv-h" id="lv-formh">' + (st.editId ? '✏️ Change this entry' : 'Add a leave, holiday or tour') + '</h3><div class="lv-add' + (st.editId ? ' editing' : '') + '">' +
       '<div class="lv-types" role="group" aria-label="Type">' + TYPES.map(tt => '<button type="button" class="lv-tb' + (f.type === tt[0] ? ' on' : '') + '" style="--lv:' + tt[3] + '" data-lv="type" data-t="' + tt[0] + '" title="' + e(tt[2]) + '"><i></i>' + e(tt[1]) + '</button>').join('') + '</div>' +
       '<div class="lv-row"><b class="lv-tn" style="--lv:' + t.color + '"><i></i>' + e(t.name) + '</b>' +
       '<label class="sa-f"><span>From</span><input type="date" class="field" data-lv="f" data-k="from" value="' + e(f.from) + '"></label>' +
@@ -207,18 +208,21 @@
       (f.type === 'CL' ? '<label class="switch"><input type="checkbox" data-lv="f" data-k="half"' + (f.half ? ' checked' : '') + '><span class="track"></span><span>Half day</span></label>' : '') +
       (t.group === 'travel' ? '<label class="sa-f grow"><span>Place</span><input class="field" data-lv="f" data-k="title" value="' + e(f.title) + '" placeholder="e.g. Pune / IITM"></label><label class="sa-f grow"><span>Purpose / note</span><input class="field" data-lv="f" data-k="note" value="' + e(f.note) + '" placeholder="optional"></label>'
         : '<label class="sa-f grow"><span>' + (t.group === 'hol' ? 'Name of the holiday' : 'Reason / note') + '</span><input class="field" data-lv="f" data-k="' + (t.group === 'hol' ? 'title' : 'note') + '" value="' + e(t.group === 'hol' ? f.title : f.note) + '" placeholder="' + (t.group === 'hol' ? 'e.g. Christmas Day' : 'optional') + '"></label>') +
-      '<button type="button" class="btn primary" data-lv="add">' + ED.icon('plus') + 'Add</button></div>' +
+      (st.editId ? '<button type="button" class="btn primary" data-lv="save">' + ED.icon('check') + 'Save changes</button><button type="button" class="btn" data-lv="cancel">Cancel</button>'
+        : '<button type="button" class="btn primary" data-lv="add">' + ED.icon('plus') + 'Add</button>') + '</div>' +
       '<p class="hint lv-prev">= <b>' + fmtN(prev.taken + prev.planned) + ' ' + (prev.taken + prev.planned === 1 ? 'day' : 'days') + '</b> of ' + e(t.name) + (t.work ? ' — Saturdays, Sundays and gazetted holidays are not counted' : ' — every calendar day from the first to the last') + (t.group === 'travel' || t.group === 'duty' ? '. Not counted as leave' : '') + '.</p></div>' +
       // DoPT
       '<h3 class="lv-h">Government holidays ' + y + ' (DoPT, Delhi / New Delhi)</h3>' +
       (dp ? '<div class="lv-dopt"><p class="hint">' + e(dp.om) + ' — Annexure-I (gazetted) and Annexure-II (restricted). Each employee may avail any two restricted holidays.</p>' +
-        '<div class="row-btns"><button type="button" class="btn' + (ghLoaded < dp.gh.length ? ' primary' : '') + '" data-lv="dopt" data-y="' + y + '">' + ED.icon('download') + (ghLoaded ? (ghLoaded < dp.gh.length ? 'Add the ' + (dp.gh.length - ghLoaded) + ' missing gazetted holidays' : 'All ' + dp.gh.length + ' gazetted holidays are in') : 'Load the ' + dp.gh.length + ' gazetted holidays') + '</button></div>' +
+        '<div class="row-btns"><button type="button" class="btn' + (ghLoaded < dp.gh.length ? ' primary' : '') + '" data-lv="dopt" data-y="' + y + '">' + ED.icon('download') + (ghLoaded ? (ghLoaded < dp.gh.length ? 'Add the ' + (dp.gh.length - ghLoaded) + ' missing gazetted holidays' : 'All ' + dp.gh.length + ' gazetted holidays are in') : 'Load the ' + dp.gh.length + ' gazetted holidays') + '</button>' +
+        '<button type="button" class="btn" data-lv="newhol" data-t="GH">' + ED.icon('plus') + 'Add a gazetted holiday that is missing</button><button type="button" class="btn" data-lv="newhol" data-t="RH">' + ED.icon('plus') + 'Add a restricted holiday that is missing</button></div>' +
+        '<p class="hint">Any holiday can be changed (✏️ in the list below) — e.g. when an Id holiday moves with the moon — or deleted.</p>' +
         '<details class="lv-rhl"' + (st.rhOpen ? ' open' : '') + '><summary>Restricted holidays ' + y + ' — tick to avail (' + dp.rh.length + ' in the list)</summary><div class="lv-rhg">' +
         dp.rh.map(r => { const has = (peek().list || []).find(x => x.type === 'RH' && x.from === r[0]); return '<label class="lv-rh' + (has ? ' on' : '') + (isWeekend(r[0]) ? ' we' : '') + '"><input type="checkbox" data-lv="rh" data-d="' + r[0] + '" data-t="' + e(r[1]) + '"' + (has ? ' checked' : '') + (has && has.title !== r[1] ? ' disabled' : '') + '><span class="num">' + e(U.fmtShort(r[0])) + ' ' + U.DAY3[U.dow(r[0])] + '</span><b>' + e(r[1]) + '</b></label>'; }).join('') + '</div></details></div>'
-        : '<p class="hint">The DoPT list for ' + y + ' is not in this version — add the holidays yourself above (type GH or RH).</p>') +
+        : '<p class="hint">The DoPT list for ' + y + ' is not in this version — add the holidays yourself:</p><div class="row-btns"><button type="button" class="btn" data-lv="newhol" data-t="GH">' + ED.icon('plus') + 'Add a gazetted holiday</button><button type="button" class="btn" data-lv="newhol" data-t="RH">' + ED.icon('plus') + 'Add a restricted holiday</button></div>') +
       // the list
       '<h3 class="lv-h">All entries for ' + y + ' <span class="hint">(' + list.length + ')</span></h3>' +
-      (list.length ? '<div class="lv-list">' + list.map(x => { const d = L.days(x, today, y), tt = T[x.type] || T.OTH; return '<div class="lv-it' + (x.from > today ? ' fut' : '') + '" style="--lv:' + tt.color + '"><i></i><span class="lv-it-d num">' + e(U.fmtShort(x.from)) + (x.to && x.to !== x.from ? ' – ' + e(U.fmtShort(x.to)) : '') + '</span><b>' + e(tt.short) + '</b><span class="lv-it-t">' + e((x.title || x.note || tt.name) + (x.title && x.note ? ' — ' + x.note : '')) + (x.half ? ' · half day' : '') + '</span><span class="lv-it-n num">' + fmtN(d.taken + d.planned) + (tt.group === 'hol' ? '' : ' d') + (x.from > today ? ' · planned' : '') + '</span><button type="button" class="icon-btn sm" data-lv="del" data-id="' + e(x.id) + '" aria-label="Delete" title="Delete">' + ED.icon('trash') + '</button></div>'; }).join('') + '</div>' : '<p class="hint">Nothing yet for ' + y + '.</p>') +
+      (list.length ? '<div class="lv-list">' + list.map(x => { const d = L.days(x, today, y), tt = T[x.type] || T.OTH; return '<div class="lv-it' + (x.from > today ? ' fut' : '') + (x.id === st.editId ? ' on' : '') + '" style="--lv:' + tt.color + '"><i></i><span class="lv-it-d num">' + e(U.fmtShort(x.from)) + (x.to && x.to !== x.from ? ' – ' + e(U.fmtShort(x.to)) : '') + '</span><b>' + e(tt.short) + '</b><span class="lv-it-t">' + e((x.title || x.note || tt.name) + (x.title && x.note ? ' — ' + x.note : '')) + (x.half ? ' · half day' : '') + '</span><span class="lv-it-n num">' + fmtN(d.taken + d.planned) + (tt.group === 'hol' ? '' : ' d') + (x.from > today ? ' · planned' : '') + '</span><span class="lv-it-b"><button type="button" class="icon-btn sm" data-lv="edit" data-id="' + e(x.id) + '" aria-label="Change" title="Change date, name or type">' + ED.icon('pencil') + '</button><button type="button" class="icon-btn sm" data-lv="del" data-id="' + e(x.id) + '" aria-label="Delete" title="Delete">' + ED.icon('trash') + '</button></span></div>'; }).join('') + '</div>' : '<p class="hint">Nothing yet for ' + y + '.</p>') +
       // where it shows
       '<h3 class="lv-h">Show on</h3><div class="lv-show">' + SHOW.map(s => '<label class="switch"><input type="checkbox" data-lv="show" data-k="' + s[0] + '"' + (o.show[s[0]] ? ' checked' : '') + '><span class="track"></span><span>' + e(s[1]) + '</span></label>').join('') +
       '<label class="switch"><input type="checkbox" data-lv="rhall"' + (o.rhAll ? ' checked' : '') + '><span class="track"></span><span>Also mark the restricted holidays you have not taken (dotted circle)</span></label></div>' +
@@ -229,6 +233,7 @@
     if (body.dataset.lvBound) return; body.dataset.lvBound = '1';
     const commit = (label, fn) => { ED.store.checkpoint(label); const r = fn(); ED.store.commit(); return r; };
     const again = () => { const b = body.querySelector('.lv-set'); if (!b || !b.isConnected) return; const sc = body.scrollTop; const w = document.createElement('div'); w.innerHTML = L.settingsHtml(); try { b.replaceWith(w.firstElementChild); } catch (x) { return; } body.scrollTop = sc; };
+    const toForm = k => { const h = body.querySelector('#lv-formh'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); const i = body.querySelector('[data-lv="f"][data-k="' + k + '"]'); if (i) setTimeout(() => { try { i.focus(); } catch (x) {} }, 250); };
     // typing a date or a note changes only the line that counts the days — no redraw, so a click on Add is never lost
     const preview = () => {
       const f = st.form, t = T[f.type] || T.CL, el = body.querySelector('.lv-prev'); if (!el) return;
@@ -243,6 +248,20 @@
       const a = b.dataset.lv;
       if (a === 'year') { st.year = +b.dataset.y; again(); }
       else if (a === 'type') { st.form.type = b.dataset.t; if (st.form.type !== 'CL') st.form.half = false; again(); }
+      else if (a === 'newhol') { st.editId = null; const yy = st.year || yearOf(U.today()); st.form = { type: b.dataset.t, from: String(yy) === U.today().slice(0, 4) ? U.today() : yy + '-01-01', to: '', half: false, note: '', title: '' }; again(); toForm('title'); }
+      else if (a === 'edit') {
+        const x = (peek().list || []).find(y => y.id === b.dataset.id); if (!x) return;
+        st.editId = x.id; st.form = { type: T[x.type] ? x.type : 'OTH', from: x.from, to: x.to || x.from, half: !!x.half, note: x.note || '', title: x.title || '' }; again(); toForm('from');
+      }
+      else if (a === 'cancel') { st.editId = null; st.form = { type: st.form.type, from: '', to: '', half: false, note: '', title: '' }; again(); }
+      else if (a === 'save') {
+        const f = st.form, x = (peek().list || []).find(y => y.id === st.editId); if (!x) { st.editId = null; again(); return; }
+        if (!U.isKey(f.from)) { ED.ui.toast('Choose the date'); return; }
+        const t = T[f.type] || T.OTH, to = U.isKey(f.to) && f.to >= f.from ? f.to : f.from;
+        commit('Change ' + t.name, () => { Object.assign(x, { type: f.type, from: f.from, to, half: !!(f.half && f.type === 'CL'), title: t.group === 'hol' || t.group === 'travel' ? (f.title || '').trim() : '', note: t.group === 'hol' ? '' : (f.note || '').trim(), updatedAt: Date.now() }); if (x.src && /^DoPT/.test(x.src) && !/changed/.test(x.src)) x.src += ' (changed)'; });
+        const d = L.days(x, '9999-12-31'); st.editId = null; st.form = { type: f.type, from: '', to: '', half: false, note: '', title: '' }; st.year = yearOf(x.from); again();
+        ED.ui.undoToast('Saved: ' + t.name + (x.title ? ' — ' + x.title : '') + ', ' + U.fmtShort(x.from) + (to !== x.from ? ' – ' + U.fmtShort(to) : '') + ' (' + fmtN(d.taken + d.planned) + ' ' + (d.taken + d.planned === 1 ? 'day' : 'days') + ')');
+      }
       else if (a === 'add') {
         const f = st.form; if (!U.isKey(f.from)) { ED.ui.toast('Choose the date'); return; }
         const to = U.isKey(f.to) && f.to >= f.from ? f.to : f.from, t = T[f.type];
@@ -251,7 +270,7 @@
         const d = L.days(x, '9999-12-31');
         st.form = { type: f.type, from: '', to: '', half: false, note: '', title: '' }; st.year = yearOf(x.from); again();
         ED.ui.undoToast(t.name + (x.title && t.group === 'travel' ? ' to ' + x.title : '') + ' added — ' + fmtN(d.taken + d.planned) + ' ' + (d.taken + d.planned === 1 ? 'day' : 'days') + (clash ? ' (there was already one that day)' : ''));
-      } else if (a === 'del') { const x = (peek().list || []).find(y => y.id === b.dataset.id); commit('Delete leave', () => L.remove(b.dataset.id)); again(); ED.ui.undoToast('Deleted ' + (x ? (T[x.type] || T.OTH).name : 'entry')); }
+      } else if (a === 'del') { const x = (peek().list || []).find(y => y.id === b.dataset.id); if (st.editId === b.dataset.id) { st.editId = null; st.form = { type: st.form.type, from: '', to: '', half: false, note: '', title: '' }; } commit('Delete leave', () => L.remove(b.dataset.id)); again(); ED.ui.undoToast('Deleted ' + (x ? (T[x.type] || T.OTH).name : 'entry')); }
       else if (a === 'dopt') { const n = commit('Load DoPT holidays', () => L.loadDopt(+b.dataset.y, { gh: true })); again(); ED.ui.undoToast(n ? U.plural(n, 'gazetted holiday') + ' added for ' + b.dataset.y : 'They are all in already'); }
     });
     body.addEventListener('input', ev => { const t = ev.target; if (t.dataset && t.dataset.lv === 'f' && t.type !== 'checkbox') { st.form[t.dataset.k] = t.value; if (t.dataset.k === 'from' && (!st.form.to || st.form.to < t.value)) st.form.to = t.value; preview(); } });

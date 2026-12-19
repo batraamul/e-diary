@@ -1174,3 +1174,8 @@ tr.st-clash::after { display: none; }
 .lv-legend span { display: inline-flex; gap: 5px; align-items: center; }
 .lv-legend i { width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--lv); }
 @media (max-width: 640px) { .lv-it { grid-template-columns: 14px 1fr auto auto; } .lv-it-d { grid-column: 2 / -1; } .lv-it b { display: none; } }
+/* 1.26.17.8 — change any leave or holiday */
+.lv-add.editing { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--paper-3)); }
+.lv-it { grid-template-columns: 16px 150px 52px 1fr auto auto; }
+.lv-it-b { display: inline-flex; gap: 2px; }
+.lv-it.on { outline: 2px solid var(--accent); }
