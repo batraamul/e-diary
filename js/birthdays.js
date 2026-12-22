@@ -68,6 +68,7 @@
     { id: 'harvest', label: '🌾 Baisakhi / Pongal / Bihu — harvest', emo: '🌾', garland: 'bunting', fall: 'harvest', color: '#ca8a04' },
     { id: 'onam', label: '🌼 Onam — pookalam', emo: '🌼', garland: 'marigold', fall: 'onam', color: '#ca8a04' },
     { id: 'puja', label: '🏺 Puja — kalash, akshat & shubh-labh', emo: '🏺', garland: 'marigold', fall: 'kalash', color: '#ea580c' },
+    { id: 'drones', label: '🛸 Drone show — writes your words in the sky', emo: '🛸', garland: 'drones', fall: 'drones', color: '#1d8fe0' },
     { id: 'party', label: '🎉 Celebration — any event', emo: '🎉', garland: 'bunting', fall: 'confetti', color: '#8b5cf6' },
   ];
   const TH = id => B.THEMES.find(t => t.id === id) || B.THEMES[0];
@@ -87,7 +88,8 @@
     ['moon', '🌕 Moonlight and stars (Purnima, Karva Chauth, Eid)'], ['sun', '☀️ Sun and arghya water (Chhath, Sankranti)'], ['lohri', '🔥 Bonfire sparks, rewri, peanuts and popcorn (Lohri)'],
     ['harvest', '🌾 Wheat and sugarcane (Baisakhi, Pongal)'], ['ganga', '🌊 Ganga: water and floating diyas'], ['lanterns', '🏮 Sky lanterns rising'], ['sweets', '🍬 Sweets: ladoo, jalebi'],
     ['rakhi', '🧵 Rakhis and sweets'], ['onam', '🌼 A pookalam laid in petals (Onam)'], ['rangoli', '🎨 A rangoli laid in colours'], ['gold', '✨ Golden glitter'], ['gifts', '🎁 Gifts'],
-    ['butterflies', '🦋 Butterflies'], ['bubbles', '🫧 Bubbles'], ['leaves', '🍂 Autumn leaves'], ['doves', '🕊️ Doves (peace)'], ['music', '🎵 Music notes and dhol']];
+    ['butterflies', '🦋 Butterflies'], ['bubbles', '🫧 Bubbles'], ['leaves', '🍂 Autumn leaves'], ['doves', '🕊️ Doves (peace)'], ['music', '🎵 Music notes and dhol'],
+    ['drones', '🛸 Drone show: every kind of drone, and a swarm that writes your words in the sky']];
   const FALLID = f => f === 'om' ? 'kalash' : f;                       // the old “Om and swastik” choice (1.26.17.2: ॐ never falls)
   // the nine forms of the Devi, one for each day of Navratri: [name, symbol]
   B.NAVDURGA = [['Shailaputri', '⛰️'], ['Brahmacharini', '📿'], ['Chandraghanta', '🔔'], ['Kushmanda', '☀️'], ['Skandamata', '🪷'], ['Katyayani', '⚔️'], ['Kalaratri', '🌑'], ['Mahagauri', '🕊️'], ['Siddhidatri', '🌺']];
@@ -304,10 +306,21 @@
     }
   };
   /* ---------------- celebrate: the live show for the day (js/celebrate.js) ---------------- */
+  /* the drone show (js/drones.js): what the swarm writes, and the sign of the day it draws (the picture the day would have by itself) */
+  B.skyText = x => {
+    if (x.write) return x.write; const kd = kindOf(x), n = String(x.name || '').replace(/\s*\(.*?\)|\s+—.*$/g, '').trim();
+    if (x.title) return x.title.split(/\s+—\s+/).pop().replace(/[!,]/g, ' ');
+    return kd === 'birthday' ? 'Happy Birthday ' + n : kd === 'anniversary' ? (/anniversary/i.test(n) ? 'Happy ' + n : 'Happy Anniversary ' + n) : kd === 'national' ? 'Happy ' + n + ' / जय हिन्द' : kd === 'religious' ? n : 'Happy ' + n;
+  };
+  B.skySign = x => {
+    const n = String(x.name || '').toLowerCase(), own = [].concat(...B.PRESETS.map(g => g[1])).find(p => p[0].toLowerCase() === n || (x.fest && p[3] === x.fest)), kd = kindOf(x), id = own ? own[4] : x.theme !== 'drones' ? lookOf(x) : '';
+    if (kd === 'birthday') return 'cake'; if (kd === 'anniversary') return 'heart'; if (kd === 'national' || /^(tricolour|airforce|navy|army)$/.test(id)) return 'flag';
+    const p = ED.celebrate.ICON[id] || 'star3d'; return p === '*d' ? 'diya' : p === 'ekonkar' ? 'ੴ' : p === 'bal_h' ? 'heart' : p === 'd_hepta' ? 'star3d' : p;
+  };
   B.burst = (c, fall, k, x) => {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const nd = k ? navDay(k) : 0;
-    ED.celebrate.start(FALLID(fall || 'confetti'), { color: c, k, theme: x ? lookOf(x) : '', name: x ? x.name + ' ' + (x.fest || '') : '', label: nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : '', loop: !!OPT().loop });
+    ED.celebrate.start(FALLID(fall || 'confetti'), { color: c, k, theme: x ? lookOf(x) : '', name: x ? x.name + ' ' + (x.fest || '') : '', label: nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : '', loop: !!OPT().loop, text: x ? B.skyText(x) : '', sign: x ? B.skySign(x) : '' });
   };
   const fallOf = x => FALLID((!forcesOf(x) && x.fall) || TH(lookOf(x)).fall);
   const celebrateNow = () => { const t = B.today(ED.state.tab); if (t) B.burst(colorOf(t.who[0]), fallOf(t.who[0]), t.k, t.who[0]); else B.burst(); };
@@ -343,6 +356,7 @@
           '<div class="bd-li-acts"><button type="button" class="btn small ghost" data-bdx="preview" data-id="' + e(w.id) + '">Preview</button></div></li>';
       }).join('') + '</ul>' : '<p class="hint">No two of your special days fall on the same date in the next 12 months. When they do, you can choose here whose animation plays.</p>');
   };
+  const skyOn = (look, fall) => (fall || TH(look || 'balloons').fall) === 'drones';
   B.settingsHtml = () => {
     const o = OPT(), list = RD().list.slice().sort((a, b) => (B.next(a) || '9').localeCompare(B.next(b) || '9'));
     const x = draft || (editId ? RD().list.find(p => p.id === editId) || {} : {});
@@ -370,7 +384,7 @@
         : '<p class="hint">Nothing yet. Add birthdays and anniversaries below, or festivals above.</p>') +
       (dob && !hasSelf ? '<p><button type="button" class="btn small ghost" data-bdx="self">Add my own birthday (' + e(U.fmtShort(dob)) + ', from Dreams)</button></p>' : '') +
       '<h3 class="set-h" id="bd-form-h">' + (editId ? 'Change ' + e(x.name || '') : 'Add a special day') + '</h3>' +
-      '<div class="bd-form" data-rule="' + e(r) + '" data-kind="' + e(kd) + '">' +
+      '<div class="bd-form" data-rule="' + e(r) + '" data-kind="' + e(kd) + '" data-sky="' + (skyOn(lookOf(x), x.fall) ? 1 : 0) + '">' +
       '<label>What<select class="field" id="bd-kind">' + B.KINDS.map(k => opt(k[0], k[1], kd === k[0])).join('') + '</select></label>' +
       '<label>Name<input class="field" id="bd-name" value="' + e(x.name || '') + '" placeholder="e.g. Neha, Diwali, Our wedding"></label>' +
       '<label class="bd-only-person">Relation<select class="field" id="bd-rel"><option value=""></option>' + RELS.map(rl => opt(rl, rl, (x.rel || '') === rl)).join('') + '</select></label>' +
@@ -384,6 +398,7 @@
       '<label class="bd-r bd-r-easter">Days from Easter Sunday<select class="field" id="bd-off">' + [[-2, 'Good Friday (−2)'], [-7, 'Palm Sunday (−7)'], [0, 'Easter Sunday'], [1, 'Easter Monday (+1)'], [39, 'Ascension (+39)'], [49, 'Pentecost (+49)']].map(v => opt(v[0], v[1], (+x.off || 0) === v[0])).join('') + '</select></label>' +
       '<label>Look<select class="field" id="bd-theme">' + B.THEMES.map(t => opt(t.id, t.label, (lookOf(x) || 'balloons') === t.id)).join('') + '</select></label>' +
       '<label>What falls when you celebrate<select class="field" id="bd-fall">' + opt('', 'As the look (' + ((B.FALLS.find(f => f[0] === TH(lookOf(x)).fall) || [0, ''])[1]) + ')', !x.fall || !!forcesOf(x)) + B.FALLS.map(f => opt(f[0], f[1], !forcesOf(x) && FALLID(x.fall) === f[0])).join('') + '</select></label>' +
+      '<div class="bd-wide bd-sky"><label for="bd-write">Words the drones write in the sky (empty: the day\'s own greeting)</label><div class="bd-skyrow"><input class="field" id="bd-write" maxlength="70" value="' + e(x.write || '') + '" placeholder="e.g. Happy Birthday Amul"><button type="button" class="btn small" data-bdx="sky">▶ Try it</button></div><span class="hint">Any language. The lines break by themselves; type / where you want a new line. Best up to about 30 letters.</span></div>' +
       '<div class="bd-colors"><span>Colour</span><button type="button" class="bd-col bd-col-auto' + (!x.color ? ' on' : '') + '" data-col="" title="The look\'s own colour" aria-label="The look\'s own colour">A</button>' + B.COLORS.map(cl => '<button type="button" class="bd-col' + (x.color === cl[0] ? ' on' : '') + '" data-col="' + cl[0] + '" style="background:' + cl[0] + '" aria-label="' + cl[1] + '" title="' + cl[1] + '"></button>').join('') +
       '<input type="color" id="bd-color" value="' + e(x.color || TH(lookOf(x)).color) + '" aria-label="Any colour"><input type="hidden" id="bd-colv" value="' + e(x.color || '') + '"></div>' +
       '<label class="bd-wide">Banner heading (optional — leave empty for “' + e(B.heading({ name: x.name || 'Name', kind: kd })) + '”)<input class="field" id="bd-title" maxlength="90" value="' + e(x.title || '') + '" placeholder="e.g. शुभ दीपावली! · Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh · Merry Christmas!"></label>' +
@@ -405,6 +420,7 @@
       if (t.dataset && t.dataset.bdo) { const b = BD(); b.opt = Object.assign({}, OPT(), { [t.dataset.bdo]: t.checked, updatedAt: Date.now() }); ED.store.commit(); ED.app.render(); }
       if (t.dataset && t.dataset.bdlead) { const b = BD(), o = OPT(); b.opt = Object.assign({}, o, { lead: Object.assign({}, o.lead, { [t.dataset.bdlead]: t.value }), updatedAt: Date.now() }); ED.store.commit(); redo(); const f = q('[data-bdlead="' + t.dataset.bdlead + '"]'); if (f) f.focus(); }
       if (t.name === 'bd-where') { const b = BD(); b.opt = Object.assign({}, OPT(), { where: t.value, updatedAt: Date.now() }); ED.store.commit(); ED.app.render(); }
+      if (t.id === 'bd-theme' || t.id === 'bd-fall') q('.bd-form').dataset.sky = skyOn(q('#bd-theme').value, q('#bd-fall').value) ? 1 : 0;
       if (t.id === 'bd-rule') q('.bd-form').dataset.rule = t.value;
       if (t.id === 'bd-kind') {
         q('.bd-form').dataset.kind = t.value;
@@ -421,6 +437,10 @@
       const b = ev.target.closest('[data-bdx]'); if (!b) return;
       const k = b.dataset.bdx, id = b.dataset.id;
       if (k === 'edit') { editId = id; draft = null; redo(); const f = q('#bd-form-h'); if (f) f.scrollIntoView({ block: 'start' }); }
+      if (k === 'sky') {                                                // see the words now; nothing is saved
+        const v = s => (q(s) || {}).value || '', y = { name: v('#bd-name').trim() || 'Name', kind: v('#bd-kind'), title: v('#bd-title').trim(), theme: v('#bd-theme'), fest: v('#bd-rule') === 'hindu' ? v('#bd-fest') : '', write: v('#bd-write').trim() };
+        ED.celebrate.start('drones', { color: v('#bd-colv') || TH(y.theme).color, text: B.skyText(y), sign: B.skySign(y), theme: 'drones' }).then(ok => { if (!ok) ED.ui.toast('The show could not start — try again when the diary has loaded fully', { kind: 'err' }); });
+      }
       if (k === 'cancel') { editId = null; draft = null; redo(); }
       if (k === 'preview') { B.preview = id; B.previewAt = Date.now(); nextCache.clear(); if (ED.settings.api) ED.settings.api.close(); if (ED.go && ED.go.tab) ED.go.tab('daily'); else ED.app.render(); }
       if (k === 'del') {
@@ -451,7 +471,7 @@
         const name = v('#bd-name').trim(), kind = v('#bd-kind') || 'birthday', rule = v('#bd-rule') || 'yearly';
         if (!name) { ED.ui.toast('Type the name first', { kind: 'err' }); return; }
         const rec = { name: name.slice(0, 60), kind, rule, rel: (kind === 'birthday' || kind === 'anniversary') ? v('#bd-rel') : '', theme: v('#bd-theme') || 'balloons',
-          color: /^#[0-9a-f]{6}$/i.test(v('#bd-colv')) ? v('#bd-colv') : '', fall: v('#bd-fall'), title: v('#bd-title').trim().slice(0, 90), msg: v('#bd-msg').trim().slice(0, 160), updatedAt: Date.now(),
+          color: /^#[0-9a-f]{6}$/i.test(v('#bd-colv')) ? v('#bd-colv') : '', fall: v('#bd-fall'), title: v('#bd-title').trim().slice(0, 90), msg: v('#bd-msg').trim().slice(0, 160), write: skyOn(v('#bd-theme'), v('#bd-fall')) ? v('#bd-write').trim().slice(0, 70) : '', updatedAt: Date.now(),
           date: '', fest: '', am: null, tithi: null, off: null };
         if (rule === 'yearly' || rule === 'once') {
           const d = v('#bd-date'), noYear = rule === 'yearly' && q('#bd-noyear').checked;

@@ -12,14 +12,14 @@
    It draws less by itself on a slow computer. Also here: the decorations of the page (C.side, C.garland, C.icon). */
 (function () {
   'use strict';
-  const ED = window.ED, U = ED.util, C = (ED.celebrate = { active: false, touched: 0 }), A = ED.FXA, B2 = ED.FXB, B3 = ED.FXC;       // sheets of pictures: everything · aircraft, ships and guns · Basant (the last two are fetched only for their own shows)
+  const ED = window.ED, U = ED.util, C = (ED.celebrate = { active: false, touched: 0 }), A = ED.FXA, B2 = ED.FXB, B3 = ED.FXC, B4 = ED.FXD;       // sheets of pictures: everything · aircraft, ships and guns · Basant · drones (all but the first are fetched only where they are used)
   const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, rnd = Math.random, min = Math.min, max = Math.max;
   const R = (a, b) => a + rnd() * (b - a), pick = l => l[(rnd() * l.length) | 0], clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = t => t * t * (3 - 2 * t);
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, w | 0); c.height = max(1, h | 0); return c; };
 
   /* ---------------- pictures ---------------- */
-  const dark = 'dark', soft = 'soft', SH = [A, B2, B3].map(a => ({ a, img: null, dark: null, soft: null, wait: null })), at = n => SH.find(h => h.a.s[n]) || null;
-  SH.slice(0, 2).forEach((h, i) => document.documentElement.style.setProperty(i ? '--fx2' : '--fx', 'url("' + new URL(h.a.src, document.baseURI).href + '")'));
+  const dark = 'dark', soft = 'soft', SH = [A, B2, B3, B4].map(a => ({ a, img: null, dark: null, soft: null, wait: null })), at = n => SH.find(h => h.a.s[n]) || null;
+  SH.forEach((h, i) => i === 2 || document.documentElement.style.setProperty(['--fx', '--fx2', '', '--fx4'][i], 'url("' + new URL(h.a.src, document.baseURI).href + '")'));
   const get = q => q.wait || (q.wait = new Promise(ok => {
     const i = new Image(); i.onerror = () => { q.wait = null; ok(false); };
     i.onload = () => {
@@ -68,7 +68,7 @@
   };
   const EV = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
   const off = () => { EV.forEach(n => window.removeEventListener(n, busy, true)); U.$$('.bd-stop').forEach(b => b.remove()); };
-  C.start = (fall, o) => C.load(/^(tricolour|airforce|navy|army)$/.test(fall) ? 1 : fall === 'basant' ? 2 : 0).then(ok => {
+  C.start = (fall, o) => C.load(/^(tricolour|airforce|navy|army)$/.test(fall) ? 1 : fall === 'basant' ? 2 : fall === 'drones' && !C.air.ready() ? 3 : 0).then(ok => {
     if (!ok) return false;
     C.stop(true); o = o || {};
     const w = window.innerWidth, h = window.innerHeight, d = min(1.5, window.devicePixelRatio || 1), g = min(1, 1400 / w), host = document.createElement('div');
@@ -466,7 +466,7 @@
   /* ---------------- the page's own decorations (behind the writing; js/birthdays.js paints them) ---------------- */
   const px = v => (Math.round(v * 10) / 10) + 'px';
   /* one picture, h pixels high, as HTML. o: { x, y (px or %), rot, cls, delay, flip } — its middle at x, y */
-  C.pic = (n, h, o) => { const q = at(n); if (!q) return ''; const s = q.a.s[n]; o = o || {}; const k = h / s[3], w = s[2] * k, pos = v => typeof v === 'number' ? px(v) : v; return '<i class="bd-sp ' + (o.cls || '') + (q === SH[1] ? ' two' : '') + '" style="width:' + px(w) + ';height:' + px(h) + ';background-size:' + px(q.a.w * k) + ' ' + px(q.a.h * k) + ';background-position:' + px(-s[0] * k) + ' ' + px(-s[1] * k) + ';' + (o.x != null ? 'left:' + pos(o.x) + ';top:' + pos(o.y) + ';margin:' + px(-h / 2) + ' 0 0 ' + px(-w / 2) + ';' : '') + (o.rot || o.flip ? 'rotate:' + (o.rot || 0) + 'deg;' + (o.flip ? 'scale:-1 1;' : '') : '') + (o.delay ? 'animation-delay:' + o.delay + 's;' : '') + '">' + (o.in || '') + '</i>'; };
+  C.pic = (n, h, o) => { const q = at(n); if (!q) return ''; const s = q.a.s[n]; o = o || {}; const k = h / s[3], w = s[2] * k, pos = v => typeof v === 'number' ? px(v) : v; return '<i class="bd-sp ' + (o.cls || '') + (q === SH[1] ? ' two' : q === SH[3] ? ' four' : '') + '" style="width:' + px(w) + ';height:' + px(h) + ';background-size:' + px(q.a.w * k) + ' ' + px(q.a.h * k) + ';background-position:' + px(-s[0] * k) + ' ' + px(-s[1] * k) + ';' + (o.x != null ? 'left:' + pos(o.x) + ';top:' + pos(o.y) + ';margin:' + px(-h / 2) + ' 0 0 ' + px(-w / 2) + ';' : '') + (o.rot || o.flip ? 'rotate:' + (o.rot || 0) + 'deg;' + (o.flip ? 'scale:-1 1;' : '') : '') + (o.delay ? 'animation-delay:' + o.delay + 's;' : '') + '">' + (o.in || '') + '</i>'; };
   const fire = (l, t, h, d) => '<b class="bd-fire" style="left:' + l + '%;top:' + t + '%;height:' + px(h) + ';width:' + px(h * .46) + ';margin:' + px(-h) + ' 0 0 ' + px(-h * .23) + ';animation-delay:' + (d || 0) + 's"></b>';
   const dy = (h, o) => C.pic('diya', h, Object.assign({ in: fire(85.4, 51, h * .66, (o.x || 0) % 7 * -.13) }, o));
   /* what stands at each side: [picture, x, y, height, turn, floats?] in a space 124 × 190 */
@@ -508,6 +508,7 @@
     harvest: [['wheat', 26, 88, 150, -8], ['wheat', 48, 94, 140, 4], ['dhol', 84, 130, 56], ['mari_y', 100, 172, 26], ['mari_o', 74, 174, 26]],
     onam: [['mari_o', 32, 44, 34, 0, f], ['mari_y', 90, 62, 32, 0, f], ['hibiscus', 42, 98, 40, 0, f], ['kalash', 78, 144, 80], ['*d', 28, 168, 28]],
     puja: [['mari_o', 28, 58, 32, 0, f], ['hibiscus', 92, 50, 38, 0, f], ['kalash', 62, 126, 100], ['*d', 26, 170, 28], ['*d', 100, 170, 28]],
+    drones: [['d_quad', 76, 34, 34, 8, f], ['d_wing', 34, 62, 26, -10, f], ['d_heli', 82, 88, 42, 4, f], ['d_hexa', 40, 118, 36, -4, f], ['d_vtol', 88, 142, 34, 6, f], ['d_fixed', 46, 172, 36, -6, f]],
     party: [['bal_g', 86, 44, 64, 6, f], ['bal_p', 38, 38, 68, -5, f], ['bal_b', 60, 92, 54, 3, f], ['gift2', 36, 160, 52], ['gift1', 84, 162, 46]],
   };
   const ALIAS = { diyas: 'diyas', tricolour: 'flag', karva: 'teej' };
@@ -526,13 +527,15 @@
       const t = (i + .5) / n, x = (t * 100).toFixed(2) + '%', y = sag(t);
       if (kind === 'marigold') h += (i % 3 === 1 ? C.pic('l_mango', 46, { x, y: y + 22, rot: 180 + (i % 2 ? 4 : -4) }) : '') + C.pic(i % 2 ? 'mari_o' : 'mari_y', 25, { x, y, rot: i * 47 }) + C.pic(i % 2 ? 'mari_y' : 'mari_o', 21, { x: ((i + 1) / n * 100).toFixed(2) + '%', y: sag((i + 1) / n), rot: i * 31 }) + (i % 6 === 4 ? C.pic('mari_o', 20, { x, y: y + 19 }) + C.pic('mari_y', 17, { x, y: y + 35 }) : '');
       else if (kind === 'leaves') h += C.pic('l_mango', i % 2 ? 48 : 40, { x, y: y + 20, rot: 180 + (i % 3 - 1) * 7 }) + (i % 4 === 2 ? C.pic('mari_o', 23, { x, y: y + 2 }) : '');
+      else if (kind === 'drones') h += '<b class="bd-led" style="left:' + x + ';top:' + px(y) + ';--b:' + ['#38c6ff', '#ffc75c', '#ff7ab8', '#7be3a8', '#a98bff'][i % 5] + ';animation-delay:' + -(i % 7) * .45 + 's"></b>' + (i % 6 === 0 ? C.pic(i % 12 ? 'd_hepta' : 'd_octa', 22, { x, y: y + 1, cls: 'bd-float', delay: -(i % 5) }) : '');
       else if (kind === 'lights' || kind === 'xmas') h += (kind === 'xmas' && i % 2 === 0 ? C.pic('fir', 30, { x, y: y + 2, rot: (t < .5 ? 1 : -1) * 6 }) : '') + '<b class="bd-bulb" style="left:' + x + ';top:' + px(y + 1) + ';--b:' + ['#ffb347', '#ff5a5a', '#ffd23c', '#59d67a', '#5aa0ff'][i % 5] + ';animation-delay:' + -(i % 5) * .7 + 's"></b>' + (kind === 'xmas' && i % 5 === 2 ? C.pic(i % 2 ? 'bauble_g' : 'bauble_r', 27, { x, y: y + 22 }) : '');
       else if (kind === 'stars') h += i % 2 ? '' : '<u style="left:' + x + ';top:' + px(y) + ';height:' + (i % 4 ? 12 : 22) + 'px"></u>' + C.pic('star3d', i % 4 ? 20 : 26, { x, y: y + (i % 4 ? 20 : 32), cls: 'bd-float', delay: -i % 5 });
       else if (kind === 'hearts') h += i % 2 ? C.pic(i % 4 === 1 ? 'rose' : 'rose_p', 25, { x, y, rot: i * 50 }) : C.pic('bal_h', 21, { x, y: y + 9 });
       else { const c = kind === 'tricolour' ? ['#ff7a1f', '#ffffff', '#0d7a3e'][i % 3] : ['var(--bd)', '#f5c542', '#3aa0e8', '#58b368', '#f2f2f2'][i % 5]; h += '<b class="bd-flag3" style="left:' + x + ';top:' + px(y - 1) + ';--b:' + c + ';rotate:' + ((.5 - t) * 34).toFixed(1) + 'deg;animation-delay:' + -(i % 4) * .8 + 's"></b>'; }
     }
-    return '<div class="bd-gar3" aria-hidden="true">' + wire(kind === 'marigold' || kind === 'hearts' ? '#8a6a2a' : kind === 'lights' || kind === 'xmas' ? '#24402c' : '#7d7466') + h + '</div>';
+    return '<div class="bd-gar3" aria-hidden="true">' + wire(kind === 'marigold' || kind === 'hearts' ? '#8a6a2a' : kind === 'lights' || kind === 'xmas' ? '#24402c' : kind === 'drones' ? '#6f86b8' : '#7d7466') + h + '</div>';
   };
-  const ICON = { balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1' };
+  const ICON = { balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
+  C.ICON = ICON;
   C.icon = id => { const n = ICON[id]; if (!n) return ''; if (n === '*d') return dy(40, {}); const s = at(n).a.s[n], h = Math.min(56, 62 * s[3] / s[2]); return C.pic(n, h, { cls: n === 'crescent' ? 'bd-au' : '' }); };
 })();

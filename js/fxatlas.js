@@ -1,5 +1,5 @@
-/* E-Diary — where each picture sits in icons/fx.webp (ED.FXA) icons/forces.webp (ED.FXB) and
-   icons/basant.webp (ED.FXC): name: [x, y, width, height];
+/* E-Diary — where each picture sits in icons/fx.webp (ED.FXA) icons/forces.webp (ED.FXB),
+   icons/basant.webp (ED.FXC) and icons/drones.webp (ED.FXD, the machines of js/drone3d.js): name: [x, y, width, height];
    m: named points on a picture (muzzle, exhaust, rotor hub…) as parts of its width and height. Made by the diary's own
    3D models (tools/fx, rendered in Blender); the painting of Maa Saraswati is Raja Ravi Varma's (1896, public domain). Used by js/celebrate.js. */
 window.ED = window.ED || {};
@@ -181,3 +181,14 @@ ED.FXC = { w: 1600, h: 1630, src: 'icons/basant.webp', s: {"aarti":[2,1529,222,9
 "p7":{"hand":[0.799,-0.013],"gr":[0.5,0.986]},
 "p8":{"hand":[0.807,0.026],"gr":[0.5,0.986]},
 "slate":{"a":[0.106,0.121],"b":[0.885,0.865]}} };
+ED.FXD = { w: 1300, h: 377, src: 'icons/drones.webp', s: {"d_fixed":[2,2,216,180],
+"d_heli":[2,186,266,133],
+"d_hepta":[272,186,260,132],
+"d_hexa":[536,186,267,109],
+"d_mini":[2,323,133,52],
+"d_octa":[807,186,268,101],
+"d_quad":[222,2,326,154],
+"d_tilt":[942,2,206,136],
+"d_tri":[1079,186,152,77],
+"d_vtol":[552,2,228,144],
+"d_wing":[784,2,154,142]} };

@@ -29,12 +29,13 @@ def sheet(folder,W,name,q):
     p=os.path.join(E,'icons',name); A.save(p,quality=q,alpha_quality=92,method=6); print(name,W,H,len(S),os.path.getsize(p)//1024,'KB')
     js=lambda o: json.dumps(dict(sorted(o.items())),separators=(',',':'))
     return "{ w: %d, h: %d, src: 'icons/%s', s: %s%s }"%(W,H,name,js(S).replace('],','],\n'),(', m: '+js(M).replace('},','},\n')) if M else '')
-open(os.path.join(E,'js','fxatlas.js'),'w').write("""/* E-Diary — where each picture sits in icons/fx.webp (ED.FXA) icons/forces.webp (ED.FXB) and
-   icons/basant.webp (ED.FXC): name: [x, y, width, height];
+open(os.path.join(E,'js','fxatlas.js'),'w').write("""/* E-Diary — where each picture sits in icons/fx.webp (ED.FXA) icons/forces.webp (ED.FXB),
+   icons/basant.webp (ED.FXC) and icons/drones.webp (ED.FXD, the machines of js/drone3d.js): name: [x, y, width, height];
    m: named points on a picture (muzzle, exhaust, rotor hub…) as parts of its width and height. Made by the diary's own
    3D models (tools/fx, rendered in Blender); the painting of Maa Saraswati is Raja Ravi Varma's (1896, public domain). Used by js/celebrate.js. */
 window.ED = window.ED || {};
 ED.FXA = %s;
 ED.FXB = %s;
 ED.FXC = %s;
-"""%(sheet('out',1600,'fx.webp',86),sheet('outf',1600,'forces.webp',88),sheet('outb',1600,'basant.webp',88)))
+ED.FXD = %s;
+"""%(sheet('out',1600,'fx.webp',86),sheet('outf',1600,'forces.webp',88),sheet('outb',1600,'basant.webp',88),sheet('outd',1300,'drones.webp',86)))

@@ -1205,3 +1205,14 @@ tr.st-clash::after { display: none; }
 /* 1.26.17.17 — Settings → Special days: whose animation when two fall together */
 .bd-clash .field { margin-top: 4px; width: 100%; max-width: 480px; }
 .bd-clash li { align-items: flex-start; }
+
+/* 1.26.17.18 — the drone show: pictures of the machines, the string of lights that light drones carry, “Try it” in Settings */
+.bd-sp.four { background-image: var(--fx4); }
+.bd-led { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 24%, var(--b) 62%); box-shadow: 0 0 7px 2px color-mix(in srgb, var(--b) 60%, transparent); animation: bdLed 3.2s ease-in-out infinite; }
+@keyframes bdLed { 50% { opacity: .45; } }
+.spread.bd-still .bd-led { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bd-led { animation: none; } }
+.bd-form .bd-sky { display: none; }
+.bd-form[data-sky="1"] .bd-sky { display: block; }
+.bd-skyrow { display: flex; margin: 5px 0 3px; gap: 8px; align-items: center; }
+.bd-skyrow .field { flex: 1; min-width: 0; }
