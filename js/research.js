@@ -13,7 +13,7 @@
    Nothing is fetched until you press Search latest (or open another results tab), so the diary stays quick.
    Data: ED.store.data.research = { topics: [{ id, name, parentId, q, notes, createdAt, updatedAt }],
           papers: [{ id, topicId, title, authors, year, date, venue, doi, link, pdf, abstract, summary, status, src, cites,
-                     addedAt, updatedAt }], key: '' } */
+                     kind (paper | web | video | pdf | code | other; none = paper), addedAt, updatedAt }], key: '' } */
 (function () {
   'use strict';
   const ED = window.ED, U = ED.util, e = U.esc;
@@ -99,12 +99,13 @@
   const sameAs = (p, x) => (p.doi && x.doi && p.doi.toLowerCase() === x.doi.toLowerCase()) || (p.title && x.title && p.title.trim().toLowerCase() === x.title.trim().toLowerCase());
   RS.saved = x => R().papers.find(p => sameAs(p, x)) || null;
 
-  RS.editPaper = (id, pre) => {
+  /* pre: values to start from; lk: the link being added (its details are looked up while the form is open) */
+  RS.editPaper = (id, pre, lk) => {
     const r = R(), x = id ? r.papers.find(p => p.id === id) : null;
-    const s = st();
+    const s = st(), AL = ED.addLink, got = {};
     FX().form({
-      title: x ? 'Paper' : 'Add a paper', wide: true,
-      data: x || Object.assign({ title: '', authors: '', year: new Date().getFullYear(), venue: '', doi: '', link: '', pdf: '', topicId: s.sub || s.topic || '', status: 'toread', abstract: '', summary: '' }, pre || {}),
+      title: x ? (x.kind && x.kind !== 'paper' ? 'Saved link' : 'Paper') : lk ? 'Add by link' : 'Add a paper', wide: true, intro: AL.STATUS, extra: AL.BTN,
+      data: x ? Object.assign({}, x, { kind: x.kind || 'paper' }) : Object.assign({ title: '', authors: '', year: new Date().getFullYear(), venue: '', doi: '', link: '', pdf: '', topicId: s.sub || s.topic || '', status: 'toread', abstract: '', summary: '', kind: 'paper' }, pre || {}),
       fields: [
         { k: 'title', label: 'Title', req: true },
         { k: 'authors', label: 'Authors', ph: 'A. Kumar, B. Singh, …' },
@@ -113,21 +114,49 @@
         { k: 'doi', label: 'DOI', ph: '10.1109/ACCESS.2026.1234567', hint: 'Paste a DOI or a doi.org link — the title link uses it.' },
         { k: 'link', label: 'Web page', ph: 'https://…' },
         { k: 'pdf', label: 'PDF link', ph: 'Open-access PDF or your Drive copy' },
+        { k: 'kind', label: 'What it is', type: 'select', options: AL.KINDS },
         { k: 'topicId', label: 'Topic', type: 'select', options: topicOptions },
         { k: 'status', label: 'Status', type: 'select', options: STATUS },
         { k: 'abstract', label: 'Abstract', type: 'textarea', rows: 6 },
         { k: 'summary', label: 'My summary', type: 'textarea', rows: 5, ph: 'Problem · method · data · results · what I can use · gaps' },
       ],
-      del: x ? async () => { ED.store.checkpoint('Delete paper'); r.papers = r.papers.filter(p => p.id !== x.id); ED.store.commit(); ED.ui.undoToast('Paper deleted'); } : null,
+      del: x ? async () => { ED.store.checkpoint('Delete paper'); r.papers = r.papers.filter(p => p.id !== x.id); ED.store.commit(); ED.ui.undoToast('Deleted'); } : null,
+      check: v => AL.unsafe(v.link) || AL.unsafe(v.pdf) ? 'That is not a web link — it should start with https://' : '',
+      mount(el) {
+        AL.wire(el, {
+          link: 'link', auto: !!lk, fresh: !x,
+          map: d => ({ title: d.title, authors: d.authors, venue: d.venue, year: d.year, doi: d.doi, link: d.link, pdf: d.pdf, abstract: d.abstract, kind: d.kind }),
+          known: d => { const y = r.papers.find(p => p !== x && (sameAs(p, d) || RS.byLink(d.link) === p)); return y ? y.title : ''; },
+          got: d => { got.date = d.date || ''; got.cites = d.cites; },
+        });
+      },
       save(v, api) {
         ED.store.checkpoint('Paper');
-        v.doi = doiOf(v.doi) || doiOf(v.link) || '';
+        v.link = AL.norm(v.link) || v.link; v.pdf = AL.norm(v.pdf) || v.pdf;
+        v.doi = doiOf(v.doi) || AL.doi(v.link) || '';
         v.topicId = v.topicId || null;
+        // the full date is shown only while it agrees with the year in the form
+        const date = got.date || (x && x.date) || (pre && pre.date) || '';
+        if (date) v.date = +String(date).slice(0, 4) === v.year ? date : '';
+        if (got.cites != null) v.cites = got.cites;
         if (x) Object.assign(x, v, { updatedAt: Date.now() });
         else r.papers.push(Object.assign({ id: U.uid('rp'), addedAt: Date.now(), updatedAt: Date.now(), src: (pre && pre.src) || 'me' }, pre || {}, v));
-        ED.store.commit(); api.close(); ED.ui.toast(x ? 'Saved' : 'Paper added');
+        if (lk) { ED.state.alUrl = ''; keepQ(); s.filter = 'all'; }
+        ED.store.commit(); api.close(); const t = RS.topic(v.topicId); ED.ui.toast(x ? 'Saved' : lk ? 'Added' + (t ? ' to ' + t.name : ' to my papers') : 'Paper added');
       },
     });
+  };
+  /* 1.26.17.12: anything by its link — a paper, article, video, PDF, web page… (js/addlink.js reads the details) */
+  RS.byLink = url => R().papers.find(p => [p.link, p.pdf, p.doi && 'https://doi.org/' + p.doi].some(l => ED.addLink.same(l, url))) || null;
+  RS.addLink = url => {
+    const y = RS.byLink(url);
+    if (y) { ED.ui.toast('You already have this one'); RS.editPaper(y.id); return; }
+    const AL = ED.addLink, kind = AL.kindOf(url);
+    RS.editPaper(null, { link: url, title: AL.slug(url), kind, year: null, doi: AL.doi(url), venue: kind === 'paper' ? '' : AL.host(url), src: 'link' }, url);
+  };
+  RS.delPaper = id => {
+    const r = R(), p = r.papers.find(x => x.id === id); if (!p) return;
+    keepQ(); ED.store.checkpoint('Delete paper'); r.papers = r.papers.filter(x => x !== p); ED.store.commit(); ED.ui.undoToast('Deleted “' + (p.title.length > 60 ? p.title.slice(0, 58) + '…' : p.title) + '”');
   };
 
   /* ---------------- searching (only on a click) ---------------- */
@@ -202,6 +231,29 @@
     return n >= ws.length;                       // every word; papers missing one come next, under “less closely related”
   };
   RS.near = (x, q) => { const ws = RS.terms(q); const t = ((x.title || '') + ' ' + (x.abstract || '')).toLowerCase().replace(/[-_/]+/g, ' '); return ws.filter(w => t.indexOf(w) >= 0).length >= ws.length - 1; };
+  /* 1.26.17.12: one paper by its DOI, publisher's article number or exact title (for “Add by link”) */
+  const plain = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const fuller = async x => {        // Crossref often has no abstract: OpenAlex may
+    x.abstract = String(x.abstract || '').replace(/^abstract[\s:.]+(?=[A-Z])/i, '');
+    if (x.abstract || !x.doi) return x;
+    try { const o = fromOpenAlex(await oaGet('https://api.openalex.org/works/doi:' + enc(x.doi) + '?x=1')); x.abstract = o.abstract; if (!x.pdf) x.pdf = /\.pdf($|\?)|\/pdf\//i.test(o.pdf) ? o.pdf : ''; } catch (err) { /* without it */ }
+    return x;
+  };
+  RS.byDoi = async doi => {
+    if (!/^10\.48550\//i.test(doi)) { try { const x = fromCrossref((await getJSON('https://api.crossref.org/works/' + enc(doi))).message); if (x.title) return fuller(x); } catch (err) { if (err.status && err.status !== 404) console.warn('[e-diary] crossref', err.status); } }
+    const d = (await getJSON('https://api.datacite.org/dois/' + enc(doi))).data, a = d.attributes || {}, x = fromDataCite(d);
+    if (!x.title) throw new Error('no title');
+    const on = (a.dates || []).filter(y => /^(Submitted|Issued|Available|Created)$/.test(y.dateType) && /^\d{4}-\d\d-\d\d/.test(y.date)).map(y => y.date.slice(0, 10)).sort()[0] || '';
+    x.date = on; if (on) x.year = +on.slice(0, 4);
+    if (!/arxiv/i.test(doi)) { x.venue = typeof a.publisher === 'string' ? a.publisher : (a.publisher || {}).name || ''; x.kind = /^(Software|Dataset)$/.test((a.types || {}).resourceTypeGeneral) ? 'code' : 'paper'; }
+    return x;
+  };
+  RS.byArticle = async no => { const it = (await getJSON('https://api.crossref.org/works?filter=alternative-id:' + enc(no) + '&rows=1')).message.items[0]; return it ? fuller(fromCrossref(it)) : null; };
+  RS.byTitle = async t => {
+    if (plain(t).split(' ').length < 4) return null;
+    const it = (await getJSON('https://api.crossref.org/works?query.bibliographic=' + enc(t) + '&rows=4')).message.items.map(fromCrossref).find(x => plain(x.title) === plain(t));
+    return it ? fuller(it) : null;
+  };
   /* each tab of results: [label, how to fetch, what it is] */
   const TABS = {
     latest: ['Latest papers', async q => newest((await getJSON('https://api.crossref.org/works?query.bibliographic=' + enc(q) + '&filter=from-pub-date:' + back(365) + ',until-pub-date:' + U.today() + ',type:journal-article,type:proceedings-article,type:posted-content&rows=60&select=DOI,title,author,container-title,issued,published-online,published-print,created,abstract,URL,publisher,type,is-referenced-by-count,link')).message.items.map(fromCrossref)), 'Journals and conferences of every publisher from the last 12 months (Crossref), the newest first.'],
@@ -272,8 +324,9 @@
   /* ---------------- the page (Study → Year at a glance → Research papers) ---------------- */
   const cardMeta = x => [x.authors, x.venue, x.date ? (String(x.date).length > 7 ? U.fmtDM(x.date) + ' ' + String(x.date).slice(0, 4) : x.date) : x.year].filter(Boolean).map(v => e(String(v))).join(' · ');
   const extLink = (href, label, cls) => href ? '<a class="' + (cls || 'rs-a') + '" href="' + e(href) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : '';
-  const absBlock = (txt, open) => txt ? '<details class="rs-abs"' + (open ? ' open' : '') + '><summary>Abstract</summary><p>' + e(txt) + '</p></details>' : '';
+  const absBlock = (txt, open, name) => txt ? '<details class="rs-abs"' + (open ? ' open' : '') + '><summary>' + (name || 'Abstract') + '</summary><p>' + e(txt) + '</p></details>' : '';
 
+  const delBtn = p => '<button type="button" class="icon-btn sm rs-del" data-act="rs-del" data-id="' + e(p.id) + '" title="Delete from my papers" aria-label="Delete “' + e(p.title) + '”">' + ED.icon('trash') + '</button>';
   const resultCard = (x, i, k) => {
     const sv = RS.saved(x);
     return '<article class="rs-card rs-res">' +
@@ -281,7 +334,7 @@
       '<div class="rs-meta hint">' + cardMeta(x) + '</div>' +
       '<div class="rs-tags">' + (x.type ? '<span class="rs-tag">' + e(x.type) + '</span>' : '') + (x.cites ? '<span class="rs-tag num">' + U.plural(x.cites, 'citation') + '</span>' : '') + (x.pdf ? extLink(x.pdf, ED.icon('doc') + 'PDF', 'rs-tag rs-pdf') : '') + (x.inst ? '<span class="rs-tag rs-in">' + e(x.inst) + '</span>' : '') + '</div>' +
       absBlock(x.abstract) +
-      '<div class="rs-act">' + (sv ? '<button type="button" class="btn small ghost" data-act="rs-paper" data-id="' + e(sv.id) + '">' + ED.icon('check') + 'Saved — open</button>'
+      '<div class="rs-act">' + (sv ? '<button type="button" class="btn small ghost" data-act="rs-paper" data-id="' + e(sv.id) + '">' + ED.icon('check') + 'Saved — open</button>' + delBtn(sv)
         : '<button type="button" class="btn small" data-act="rs-save" data-k="' + e(k) + '" data-i="' + i + '">' + ED.icon('plus') + 'Save to ' + e(saveTo()) + '</button>') + '</div></article>';
   };
   const saveTo = () => { const s = st(), t = RS.topic(s.sub) || RS.topic(s.topic); return t ? t.name : 'my papers'; };
@@ -291,10 +344,10 @@
     return '<article class="rs-card rs-mine rs-st-' + e(p.status || 'toread') + '">' +
       '<div class="rs-hrow"><h4 class="rs-t">' + (urlOf(p) ? extLink(urlOf(p), e(p.title) + ED.icon('external')) : e(p.title)) + '</h4>' +
       '<button type="button" class="rs-stb" data-act="rs-status" data-id="' + e(p.id) + '" title="Change the status">' + e(stLabel(p.status)) + '</button></div>' +
-      '<div class="rs-meta hint">' + cardMeta(p) + (t && st().topic !== t.id && st().sub !== t.id ? ' · <span class="rs-tp">' + e(t.name) + '</span>' : '') + '</div>' +
-      (p.summary ? '<p class="rs-sum">' + e(p.summary) + '</p>' : '') + absBlock(p.abstract) +
+      '<div class="rs-meta hint">' + (p.kind && p.kind !== 'paper' ? '<span class="al-kind">' + e(ED.addLink.kindLabel(p.kind)) + '</span> ' : '') + cardMeta(p) + (t && st().topic !== t.id && st().sub !== t.id ? ' · <span class="rs-tp">' + e(t.name) + '</span>' : '') + '</div>' +
+      (p.summary ? '<p class="rs-sum">' + e(p.summary) + '</p>' : '') + absBlock(p.abstract, false, p.kind && p.kind !== 'paper' ? 'About it' : '') +
       '<div class="rs-act">' + (p.pdf ? extLink(p.pdf, ED.icon('doc') + 'PDF', 'btn small ghost') : '') +
-      '<button type="button" class="btn small ghost" data-act="rs-paper" data-id="' + e(p.id) + '">' + ED.icon('pencil') + (p.summary ? 'Edit' : 'Add my summary') + '</button></div></article>';
+      '<button type="button" class="btn small ghost" data-act="rs-paper" data-id="' + e(p.id) + '">' + ED.icon('pencil') + (p.summary ? 'Edit' : 'Add my summary') + '</button>' + delBtn(p) + '</div></article>';
   };
 
   RS.html = () => {
@@ -348,7 +401,7 @@
     const search = '<section class="rs-search"><form class="rs-form" data-form="rs-search" role="search"><span class="rs-sic" aria-hidden="true">' + ED.icon('search') + '</span>' +
       '<input class="field" id="rs-q" type="search" value="' + e(q) + '" placeholder="' + (cur ? 'Words to search for' : 'Any topic — e.g. software defined radio') + '" aria-label="Search for">' +
       '<button type="submit" class="btn primary">' + ED.icon('search') + 'Search latest</button>' +
-      (shown ? '<button type="button" class="icon-btn sm" data-act="rs-again" title="Search again (fresh results)" aria-label="Search again">' + ED.icon('sync') + '</button>' : '') + '</form>' +
+      (shown ? '<button type="button" class="icon-btn sm" data-act="rs-again" title="Search again (fresh results)" aria-label="Search again">' + ED.icon('sync') + '</button>' : '') + '</form>' + ED.addLink.row('paper') +
       (shown ? '' : '<p class="hint rs-how">Looks up the newest journal and conference papers (all publishers), IEEE, arXiv preprints from Cornell, the most cited work, work from India and an overview — and links to ScienceDaily, Science Reporter, EFY, gov.in, IITs, MIT, YouTube and more. Nothing is fetched until you click.</p>') +
       results + '</section>';
 
@@ -358,7 +411,7 @@
     const filt = s.filter && s.filter !== 'all' && counts[s.filter] ? s.filter : 'all';
     const shownP = list.filter(p => filt === 'all' || (p.status || 'toread') === filt).sort((a, b) => (+(b.year || 0) - +(a.year || 0)) || (b.addedAt || 0) - (a.addedAt || 0));
     const fbar = list.length ? '<div class="rs-filt" role="group" aria-label="Show">' + [['all', 'All', list.length]].concat(STATUS.filter(x => counts[x[0]]).map(x => [x[0], x[1], counts[x[0]]])).map(x => '<button type="button" data-act="rs-filter" data-k="' + x[0] + '" aria-pressed="' + (filt === x[0]) + '">' + e(x[1]) + ' <span class="num">' + x[2] + '</span></button>').join('') + '</div>' : '';
-    const mine = '<section class="rs-mine-s"><h3 class="gh rs-h">My papers' + (cur ? ' · ' + e(cur.name) : '') + '<span class="grow"></span>' +
+    const mine = '<section class="rs-mine-s"><h3 class="gh rs-h">My papers &amp; links' + (cur ? ' · ' + e(cur.name) : '') + '<span class="grow"></span>' +
       '<button type="button" class="btn small primary" data-act="rs-paper">' + ED.icon('plus') + 'Add a paper</button></h3>' + fbar +
       (shownP.length ? '<div class="rs-list">' + shownP.map(paperCard).join('') + '</div>' : '<div class="rs-empty"><p>' + (list.length ? 'None with this status.' : cur ? 'No papers under ' + e(cur.name) + ' yet — add one, or press Search latest and save what you like.' : 'No papers yet.') + '</p></div>') + '</section>';
 
@@ -381,7 +434,12 @@
   A['rs-load'] = el => { const s = st(); if (s.shown) RS.load(s.shown, el.dataset.k); ED.app.renderPage('right'); };
   A['rs-retry'] = el => { const s = st(); if (!s.shown) return; delete s.res[ckey(s.shown, el.dataset.k)]; RS.load(s.shown, el.dataset.k); ED.app.renderPage('right'); };
   A['rs-again'] = () => { const i = document.getElementById('rs-q'); RS.search(i ? i.value : st().q, true); };
-  F['rs-search'] = f => { const i = f.querySelector('#rs-q'); RS.search(i ? i.value : ''); };
+  F['rs-search'] = f => {
+    const i = f.querySelector('#rs-q'), v = i ? i.value : '';
+    if (ED.addLink.isLink(v)) { i.value = ''; keepQ(); RS.addLink(ED.addLink.norm(v)); return; }     // a link typed in the search box is added
+    RS.search(v);
+  };
+  A['rs-del'] = el => RS.delPaper(el.dataset.id);
   A['rs-save'] = el => {
     const c = st().res[el.dataset.k], i = String(el.dataset.i), x = c && (i[0] === 'o' ? (c.other || [])[+i.slice(1)] : c.items && c.items[+i]);
     if (!x || RS.saved(x)) return;
@@ -406,8 +464,8 @@
   };
   A['rs-csv'] = () => {
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const rows = [['Topic', 'Subtopic', 'Title', 'Authors', 'Journal / conference', 'Year', 'DOI', 'Link', 'PDF', 'Status', 'My summary', 'Abstract']];
-    R().papers.forEach(p => { const t = RS.topic(p.topicId), par = t && t.parentId ? RS.topic(t.parentId) : null; rows.push([par ? par.name : t ? t.name : '', par ? t.name : '', p.title, p.authors, p.venue, p.year, p.doi, urlOf(p), p.pdf, stLabel(p.status), p.summary, p.abstract]); });
+    const rows = [['Topic', 'Subtopic', 'Title', 'Authors', 'Journal / conference', 'Year', 'DOI', 'Link', 'PDF', 'Status', 'My summary', 'Abstract', 'What it is']];
+    R().papers.forEach(p => { const t = RS.topic(p.topicId), par = t && t.parentId ? RS.topic(t.parentId) : null; rows.push([par ? par.name : t ? t.name : '', par ? t.name : '', p.title, p.authors, p.venue, p.year, p.doi, urlOf(p), p.pdf, stLabel(p.status), p.summary, p.abstract, ED.addLink.kindLabel(p.kind || 'paper').replace(/^\S+ /, '')]); });
     const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'research-papers-' + U.today() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   };

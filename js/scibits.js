@@ -8,7 +8,8 @@
      • Tech talk — Hacker News (hn.algolia.com, read directly)
      • Space — Spaceflight News API (read directly)
      • Open on the site — ScienceDaily, EurekAlert!, Nature News, university news pages, newspapers, already searched
-   Bits you save are kept with a note (research.bits). Results are kept for the session only. */
+   Bits you save, and anything you add by its link (js/addlink.js), are kept with a note: research.bits [{ id, title, url,
+   source, date, q, text, kind, note, src, savedAt, updatedAt }]. Results are kept for the session only. */
 (function () {
   'use strict';
   const ED = window.ED, U = ED.util, e = U.esc;
@@ -179,7 +180,7 @@
     return '<article class="sb-bit"><div class="sb-src"><span class="sb-fav" aria-hidden="true">' + e((x.source || x.site || '?').trim().charAt(0).toUpperCase()) + '</span><span class="grow"><b>' + e(x.source || x.site) + '</b>' + (x.site && x.source && x.source.indexOf(x.site) < 0 ? ' <span class="hint">' + e(x.site) + '</span>' : '') + '</span><span class="hint num">' + e(ago(x.at)) + '</span></div>' +
       '<h4 class="sb-t">' + ext(x.url, e(x.title) + ED.icon('external')) + '</h4>' + (x.text ? '<p class="sb-x">' + e(x.text.slice(0, 260)) + (x.text.length > 260 ? '…' : '') + '</p>' : '') +
       '<div class="sb-act">' + (x.talk && x.talk !== x.url ? ext(x.talk, ED.icon('chat') + 'Discussion', 'btn small ghost') : '') +
-      (sv ? '<span class="hint">' + ED.icon('check') + ' Saved</span>' : '<button type="button" class="btn small" data-act="sb-save" data-k="' + e(k) + '" data-i="' + i + '">' + ED.icon('plus') + 'Save</button>') + '</div></article>';
+      (sv ? '<span class="hint">' + ED.icon('check') + ' Saved</span><button type="button" class="icon-btn sm" data-act="sb-del" data-id="' + e(sv.id) + '" title="Delete from saved bits" aria-label="Delete “' + e(sv.title) + '”">' + ED.icon('trash') + '</button>' : '<button type="button" class="btn small" data-act="sb-save" data-k="' + e(k) + '" data-i="' + i + '">' + ED.icon('plus') + 'Save</button>') + '</div></article>';
   };
   SB.sites = q => {
     const Q = enc(q), G = s => 'https://www.google.com/search?tbm=nws&q=' + enc(q + ' ' + s);
@@ -218,17 +219,21 @@
     const form = '<section class="rs-search sb-search"><form class="rs-form" data-form="sb-search" role="search"><span class="rs-sic" aria-hidden="true">' + ED.icon('sparkle') + '</span>' +
       '<input class="field" id="sb-q" type="search" value="' + e(q) + '" placeholder="A topic — e.g. stratospheric balloons, quantum sensing" aria-label="Topic">' +
       '<select class="field sb-span" id="sb-span" data-change="sb-span" aria-label="Period">' + SPANS.map(x => '<option value="' + x[0] + '"' + (+s.span === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>' +
-      '<button type="submit" class="btn primary">' + ED.icon('sparkle') + 'Get latest bits</button>' + (shown ? '<button type="button" class="icon-btn sm" data-act="sb-again" title="Look again" aria-label="Look again">' + ED.icon('sync') + '</button>' : '') + '<button type="button" class="icon-btn sm" data-act="sb-settings" title="News reader settings' + (myUrl() ? ' (your own reader is on)' : '') + '" aria-label="News reader settings">' + ED.icon('gear') + '</button></form>' + chips +
+      '<button type="submit" class="btn primary">' + ED.icon('sparkle') + 'Get latest bits</button>' + (shown ? '<button type="button" class="icon-btn sm" data-act="sb-again" title="Look again" aria-label="Look again">' + ED.icon('sync') + '</button>' : '') + '<button type="button" class="icon-btn sm" data-act="sb-settings" title="News reader settings' + (myUrl() ? ' (your own reader is on)' : '') + '" aria-label="News reader settings">' + ED.icon('gear') + '</button></form>' + ED.addLink.row('bit') + chips +
       (shown ? '' : '<p class="hint rs-how">Fresh news and short reads on your topic from ScienceDaily and other science sites, the world’s top universities, the science pages of leading newspapers, Indian government and institute sites, Hacker News and space news. Nothing is fetched until you click.</p>') + results + '</section>';
     const saved = r.bits.slice().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-    const mine = '<section><h3 class="gh rs-h">Saved bits <span class="hint num">· ' + saved.length + '</span></h3>' + (saved.length ? '<ul class="sb-saved">' + saved.map(b => '<li><span class="grow">' + ext(b.url, e(b.title)) + '<span class="hint">' + e([b.source, b.date ? U.fmtShort(b.date) : '', b.q ? 'on “' + b.q + '”' : ''].filter(Boolean).join(' · ')) + '</span>' + (b.note ? '<span class="sb-note">' + e(b.note) + '</span>' : '') + '</span>' +
-      '<button type="button" class="icon-btn sm" data-act="sb-note" data-id="' + e(b.id) + '" title="Add a note" aria-label="Note">' + ED.icon('pencil') + '</button><button type="button" class="icon-btn sm" data-act="sb-del" data-id="' + e(b.id) + '" title="Remove" aria-label="Remove">' + ED.icon('x') + '</button></li>').join('') + '</ul>' : '<p class="hint">Save a bit to keep it here with your note.</p>') + '</section>';
+    const mine = '<section><h3 class="gh rs-h">Saved bits <span class="hint num">· ' + saved.length + '</span></h3>' + (saved.length ? '<ul class="sb-saved">' + saved.map(b => '<li><span class="grow">' + (b.url ? ext(b.url, e(b.title)) : e(b.title)) + '<span class="hint">' + (b.kind && b.kind !== 'web' ? '<span class="al-kind">' + e(ED.addLink.kindLabel(b.kind)) + '</span> ' : '') + e([b.source, b.date ? U.fmtShort(b.date) : '', b.q ? 'on “' + b.q + '”' : ''].filter(Boolean).join(' · ')) + '</span>' + (b.text ? '<span class="sb-tx" title="' + e(b.text) + '">' + e(b.text) + '</span>' : '') + (b.note ? '<span class="sb-note">' + e(b.note) + '</span>' : '') + '</span>' +
+      '<button type="button" class="icon-btn sm" data-act="sb-note" data-id="' + e(b.id) + '" title="Add a note or edit" aria-label="Note or edit">' + ED.icon('pencil') + '</button><button type="button" class="icon-btn sm" data-act="sb-del" data-id="' + e(b.id) + '" title="Delete" aria-label="Delete “' + e(b.title) + '”">' + ED.icon('trash') + '</button></li>').join('') + '</ul>' : '<p class="hint">Save a bit, or add anything by its link, to keep it here with your note.</p>') + '</section>';
     return '<div class="rs sb">' + form + mine + '</div>';
   };
 
   /* ---------------- actions ---------------- */
   const keep = () => { const i = document.getElementById('sb-q'); if (i) st().q = i.value; const sp = document.getElementById('sb-span'); if (sp) st().span = +sp.value; };
-  F['sb-search'] = f => { keep(); SB.search(f.querySelector('#sb-q').value); };
+  F['sb-search'] = f => {
+    const v = f.querySelector('#sb-q').value;
+    if (ED.addLink.isLink(v)) { SB.addLink(ED.addLink.norm(v)); f.querySelector('#sb-q').value = ''; keep(); return; }     // a link typed in the search box is added
+    keep(); SB.search(v);
+  };
   A['sb-other'] = () => { st().showOther = !st().showOther; };
   // changing the period looks again at once (results are kept per period, so going back is instant)
   (ED.changes = ED.changes || {})['sb-span'] = el => { keep(); const s = st(); s.span = +el.value; if (s.shown && s.tab !== 'sites') SB.load(s.shown, s.tab, s.span); ED.app.renderPage('right'); };
@@ -243,11 +248,52 @@
     R().bits.push({ id: U.uid('sb'), title: x.title, url: x.url, source: x.source || x.site, date: x.at ? U.key(new Date(x.at)) : '', q: st().shown || '', note: '', savedAt: Date.now(), updatedAt: Date.now() });
     ED.store.commit(); ED.ui.toast('Saved — add a note with ✎ under Saved bits');
   };
-  A['sb-note'] = async el => {
-    const b = R().bits.find(x => x.id === el.dataset.id); if (!b) return;
-    const v = await ED.ui.prompt({ title: 'Note', label: b.title, multiline: true, value: b.note || '', ok: 'Save' }); if (v == null) return;
-    keep(); ED.store.checkpoint('Bit note'); b.note = v.trim(); b.updatedAt = Date.now(); ED.store.commit();
+  /* 1.26.17.12: a saved bit — its note and details; with lk, a new one from its link (js/addlink.js reads the details) */
+  SB.editBit = (id, pre, lk) => {
+    const r = R(), x = id ? r.bits.find(b => b.id === id) : null, AL = ED.addLink; if (id && !x) return;
+    ED.fx.form({
+      title: x ? 'Saved bit' : 'Add by link', wide: true, intro: AL.STATUS, extra: AL.BTN,
+      data: x ? Object.assign({}, x, { kind: x.kind || 'web' }) : Object.assign({ title: '', url: '', source: '', kind: 'web', date: '', q: '', text: '', note: '' }, pre || {}),
+      fields: [
+        { k: 'title', label: 'Title', req: true },
+        { k: 'note', label: 'My note', type: 'textarea', rows: 3, ph: 'Why it matters, what to use, what to follow up…' },
+        { k: 'url', label: 'Link', req: true, ph: 'https://…' },
+        { k: 'source', label: 'From', ph: 'The site, channel or newspaper' },
+        { k: 'kind', label: 'What it is', type: 'select', options: AL.KINDS },
+        { k: 'date', label: 'Date', type: 'date' },
+        { k: 'q', label: 'Topic', ph: 'e.g. stratospheric balloons', list: (r.topics || []).map(t => t.name) },
+        { k: 'text', label: 'About it', type: 'textarea', rows: 4 },
+      ],
+      check: v => AL.norm(v.url) ? '' : 'That is not a web link — it should look like https://…',
+      del: x ? async () => { SB.del(x.id); } : null,
+      mount(el) {
+        AL.wire(el, {
+          link: 'url', auto: !!lk, fresh: !x,
+          map: d => ({ title: d.title, url: d.link, source: d.site, kind: d.kind, date: U.isKey(d.date) ? d.date : '', text: String(d.abstract || '').slice(0, 1500) }),
+          known: d => { const y = r.bits.find(b => b !== x && AL.same(b.url, d.link)); return y ? y.title : ''; },
+        });
+      },
+      save(v, api) {
+        keep(); ED.store.checkpoint(x ? 'Saved bit' : 'Add bit');
+        v.url = AL.norm(v.url);
+        if (x) Object.assign(x, v, { updatedAt: Date.now() });
+        else r.bits.push(Object.assign({ id: U.uid('sb'), savedAt: Date.now(), updatedAt: Date.now(), src: 'link' }, v));
+        if (lk) ED.state.alUrl = '';
+        ED.store.commit(); api.close(); ED.ui.toast(x ? 'Saved' : 'Added to Saved bits');
+      },
+    });
   };
+  SB.addLink = url => {
+    const AL = ED.addLink, y = R().bits.find(b => AL.same(b.url, url));
+    if (y) { ED.ui.toast('You already have this one'); SB.editBit(y.id); return; }
+    const i = document.getElementById('sb-q'), q = i && !AL.isLink(i.value) ? i.value.trim() : '';
+    SB.editBit(null, { url, title: AL.slug(url), source: AL.host(url), kind: AL.kindOf(url), q }, url);
+  };
+  SB.del = id => {
+    const r = R(), b = r.bits.find(x => x.id === id); if (!b) return;
+    keep(); ED.store.checkpoint('Delete bit'); r.bits = r.bits.filter(x => x !== b); ED.store.commit(); ED.ui.undoToast('Deleted “' + (b.title.length > 60 ? b.title.slice(0, 58) + '…' : b.title) + '”');
+  };
+  A['sb-note'] = el => SB.editBit(el.dataset.id);
   A['sb-settings'] = () => {
     const r = R();
     ED.ui.modal({
@@ -281,5 +327,5 @@
       },
     });
   };
-  A['sb-del'] = el => { keep(); ED.store.checkpoint('Remove bit'); R().bits = R().bits.filter(x => x.id !== el.dataset.id); ED.store.commit(); ED.ui.undoToast('Removed'); };
+  A['sb-del'] = el => SB.del(el.dataset.id);
 })();

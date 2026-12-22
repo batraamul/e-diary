@@ -1216,3 +1216,14 @@ tr.st-clash::after { display: none; }
 .spx-pl:hover .spx-renb, .spx-renb:focus-visible { opacity: 1; }
 .spx-ren { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; min-width: 0; }
 .spx-renin { flex: 1; min-width: 200px; font-size: 15px; font-weight: 700; padding: 4px 8px; }
+/* 1.26.17.12 — add by link (Research papers, Science bits) */
+.al-form { margin-top: 8px; }
+.al-form .btn { white-space: nowrap; height: 38px; }
+.al-st { display: block; min-height: 1.4em; }
+.al-st.ok { color: var(--good-ink); font-weight: 600; }
+.al-st.bad { color: var(--ink); font-weight: 600; }
+.al-st.busy::before { content: ''; display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border-radius: 50%; border: 2px solid var(--chart-track); border-top-color: currentColor; animation: rs-rot .8s linear infinite; }
+.al-kind { font-weight: 600; color: var(--ink-2); margin-right: 4px; white-space: nowrap; }
+.sb-tx { margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.sb-saved .hint .al-kind { display: inline; }
+@media (max-width: 560px) { .al-form .btn { flex: 1 1 auto; justify-content: center; } }

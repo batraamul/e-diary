@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.11';   // 1.26.17.11 — rename any study plan (Plan studio, My plans, Plan menu)
+const VERSION = 'e-diary-1.26.17.12';   // 1.26.17.12 — add anything by its link in Research papers and Science bits; delete buttons
 const ASSETS = [
   './',
   './index.html',
@@ -78,6 +78,7 @@ const ASSETS = [
   './js/welfare.js',
   './js/renewals.js',
   './js/healthplan.js',
+  './js/addlink.js',
   './js/research.js',
   './js/scibits.js',
   './js/projects.js',
