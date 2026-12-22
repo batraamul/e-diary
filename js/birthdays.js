@@ -303,8 +303,8 @@
   let loop = null;
   const loopTick = () => {
     if (!document.querySelector('.bd-banner')) { clearInterval(loop); loop = null; ED.celebrate.stop(); return; }
-    // it steps aside while you write or click, and comes back after 15 quiet seconds
-    if (document.visibilityState === 'visible' && !ED.celebrate.active && Date.now() - ED.celebrate.touched > 15000 && !document.querySelector('.mlayer .mframe')) celebrateNow();
+    // it goes on, pale, while you write (js/celebrate.js); a new one starts after a few quiet seconds
+    if (document.visibilityState === 'visible' && !ED.celebrate.active && Date.now() - ED.celebrate.touched > 4000 && !document.querySelector('.mlayer .mframe')) celebrateNow();
   };
   B.loop = on => { if (on && !loop) { loop = setInterval(loopTick, 1500); } if (!on && loop) { clearInterval(loop); loop = null; ED.celebrate.stop(); } };
   ED.actions['bd-loop'] = () => {

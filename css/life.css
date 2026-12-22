@@ -1181,8 +1181,9 @@ tr.st-clash::after { display: none; }
 .bd-show { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; contain: strict; }
 .bd-show canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .bd-show .bloom { opacity: .55; mix-blend-mode: screen; }
-.bd-show span { position: absolute; top: 10px; left: 50%; translate: -50% 0; padding: 4px 12px; border-radius: 999px; background: rgba(15, 15, 25, .6); color: #fff; font: 500 12px/1.4 var(--font-ui, sans-serif); opacity: 0; animation: bdHint 4s ease 1s; }
-@keyframes bdHint { 15%, 75% { opacity: .9; } }
+.bd-stop { position: fixed; left: 10px; bottom: 10px; z-index: 9001; padding: 5px 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: rgba(15, 15, 25, .62); color: #fff; font: 600 12px/1.4 var(--font-ui, sans-serif); cursor: pointer; opacity: .8; }
+.bd-stop:hover, .bd-stop:focus-visible { opacity: 1; background: rgba(15, 15, 25, .85); }
+@media (max-width: 760px) { .bd-stop { bottom: 84px; } }
 .bd-sp { display: inline-block; background-image: var(--fx); background-repeat: no-repeat; font-style: normal; position: relative; flex: none; }
 .bd-sp.two { background-image: var(--fx2); }
 .bd-side3 .bd-sp, .bd-gar3 .bd-sp { position: absolute; filter: drop-shadow(2px 4px 3px rgba(40, 20, 5, .28)); }

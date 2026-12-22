@@ -6,7 +6,9 @@
      main  — solid things from icons/fx.webp (js/fxatlas.js): petals that flutter and settle, coins and sweets that
              bounce, balloons, kites on their strings, lanterns, water, smoke, gulal, rain, snow
    ED.celebrate.start(fall, { color, k, theme, label, loop }) · .stop() · .active
-   It never takes a click: a tap, a key or scrolling ends the show at once. With “Keep celebrating” it comes back after 15 quiet seconds.
+   It never takes a click, and it goes on while you write (1.26.17.15): as soon as you type, tap or scroll the night lifts and
+   the show turns pale (s.calm), the box or window you write in stays clear of it, and it comes back in full when you pause.
+   “Stop” (bottom left) or Esc ends it.
    It draws less by itself on a slow computer. Also here: the decorations of the page (C.side, C.garland, C.icon). */
 (function () {
   'use strict';
@@ -44,34 +46,55 @@
   /* ---------------- the show ---------------- */
   let S = null, raf = 0;
   const mk = (cls, w, h) => { const c = cv(w, h); c.className = cls; return c; };
-  C.stop = quick => { if (!S) return; if (quick) { cancelAnimationFrame(raf); S.host.remove(); off(); S = null; C.active = false; } else if (!S.over) { S.over = true; S.fade = S.fade || .7; } };
-  const away = ev => { C.touched = Date.now(); if (S && performance.now() - S.born > 350 && !(ev.type === 'keydown' && /^(Shift|Control|Alt|Meta)$/.test(ev.key))) C.stop(); };
+  C.stop = quick => { if (!S) return; off(); if (quick) { cancelAnimationFrame(raf); S.host.remove(); S = null; C.active = false; } else if (!S.over) { S.over = true; S.fade = S.fade || .7; } };
+  /* writing while it plays */
+  const EDIT = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="range"]), textarea, select, [contenteditable=""], [contenteditable="true"]';
+  const writing = () => { const a = document.activeElement; return a && a !== document.body && a.matches && (a.matches(EDIT) || a.isContentEditable) ? a : null; };
+  const windowOpen = () => { const l = document.querySelectorAll('.mlayer .mframe'); return l.length ? l[l.length - 1] : null; };
+  const busy = ev => {
+    C.touched = Date.now(); if (!S || (ev.target && ev.target.closest && ev.target.closest('.bd-stop, [data-act="bd-burst"], [data-act="bd-loop"]'))) return;
+    if (ev.type === 'keydown') { if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(ev.key)) return; if (ev.key === 'Escape') { if (!windowOpen() && !document.querySelector('.popover, .menu')) finish(); return; } }
+    S.work = performance.now();
+  };
+  const finish = () => { if (S && S.o.loop && ED.actions && ED.actions['bd-loop']) ED.actions['bd-loop'](); C.stop(); };      // “Stop” also ends Keep celebrating
+  const calmDown = (s, dt) => {
+    const now = performance.now(), w = writing(), on = s.work && now - s.work < (w || windowOpen() ? 12000 : 4000); s.calm = clamp(s.calm + dt * (on ? 4 : -.8), 0, 1);
+    if (now - s.seen > 200 || s.calm !== s.calm0) {
+      if (now - s.seen > 200) { s.seen = now; const f = windowOpen(), el = f || w; s.hole = null; if (el) { let r = el.getBoundingClientRect(), b = f ? null : el.closest('.page, .mframe'); b = b && b.getBoundingClientRect(); const x0 = max(0, r.left - 10, b ? b.left : 0), y0 = max(0, r.top - 10, b ? b.top : 0), x1 = min(s.w, r.right + 10, b ? b.right : s.w), y1 = min(s.h, r.bottom + 10, b ? b.bottom : s.h); if (x1 - x0 > 12 && y1 - y0 > 12) s.hole = [x0, y0, x1 - x0, y1 - y0].map(Math.round); } }
+      s.calm0 = s.calm; const k = s.hole && s.calm > .01 ? 'linear-gradient(#000 0 0), linear-gradient(rgba(0,0,0,' + (.92 * s.calm).toFixed(2) + ') 0 0) ' + s.hole[0] + 'px ' + s.hole[1] + 'px / ' + s.hole[2] + 'px ' + s.hole[3] + 'px no-repeat' : 'none';
+      if (k !== s.mask) { s.mask = k; const y = s.host.style; y.webkitMask = k; y.mask = k; if (k !== 'none') { y.webkitMaskComposite = 'xor'; y.maskComposite = 'exclude'; } }
+    }
+  };
   const EV = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
-  const off = () => EV.forEach(n => window.removeEventListener(n, away, true));
+  const off = () => { EV.forEach(n => window.removeEventListener(n, busy, true)); U.$$('.bd-stop').forEach(b => b.remove()); };
   C.start = (fall, o) => C.load(/^(tricolour|airforce|navy|army)$/.test(fall)).then(ok => {
     if (!ok) return false;
     C.stop(true); o = o || {};
     const w = window.innerWidth, h = window.innerHeight, d = min(1.5, window.devicePixelRatio || 1), g = min(1, 1400 / w), host = document.createElement('div');
     host.className = 'bd-show'; host.setAttribute('aria-hidden', 'true');
     const sky = mk('sky', w / 4, h / 4), main = mk('main', w * d, h * d), glow = mk('glow', w * g, h * g), bloom = mk('bloom', w / 10, h / 10);
-    host.append(sky, main, glow, bloom); if (!o.loop) host.insertAdjacentHTML('beforeend', '<span>Tap anywhere to end</span>');
-    document.body.appendChild(host);
-    S = { w, h, d, g, o, host, sky: sky.getContext('2d'), main: main.getContext('2d'), glow: glow.getContext('2d'), bloom: bloom.getContext('2d'), bed: null, t: 0, dt: 0, born: performance.now(), q: 1, ms: 0, n: 0, dur: 14, night: null, skyA: 0, lit: false, light: [], flash: [],
+    host.append(sky, main, glow, bloom);
+    document.body.appendChild(host); const stop = document.createElement('button'); stop.type = 'button'; stop.className = 'bd-stop'; stop.textContent = '✕ Stop'; stop.title = 'Stop the celebration (Esc). You can go on writing while it plays.'; stop.setAttribute('aria-label', 'Stop the celebration');
+    stop.addEventListener('pointerdown', ev => ev.preventDefault()); stop.addEventListener('click', finish); document.body.appendChild(stop);      // the caret stays where you were writing
+    S = { w, h, d, g, o, host, sky: sky.getContext('2d'), main: main.getContext('2d'), glow: glow.getContext('2d'), bloom: bloom.getContext('2d'), bed: null, t: 0, dt: 0, born: performance.now(), work: writing() ? performance.now() : 0, calm: 0, calm0: -1, seen: 0, hole: null, mask: 'none', q: 1, ms: 0, n: 0, dur: 14, night: null, skyA: 0, lit: false, light: [], flash: [],
       sp: [], body: [], puff: [], act: [], back: [], front: [], wind: R(-14, 14), k: clamp(w * h / 1.25e6, .42, 1.35), fadeGlow: .16, out: 1, floor: h - 6, stars: null };
     C.S = S; C.active = true; (SC[fall] || SC.confetti)(S, o);
-    EV.forEach(n => window.addEventListener(n, away, { capture: true, passive: true }));
+    EV.forEach(n => window.addEventListener(n, busy, { capture: true, passive: true }));
     let last = performance.now();
-    const loop = now => { const ms = now - last; last = now; if (!S) return; if (!C.manual) { S.wall = min(.4, ms / 1000); pace(ms); C.tick(min(.05, ms / 1000)); } raf = requestAnimationFrame(loop); };
+    let odd = false;
+    const loop = now => { if (!S) return; if (S.calm > .5 && (odd = !odd)) { raf = requestAnimationFrame(loop); return; }      // half the frames while you write, so typing stays quick
+      const ms = now - last; last = now; if (!C.manual) { S.wall = min(.4, ms / 1000); pace(ms); C.tick(min(.05, ms / 1000)); } raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop); return true;
   });
   // a slow computer: fewer sparks and petals, never a stuttering page
   const coarse = s => { s.coarse = true; s.d = min(s.d, .8); s.g *= .6; s.main.canvas.width = s.w * s.d; s.main.canvas.height = s.h * s.d; s.glow.canvas.width = s.w * s.g; s.glow.canvas.height = s.h * s.g; };
-  const pace = ms => { if (ms > 400) return; S.ms += ms; if (++S.n >= 16) { const a = S.ms / S.n; S.ms = S.n = 0; if (a > 27) { S.q = max(.25, S.q * .72); if (S.q < .6 && !S.coarse) coarse(S); } else if (a < 18 && S.q < 1) S.q = min(1, S.q * 1.08); } };
+  const pace = ms => { if (ms > 400) return; S.ms += ms; if (++S.n >= 16) { const a = S.ms / S.n; S.ms = S.n = 0; if (a > (S.calm > .5 ? 44 : 27)) { S.q = max(.25, S.q * .72); if (S.q < .6 && !S.coarse) coarse(S); } else if (a < (S.calm > .5 ? 35 : 18) && S.q < 1) S.q = min(1, S.q * 1.08); } };
 
   C.tick = dt => {
     const s = S; if (!s) return; s.dt = dt; s.t += dt;
     if (!s.o.loop && s.t > s.dur && !s.over) { s.over = true; s.fade = 2.4; }
-    if (s.over) { s.out -= (s.wall || dt) / s.fade; if (s.out <= 0) { C.stop(true); return; } s.host.style.opacity = ease(clamp(s.out, 0, 1)); }
+    if (s.over) { s.out -= (s.wall || dt) / s.fade; if (s.out <= 0) { C.stop(true); return; } }
+    calmDown(s, s.wall || dt); s.host.style.opacity = (ease(clamp(s.out, 0, 1)) * (1 - .58 * s.calm)).toFixed(3);
     s.skyA = min(1, s.skyA + dt / 1.1); s.light.length = 0;
     const m = s.main, gl = s.glow, w = s.w, h = s.h;
     m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, m.canvas.width, m.canvas.height); m.setTransform(s.d, 0, 0, s.d, 0, 0);
@@ -85,7 +108,7 @@
   const run = (l, m, gl, dt, t) => { for (let i = 0; i < l.length; i++) if (l[i](m, gl, dt, t) === false) l.splice(i--, 1); };     // a drawing that says false is finished
   const paintSky = (s, dt) => {
     const x = s.sky, W = x.canvas.width, H = x.canvas.height; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H); if (!s.night) return;
-    const g = x.createLinearGradient(0, 0, 0, H); s.night.forEach(n => g.addColorStop(n[0], 'rgba(' + n[1] + ',' + (n[2] * ease(s.skyA)).toFixed(3) + ')')); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H); s.night.forEach(n => g.addColorStop(n[0], 'rgba(' + n[1] + ',' + (n[2] * ease(s.skyA) * (1 - .8 * s.calm)).toFixed(3) + ')')); x.fillStyle = g; x.fillRect(0, 0, W, H);
     for (let i = s.flash.length - 1; i >= 0; i--) { const f = s.flash[i]; f.a -= dt / f.life * f.a0; if (f.a <= 0) s.flash.splice(i, 1); else s.light.push(f); }
     if (!s.lit) return;
     const k = W / s.w, put = (col, mul) => s.light.forEach(l => { const r = l.r * k, X = l.x * k, Y = l.y * k, a = clamp(l.a * mul, 0, 1); if (a < .01) return; const q = x.createRadialGradient(X, Y, 0, X, Y, r), c = col ? l.c : '0,0,0'; q.addColorStop(0, 'rgba(' + c + ',' + a + ')'); q.addColorStop(.35, 'rgba(' + c + ',' + a * .5 + ')'); q.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = q; x.fillRect(X - r, Y - r, r * 2, r * 2); });
