@@ -56,6 +56,9 @@
     { id: 'buddha', label: '🪷 Buddha / Mahavir Jayanti — lotus', emo: '🪷', garland: 'leaves', fall: 'lotus', color: '#d97706' },
     { id: 'newyear', label: '🎆 New Year — fireworks', emo: '🎆', garland: 'stars', fall: 'heavysnow', color: '#6366f1' },
     { id: 'tricolour', label: '🇮🇳 National days — tricolour', emo: '🕊️', garland: 'tricolour', fall: 'tricolour', color: '#f97316' },
+    { id: 'airforce', label: '✈️ Air Force Day — fighters, helicopters, formations', emo: '✈️', garland: 'tricolour', fall: 'airforce', color: '#0284c7' },
+    { id: 'navy', label: '⚓ Navy Day — warships, aircraft carrier, submarine', emo: '⚓', garland: 'tricolour', fall: 'navy', color: '#1d4ed8' },
+    { id: 'army', label: '🎖️ Army Day — tanks, guns, missiles', emo: '🎖️', garland: 'tricolour', fall: 'army', color: '#4d7c0f' },
     { id: 'shradh', label: '🙏 Shraddh / Pitru Paksha — remembrance', emo: '🙏', garland: 'leaves', fall: 'shradh', color: '#78716c' },
     { id: 'lakshmi', label: '🪙 Dhanteras / Lakshmi — coins & lotus', emo: '🪷', garland: 'lights', fall: 'coins', color: '#d4a017' },
     { id: 'tulsi', label: '🌿 Tulsi Vivah / Ekadashi — tulsi', emo: '🌿', garland: 'leaves', fall: 'tulsi', color: '#15803d' },
@@ -68,12 +71,17 @@
     { id: 'party', label: '🎉 Celebration — any event', emo: '🎉', garland: 'bunting', fall: 'confetti', color: '#8b5cf6' },
   ];
   const TH = id => B.THEMES.find(t => t.id === id) || B.THEMES[0];
+  /* 1.26.17.14: Air Force Day, Navy Day and Army Day saved before they had a look of their own (tricolour, with doves,
+     butterflies… chosen in its place) take the new one; whatever is chosen after this version stays as chosen */
+  const FORCES_AT = 1797958124133;
+  const forcesOf = x => x && x.theme === 'tricolour' && (+x.updatedAt || 0) < FORCES_AT ? (/air ?force|vayu ?sena|वायु ?सेना/i.test(x.name) ? 'airforce' : /\bnavy\b|naval|nausena|नौ ?सेना/i.test(x.name) ? 'navy' : /\barmy\b|thal ?sena|थल ?सेना|सेना दिवस/i.test(x.name) ? 'army' : '') : '';
+  const lookOf = x => forcesOf(x) || x.theme;
   // what falls when you celebrate (each look has its own; Settings can choose another for any day)
   B.FALLS = [['confetti', '🎊 Confetti'], ['diwali', '🎇 Diwali night: anar, phuljhari, chakri, rockets and diyas'], ['dussehra', '🏹 Dussehra: flaming arrows and fireworks'], ['eid', '🌙 Eid night: crescent, hanging lanterns and stars'], ['fireworks', '🎆 Fireworks / firecrackers'], ['colours', '🎨 Holi colours (gulal)'], ['belpatra', '🌿 Bel patra and bhasma (Shiva)'],
     ['ramleaf', '🍃 Sacred leaves with “राम”'], ['mata', '🌺 Mata: flowers, leaves with symbols, diya'], ['rain', '⛈️ Rain with lightning'], ['ganesh', '🌺 Hibiscus, durva and modak (Ganesh)'],
     ['flowers', '🌸 Flowers'], ['petals', '🌼 Marigold petals'], ['roses', '🌹 Rose petals & hearts'], ['lotus', '🪷 Lotus petals'], ['diyas', '🪔 Rows of diyas, lit one by one'],
     ['kalash', '🏺 Kalash, mango leaves with शुभ-लाभ and akshat'], ['basant', '🪁 Basant: flying kites, Saraswati\'s flowers and books'], ['kites', '🪁 Flying kites'], ['snow', '❄️ Snow'], ['heavysnow', '🌨️ Heavy snowfall'], ['stars', '⭐ Stars'], ['hearts', '❤️ Hearts'],
-    ['balloons', '🎈 Balloons rising'], ['tricolour', '🇮🇳 Tricolour confetti'],
+    ['balloons', '🎈 Balloons rising'], ['tricolour', '🇮🇳 National day: fighters in formation with tricolour smoke, confetti, doves'], ['airforce', '✈️ Air Force Day: fighters, helicopters, transport aircraft'], ['navy', '⚓ Navy Day: warships, aircraft carrier, submarine'], ['army', '🎖️ Army Day: tanks, guns, missiles'],
     ['shradh', '🙏 Shraddh: kusha, til, tulsi and water for tarpan'], ['tulsi', '🌿 Tulsi leaves and manjari'], ['peacock', '🦚 Peacock feathers, flute and makhan (Krishna)'],
     ['modak', '🍡 Modaks and durva (Ganesh)'], ['coins', '🪙 Gold coins and lotus (Lakshmi, Dhanteras)'], ['akshat', '🍚 Akshat, kumkum and haldi'], ['sindoor', '🔴 Sindoor and red flowers (Teej, Karva Chauth)'],
     ['moon', '🌕 Moonlight and stars (Purnima, Karva Chauth, Eid)'], ['sun', '☀️ Sun and arghya water (Chhath, Sankranti)'], ['lohri', '🔥 Bonfire sparks, rewri, peanuts and popcorn (Lohri)'],
@@ -145,6 +153,7 @@
     ]],
     ['National days', [
       ['Republic Day', 'national', 'yearly', '01-26', 'tricolour'], ['Independence Day', 'national', 'yearly', '08-15', 'tricolour'], ['Gandhi Jayanti', 'national', 'yearly', '10-02', 'tricolour'],
+      ['Army Day', 'national', 'yearly', '01-15', 'army'], ['Air Force Day', 'national', 'yearly', '10-08', 'airforce'], ['Navy Day', 'national', 'yearly', '12-04', 'navy'],
     ]],
   ];
 
@@ -237,13 +246,13 @@
     if (viewId !== 'daily' && o.where !== 'all') return null;
     const who = B.on(k); return who.length ? { k, who } : null;
   };
-  const colorOf = x => /^#[0-9a-f]{6}$/i.test(x.color || '') ? x.color : TH(x.theme).color;
+  const colorOf = x => /^#[0-9a-f]{6}$/i.test(x.color || '') ? x.color : TH(lookOf(x)).color;
   const bannerHtml = (t, o) => {
     const first = t.who[0], c = colorOf(first), isToday = t.k === U.today();
     const heads = t.who.map(B.heading), msg = t.who.map(x => x.msg).filter(Boolean).join(' · ');
     const wish = heads.join(' ') + ' 🎉' + (msg ? ' ' + msg : '');
     return '<div class="bd-banner" style="--bd:' + e(c) + '" role="note">' +
-      '<div class="bd-b-emo" aria-hidden="true">' + (ED.celebrate.icon(TH(first.theme).id) || e(TH(first.theme).emo)) + '</div>' +
+      '<div class="bd-b-emo" aria-hidden="true">' + (ED.celebrate.icon(TH(lookOf(first)).id) || e(TH(lookOf(first)).emo)) + '</div>' +
       '<div class="bd-b-txt">' + heads.map((h, i) => '<div class="bd-b-h' + (i ? ' more' : '') + '">' + e(h) + '</div>').join('') +
       '<div class="bd-b-sub">' + (t.preview ? 'Preview of the decorations · ' : isToday ? 'Today · ' : e(U.fmtShort(t.k)) + ' · ') + t.who.map(x => (t.who.length > 1 ? e(x.name) + ': ' : '') + e(subLine(x, t.k))).join(' · ') + '</div>' +
       (msg ? '<div class="bd-b-msg">' + e(msg) + '</div>' : '') + '</div>' +
@@ -259,7 +268,7 @@
     spread.classList.toggle('bd-day', !!t);
     spread.classList.toggle('bd-still', !!t && !o.motion);
     if (!t) return;
-    const first = t.who[0], c = colorOf(first), th = TH(first.theme);
+    const first = t.who[0], c = colorOf(first), th = TH(lookOf(first));
     spread.style.setProperty('--bd', c);
     const key = t.k + '|' + t.who.map(x => x.id + x.updatedAt).join(',') + '|' + JSON.stringify(o) + '|' + !!t.preview;
     ['.page-left', '.page-right'].forEach((sel, i) => {
@@ -285,9 +294,9 @@
   B.burst = (c, fall, k, x) => {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const nd = k ? navDay(k) : 0;
-    ED.celebrate.start(FALLID(fall || 'confetti'), { color: c, k, theme: x ? x.theme : '', name: x ? x.name + ' ' + (x.fest || '') : '', label: nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : '', loop: !!OPT().loop });
+    ED.celebrate.start(FALLID(fall || 'confetti'), { color: c, k, theme: x ? lookOf(x) : '', name: x ? x.name + ' ' + (x.fest || '') : '', label: nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : '', loop: !!OPT().loop });
   };
-  const fallOf = x => FALLID(x.fall || TH(x.theme).fall);
+  const fallOf = x => FALLID((!forcesOf(x) && x.fall) || TH(lookOf(x)).fall);
   const celebrateNow = () => { const t = B.today(ED.state.tab); if (t) B.burst(colorOf(t.who[0]), fallOf(t.who[0]), t.k, t.who[0]); else B.burst(); };
   ED.actions['bd-burst'] = () => celebrateNow();
   // keep celebrating: again every few seconds while a decorated page is open and on the screen
@@ -330,7 +339,7 @@
         items.map((it, ii) => '<button type="button" class="chip bd-pchip' + (have.has(it[0].toLowerCase()) ? ' on' : '') + '" data-bdx="preset" data-g="' + gi + '" data-i="' + ii + '"' + (have.has(it[0].toLowerCase()) ? ' disabled' : '') + '>' + e(TH(it[4]).emo + ' ' + it[0]) + '</button>').join('') +
         '<button type="button" class="btn small ghost" data-bdx="preset-all" data-g="' + gi + '">Add all of these</button></div></details>').join('') + '</div>' +
       '<h3 class="set-h">Your special days</h3>' +
-      (list.length ? '<ul class="bd-list">' + list.map(p => '<li style="--bd:' + e(colorOf(p)) + '"><span class="bd-dot">' + e(TH(p.theme).emo) + '</span><div><b>' + e(p.name) + '</b> <span class="hint">' + e((B.KINDS.find(z => z[0] === kindOf(p)) || [0, ''])[1].replace(/^\S+\s/, '')) + (p.rel ? ' · ' + e(p.rel) : '') + '</span>' +
+      (list.length ? '<ul class="bd-list">' + list.map(p => '<li style="--bd:' + e(colorOf(p)) + '"><span class="bd-dot">' + e(TH(lookOf(p)).emo) + '</span><div><b>' + e(p.name) + '</b> <span class="hint">' + e((B.KINDS.find(z => z[0] === kindOf(p)) || [0, ''])[1].replace(/^\S+\s/, '')) + (p.rel ? ' · ' + e(p.rel) : '') + '</span>' +
         '<div class="hint">' + e(whenText(p)) + ' · ' + nextLine(p) + '</div></div>' +
         '<div class="bd-li-acts"><button type="button" class="btn small ghost" data-bdx="preview" data-id="' + e(p.id) + '">Preview</button><button type="button" class="btn small ghost" data-bdx="edit" data-id="' + e(p.id) + '">Edit</button><button type="button" class="icon-btn" data-bdx="del" data-id="' + e(p.id) + '" aria-label="Delete ' + e(p.name) + '">' + ED.icon('trash') + '</button></div></li>').join('') + '</ul>'
         : '<p class="hint">Nothing yet. Add birthdays and anniversaries below, or festivals above.</p>') +
@@ -348,10 +357,10 @@
       '<label>Paksha<select class="field" id="bd-pk">' + PAK.map((p, i) => opt(i, p, pk === i)).join('') + '</select></label>' +
       '<label>Tithi<select class="field" id="bd-tn">' + Array.from({ length: 15 }, (_, i) => opt(i + 1, (i + 1) + (i === 14 ? ' (Purnima / Amavasya)' : ''), tn === i + 1)).join('') + '</select></label></div>' +
       '<label class="bd-r bd-r-easter">Days from Easter Sunday<select class="field" id="bd-off">' + [[-2, 'Good Friday (−2)'], [-7, 'Palm Sunday (−7)'], [0, 'Easter Sunday'], [1, 'Easter Monday (+1)'], [39, 'Ascension (+39)'], [49, 'Pentecost (+49)']].map(v => opt(v[0], v[1], (+x.off || 0) === v[0])).join('') + '</select></label>' +
-      '<label>Look<select class="field" id="bd-theme">' + B.THEMES.map(t => opt(t.id, t.label, (x.theme || 'balloons') === t.id)).join('') + '</select></label>' +
-      '<label>What falls when you celebrate<select class="field" id="bd-fall">' + opt('', 'As the look (' + ((B.FALLS.find(f => f[0] === TH(x.theme).fall) || [0, ''])[1]) + ')', !x.fall) + B.FALLS.map(f => opt(f[0], f[1], FALLID(x.fall) === f[0])).join('') + '</select></label>' +
+      '<label>Look<select class="field" id="bd-theme">' + B.THEMES.map(t => opt(t.id, t.label, (lookOf(x) || 'balloons') === t.id)).join('') + '</select></label>' +
+      '<label>What falls when you celebrate<select class="field" id="bd-fall">' + opt('', 'As the look (' + ((B.FALLS.find(f => f[0] === TH(lookOf(x)).fall) || [0, ''])[1]) + ')', !x.fall || !!forcesOf(x)) + B.FALLS.map(f => opt(f[0], f[1], !forcesOf(x) && FALLID(x.fall) === f[0])).join('') + '</select></label>' +
       '<div class="bd-colors"><span>Colour</span><button type="button" class="bd-col bd-col-auto' + (!x.color ? ' on' : '') + '" data-col="" title="The look\'s own colour" aria-label="The look\'s own colour">A</button>' + B.COLORS.map(cl => '<button type="button" class="bd-col' + (x.color === cl[0] ? ' on' : '') + '" data-col="' + cl[0] + '" style="background:' + cl[0] + '" aria-label="' + cl[1] + '" title="' + cl[1] + '"></button>').join('') +
-      '<input type="color" id="bd-color" value="' + e(x.color || TH(x.theme).color) + '" aria-label="Any colour"><input type="hidden" id="bd-colv" value="' + e(x.color || '') + '"></div>' +
+      '<input type="color" id="bd-color" value="' + e(x.color || TH(lookOf(x)).color) + '" aria-label="Any colour"><input type="hidden" id="bd-colv" value="' + e(x.color || '') + '"></div>' +
       '<label class="bd-wide">Banner heading (optional — leave empty for “' + e(B.heading({ name: x.name || 'Name', kind: kd })) + '”)<input class="field" id="bd-title" maxlength="90" value="' + e(x.title || '') + '" placeholder="e.g. शुभ दीपावली! · Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh · Merry Christmas!"></label>' +
       '<label class="bd-wide">Message on the banner (optional)<input class="field" id="bd-msg" maxlength="160" value="' + e(x.msg || '') + '" placeholder="e.g. Many happy returns of the day!"></label>' +
       '<div class="bd-wide"><button type="button" class="btn primary small" data-bdx="save">' + (editId ? 'Save changes' : 'Add') + '</button>' + (editId || draft ? ' <button type="button" class="btn small ghost" data-bdx="cancel">Cancel</button>' : '') + '</div></div>' +

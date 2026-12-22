@@ -1,5 +1,6 @@
-/* E-Diary — where each picture sits in icons/fx.webp: name: [x, y, width, height]. Made by the diary's own 3D models
-   (rendered in Blender; no photographs, nothing downloaded). Used by js/celebrate.js. */
+/* E-Diary — where each picture sits in icons/fx.webp (ED.FXA) and icons/forces.webp (ED.FXB): name: [x, y, width, height];
+   m: named points on a picture (muzzle, exhaust, rotor hub…) as parts of its width and height. Made by the diary's own
+   3D models (tools/fx, rendered in Blender; no photographs, nothing downloaded). Used by js/celebrate.js. */
 window.ED = window.ED || {};
 ED.FXA = { w: 1600, h: 1133, src: 'icons/fx.webp', s: {"anar":[365,628,119,124],
 "bal_b":[427,470,104,140],
@@ -94,3 +95,36 @@ ED.FXA = { w: 1600, h: 1133, src: 'icons/fx.webp', s: {"anar":[365,628,119,124],
 "trishul":[1450,2,73,215],
 "tulip":[879,252,89,185],
 "wheat":[1290,252,52,184]} };
+ED.FXB = { w: 1600, h: 715, src: 'icons/forces.webp', s: {"brahmos":[2,661,288,52],
+"c17":[541,239,345,166],
+"carrier":[2,2,726,233],
+"destroyer":[2,239,535,171],
+"frigate":[2,414,402,134],
+"gun":[732,2,402,197],
+"heli1":[1268,414,254,105],
+"heli2":[260,552,254,101],
+"heli_n":[2,552,254,105],
+"jet_su30":[518,552,223,91],
+"jet_su30_b":[814,414,223,115],
+"jet_tejas":[745,552,223,86],
+"jet_tejas_b":[1041,414,223,110],
+"missile":[972,552,345,64],
+"sub":[408,414,402,121],
+"tank":[1138,2,402,195],
+"tel":[890,239,498,141]}, m: {"brahmos":{"tail":[-0.004,0.5],"nose":[0.996,0.5]},
+"c17":{"ex":[0.603,0.75],"e013":[0.53,0.864],"e27":[0.603,0.463],"e213":[0.53,0.349]},
+"carrier":{"fun":[0.459,0.233],"mast":[0.539,0.004],"run0":[0.359,0.652],"run1":[0.973,0.515],"knee":[0.83,0.652],"bow":[0.962,0.906],"stern":[0.009,0.906],"wl":[0.486,0.906],"ens":[0.009,0.479],"deck":[0.179,0.673]},
+"destroyer":{"fun":[0.426,0.412],"gun":[0.868,0.651],"vls":[0.722,0.727],"ens":[0.021,0.553],"bow":[0.95,0.922],"stern":[0.009,0.922],"wl":[0.48,0.922],"mast":[0.556,0.045],"deck":[0.1,0.75]},
+"frigate":{"gun":[0.865,0.649],"fun":[0.346,0.39],"bow":[0.944,0.916],"stern":[0.01,0.916],"wl":[0.477,0.916],"ens":[0.025,0.535],"mast":[0.57,0.011],"vls":[0.701,0.707],"deck":[0.094,0.735]},
+"gun":{"muz":[0.992,0.031],"piv":[0.537,0.58],"gr":[0.532,0.965]},
+"heli1":{"hub":[0.664,0.019],"tail":[0.069,0.256],"hook":[0.664,0.767]},
+"heli2":{"hub":[0.598,0.124],"tail":[0.032,0.15],"hook":[0.598,0.701]},
+"heli_n":{"hub":[0.664,0.019],"tail":[0.069,0.256],"hook":[0.664,0.767]},
+"jet_su30":{"ex":[0.07,0.442],"ex2":[0.07,0.616]},
+"jet_su30_b":{"ex":[0.066,0.61],"ex2":[0.066,0.434]},
+"jet_tejas":{"ex":[0.007,0.505]},
+"jet_tejas_b":{"ex":[0.007,0.503]},
+"missile":{"tail":[0.0,0.5],"nose":[0.998,0.5]},
+"sub":{"wl":[0.5,0.72],"bow":[0.981,0.72],"stern":[0.019,0.72],"ens":[0.517,0.173],"vls":[0.4,0.578]},
+"tank":{"muz":[1.001,0.516],"flag":[0.18,0.407],"flagtop":[0.18,0.172],"gr":[0.347,0.964],"rear":[0.019,0.921]},
+"tel":{"hinge":[0.056,0.251],"rest":[0.682,0.312],"gr":[0.464,0.969]}} };

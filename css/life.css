@@ -1184,6 +1184,7 @@ tr.st-clash::after { display: none; }
 .bd-show span { position: absolute; top: 10px; left: 50%; translate: -50% 0; padding: 4px 12px; border-radius: 999px; background: rgba(15, 15, 25, .6); color: #fff; font: 500 12px/1.4 var(--font-ui, sans-serif); opacity: 0; animation: bdHint 4s ease 1s; }
 @keyframes bdHint { 15%, 75% { opacity: .9; } }
 .bd-sp { display: inline-block; background-image: var(--fx); background-repeat: no-repeat; font-style: normal; position: relative; flex: none; }
+.bd-sp.two { background-image: var(--fx2); }
 .bd-side3 .bd-sp, .bd-gar3 .bd-sp { position: absolute; filter: drop-shadow(2px 4px 3px rgba(40, 20, 5, .28)); }
 .bd-side3 { position: absolute; bottom: 8px; left: 2px; width: 124px; height: 190px; opacity: .74; }   /* the writing over it stays easy to read */
 .bd-side3.r { left: auto; right: 2px; }

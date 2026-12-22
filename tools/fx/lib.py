@@ -99,6 +99,8 @@ def group():   # everything that is not a light → parent it for turning
     for o in list(bpy.context.scene.collection.objects):
         if o is not e and o.type in('MESH','CURVE','FONT') and not o.parent: o.parent=e
     return e
+MARK={}
+def mark(n,p): MARK[n]=Vector(p)
 def shot(name,px=160,el=0,view=None,spin=None,py=None,scale=None,samples=None):
     """el: camera elevation in degrees (90 = from the top). fits the camera to the objects"""
     s=bpy.context.scene; g=group()
@@ -116,6 +118,10 @@ def shot(name,px=160,el=0,view=None,spin=None,py=None,scale=None,samples=None):
     c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=max(w,h); o=bpy.data.objects.new('c',c); s.collection.objects.link(o); s.camera=o
     o.matrix_world=R@T((cx,cy,20)); s.render.resolution_x=max(8,round(px*w/max(w,h))); s.render.resolution_y=max(8,round(px*h/max(w,h)))
     if samples: s.cycles.samples=samples
+    if MARK:
+        import json; q={}; vw,vh=c.ortho_scale*(w/max(w,h)),c.ortho_scale*(h/max(w,h))
+        for k,p in MARK.items(): t=inv@(g.matrix_world@p); q[k]=[(t.x-cx)/vw+.5,.5-(t.y-cy)/vh]
+        json.dump({'px':[s.render.resolution_x,s.render.resolution_y],'m':q},open(f'{OUT}/{name}.json','w')); MARK.clear()
     s.render.filepath=os.path.abspath(f'{OUT}/{name}.png'); bpy.ops.render.render(write_still=True)
     for x in (o,): bpy.data.objects.remove(x)
     for x in list(s.collection.objects):
