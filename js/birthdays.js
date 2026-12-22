@@ -80,7 +80,7 @@
   B.FALLS = [['confetti', '🎊 Confetti'], ['diwali', '🎇 Diwali night: anar, phuljhari, chakri, rockets and diyas'], ['dussehra', '🏹 Dussehra: flaming arrows and fireworks'], ['eid', '🌙 Eid night: crescent, hanging lanterns and stars'], ['fireworks', '🎆 Fireworks / firecrackers'], ['colours', '🎨 Holi colours (gulal)'], ['belpatra', '🌿 Bel patra and bhasma (Shiva)'],
     ['ramleaf', '🍃 Sacred leaves with “राम”'], ['mata', '🌺 Mata: flowers, leaves with symbols, diya'], ['rain', '⛈️ Rain with lightning'], ['ganesh', '🌺 Hibiscus, durva and modak (Ganesh)'],
     ['flowers', '🌸 Flowers'], ['petals', '🌼 Marigold petals'], ['roses', '🌹 Rose petals & hearts'], ['lotus', '🪷 Lotus petals'], ['diyas', '🪔 Rows of diyas, lit one by one'],
-    ['kalash', '🏺 Kalash, mango leaves with शुभ-लाभ and akshat'], ['basant', '🪁 Basant: flying kites, Saraswati\'s flowers and books'], ['kites', '🪁 Flying kites'], ['snow', '❄️ Snow'], ['heavysnow', '🌨️ Heavy snowfall'], ['stars', '⭐ Stars'], ['hearts', '❤️ Hearts'],
+    ['kalash', '🏺 Kalash, mango leaves with शुभ-लाभ and akshat'], ['basant', '🪁 Basant: kites and mela at Gurdwara Baba Budha Sahib, then Maa Saraswati\'s puja'], ['kites', '🪁 Flying kites'], ['snow', '❄️ Snow'], ['heavysnow', '🌨️ Heavy snowfall'], ['stars', '⭐ Stars'], ['hearts', '❤️ Hearts'],
     ['balloons', '🎈 Balloons rising'], ['tricolour', '🇮🇳 National day: fighters in formation with tricolour smoke, confetti, doves'], ['airforce', '✈️ Air Force Day: fighters, helicopters, transport aircraft'], ['navy', '⚓ Navy Day: warships, aircraft carrier, submarine'], ['army', '🎖️ Army Day: tanks, guns, missiles'],
     ['shradh', '🙏 Shraddh: kusha, til, tulsi and water for tarpan'], ['tulsi', '🌿 Tulsi leaves and manjari'], ['peacock', '🦚 Peacock feathers, flute and makhan (Krishna)'],
     ['modak', '🍡 Modaks and durva (Ganesh)'], ['coins', '🪙 Gold coins and lotus (Lakshmi, Dhanteras)'], ['akshat', '🍚 Akshat, kumkum and haldi'], ['sindoor', '🔴 Sindoor and red flowers (Teej, Karva Chauth)'],
@@ -195,6 +195,19 @@
   };
   const prio = x => ({ birthday: 0, anniversary: 1, religious: 2, festival: 3, national: 4, other: 5 }[kindOf(x)] || 5);
   B.on = k => RD().list.filter(x => B.match(x, k)).sort((a, b) => prio(a) - prio(b));
+  /* 1.26.17.17: when special days fall together, the one that leads (its show, garland, sides and colour): chosen in Settings
+     → Special days and kept in opt.lead as { 'id+id': id }, so it holds every year the same days meet; without a choice, the
+     order of B.on leads as before (anniversary, religious, festival, national, then birthday and other) */
+  const togetherKey = l => l.map(x => x.id).sort().join('+');
+  B.leader = l => { const c = l.length > 1 && (OPT().lead || {})[togetherKey(l)]; return l.find(x => x.id === c) || l[0]; };
+  const leadFirst = l => { const a = B.leader(l); return l.length < 2 || a === l[0] ? l : [a].concat(l.filter(x => x !== a)); };
+  let clashC = null;
+  B.clashes = () => {                                                    // [{ key, days, who }] in the next 12 months
+    const l = RD().list, from = U.today(), sig = from + '|' + l.map(x => x.id + ':' + (x.updatedAt || 0)).join(',') + '|' + JSON.stringify((D().settings || {}).weather || '');
+    if (clashC && clashC.sig === sig) return clashC.out;
+    const m = new Map(); if (l.length > 1) for (let i = 0; i < 365; i++) { const k = U.addDays(from, i), w = B.on(k); if (w.length < 2) continue; const key = togetherKey(w), g = m.get(key); if (g) g.days.push(k); else m.set(key, { key, days: [k], who: w }); }
+    const out = Array.from(m.values()); clashC = { sig, out }; return out;
+  };
   B.age = (x, k) => { const y = year(x); return ruleOf(x) === 'yearly' && y && y <= +k.slice(0, 4) ? +k.slice(0, 4) - y : null; };
   const nextCache = new Map();
   B.next = (x, from) => {                                                // the next day on or after `from`
@@ -244,7 +257,7 @@
     const k = viewId === 'daily' && U.isKey(ED.state.date) ? ED.state.date : U.today();
     if (B.preview) { const x = RD().list.find(p => p.id === B.preview); return x ? { k, who: [x], preview: true } : null; }
     if (viewId !== 'daily' && o.where !== 'all') return null;
-    const who = B.on(k); return who.length ? { k, who } : null;
+    const who = leadFirst(B.on(k)); return who.length ? { k, who } : null;
   };
   const colorOf = x => /^#[0-9a-f]{6}$/i.test(x.color || '') ? x.color : TH(lookOf(x)).color;
   const bannerHtml = (t, o) => {
@@ -319,6 +332,17 @@
   const sw = (k, on, label) => '<label class="switch bd-sw"><input type="checkbox" data-bdo="' + k + '"' + (on ? ' checked' : '') + '><span class="track"></span><span>' + e(label) + '</span></label>';
   const nextLine = x => { const n = B.next(x), d = n ? U.diffDays(U.today(), n) : null; const a = n ? B.age(x, n) : null; return n ? (d === 0 ? '<b>Today!</b>' : 'in ' + U.plural(d, 'day')) + ' · ' + e(U.fmtShort(n)) + (a ? (kindOf(x) === 'anniversary' ? ' · ' + ord(a) : ' · turns ' + a) : '') : (ruleOf(x) === 'once' ? 'passed' : 'not in the next year'); };
   const opt = (v, l, s) => '<option value="' + e(v) + '"' + (s ? ' selected' : '') + '>' + e(l) + '</option>';
+  const showLabel = x => (B.FALLS.find(f => f[0] === fallOf(x)) || [0, ''])[1];
+  const clashHtml = () => {                                              // whose show plays when special days fall together (1.26.17.17)
+    const l = B.clashes(); if (RD().list.length < 2) return '';
+    return '<h3 class="set-h" id="bd-clash-h">Two special days on the same day — whose animation?</h3>' + (l.length ?
+      '<p class="hint">The banner always names them all. The one you choose here gives the animation, garland, side pictures and colour — every year these fall together.</p><ul class="bd-list bd-clash">' + l.map(g => {
+        const w = B.leader(g.who), n = g.days.length, d = U.diffDays(U.today(), g.days[0]);
+        return '<li style="--bd:' + e(colorOf(w)) + '"><span class="bd-dot">' + e(TH(lookOf(w)).emo) + '</span><div><b>' + e(U.fmtShort(g.days[0])) + '</b> <span class="hint">' + (d ? 'in ' + U.plural(d, 'day') : 'Today!') + (n > 1 ? ' · and ' + U.plural(n - 1, 'more day') : '') + '</span><div class="hint">' + e(g.who.map(x => x.name).join(' + ')) + '</div>' +
+          '<select class="field" data-bdlead="' + e(g.key) + '" aria-label="Animation on ' + e(U.fmtShort(g.days[0])) + '">' + g.who.map(x => opt(x.id, x.name + ' — ' + showLabel(x), x === w)).join('') + '</select></div>' +
+          '<div class="bd-li-acts"><button type="button" class="btn small ghost" data-bdx="preview" data-id="' + e(w.id) + '">Preview</button></div></li>';
+      }).join('') + '</ul>' : '<p class="hint">No two of your special days fall on the same date in the next 12 months. When they do, you can choose here whose animation plays.</p>');
+  };
   B.settingsHtml = () => {
     const o = OPT(), list = RD().list.slice().sort((a, b) => (B.next(a) || '9').localeCompare(B.next(b) || '9'));
     const x = draft || (editId ? RD().list.find(p => p.id === editId) || {} : {});
@@ -334,6 +358,7 @@
       '<div class="set-row bd-where"><span>Where</span><label><input type="radio" name="bd-where" value="daily"' + (o.where !== 'all' ? ' checked' : '') + '> Daily page (the day shown)</label><label><input type="radio" name="bd-where" value="all"' + (o.where === 'all' ? ' checked' : '') + '> Every page on the day</label></div>' +
       sw('banner', o.banner, 'Banner with the name, age or greeting') + sw('garland', o.garland, 'Garland across the top of the pages') + sw('sides', o.sides, 'Decorations at the sides') +
       sw('confetti', o.confetti, 'Confetti, snow, petals or colours when the page opens (once a day)') + sw('motion', o.motion, 'Gentle movement (floating, twinkling lights, flickering candles)') + sw('loop', o.loop, 'Keep celebrating — again and again while the page is open (also the 🔁 button on the banner)') + '</div>' +
+      clashHtml() +
       '<h3 class="set-h">Festivals — add with one click</h3>' +
       '<div class="bd-presets">' + B.PRESETS.map(([grp, items], gi) => '<details class="bd-pgrp"><summary>' + e(grp) + ' <span class="hint">(' + items.filter(it => have.has(it[0].toLowerCase())).length + ' of ' + items.length + ' added)</span></summary><div class="bd-pchips">' +
         items.map((it, ii) => '<button type="button" class="chip bd-pchip' + (have.has(it[0].toLowerCase()) ? ' on' : '') + '" data-bdx="preset" data-g="' + gi + '" data-i="' + ii + '"' + (have.has(it[0].toLowerCase()) ? ' disabled' : '') + '>' + e(TH(it[4]).emo + ' ' + it[0]) + '</button>').join('') +
@@ -378,6 +403,7 @@
     body.addEventListener('change', ev => {
       const t = ev.target;
       if (t.dataset && t.dataset.bdo) { const b = BD(); b.opt = Object.assign({}, OPT(), { [t.dataset.bdo]: t.checked, updatedAt: Date.now() }); ED.store.commit(); ED.app.render(); }
+      if (t.dataset && t.dataset.bdlead) { const b = BD(), o = OPT(); b.opt = Object.assign({}, o, { lead: Object.assign({}, o.lead, { [t.dataset.bdlead]: t.value }), updatedAt: Date.now() }); ED.store.commit(); redo(); const f = q('[data-bdlead="' + t.dataset.bdlead + '"]'); if (f) f.focus(); }
       if (t.name === 'bd-where') { const b = BD(); b.opt = Object.assign({}, OPT(), { where: t.value, updatedAt: Date.now() }); ED.store.commit(); ED.app.render(); }
       if (t.id === 'bd-rule') q('.bd-form').dataset.rule = t.value;
       if (t.id === 'bd-kind') {

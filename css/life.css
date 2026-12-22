@@ -1201,3 +1201,7 @@ tr.st-clash::after { display: none; }
 .bd-flag3 { position: absolute; width: 30px; height: 33px; margin-left: -15px; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; background: linear-gradient(100deg, rgba(255, 255, 255, .35), rgba(0, 0, 0, .1) 30%, rgba(255, 255, 255, .28) 55%, rgba(0, 0, 0, .22)), var(--b); animation: bdWave 2.8s ease-in-out infinite alternate; }
 @keyframes bdWave { from { transform: perspective(90px) rotateX(-10deg) skewX(-4deg); } to { transform: perspective(90px) rotateX(18deg) skewX(5deg); } }
 .bd-side3 .bd-sp.bd-au, .bd-sp.bd-au { filter: sepia(1) saturate(3.4) hue-rotate(-6deg) brightness(.86) drop-shadow(1px 2px 2px rgba(60, 40, 5, .35)); }
+
+/* 1.26.17.17 — Settings → Special days: whose animation when two fall together */
+.bd-clash .field { margin-top: 4px; width: 100%; max-width: 480px; }
+.bd-clash li { align-items: flex-start; }

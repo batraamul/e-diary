@@ -31,7 +31,7 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
 });
 
 // the pictures of the celebrations travel inside the page
-for (const f of ['fx', 'forces']) html = html.replace("src: 'icons/" + f + ".webp'", "src: 'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
+for (const f of ['fx', 'forces', 'basant']) html = html.replace("src: 'icons/" + f + ".webp'", "src: 'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
 
 // icons as data: URIs; drop files that will not travel with a single page
 const svg = fs.readFileSync(path.join(root, 'icons/icon.svg'), 'utf8');

@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.16';   // 1.26.17.16 — Esc also stops the celebration right after its button was pressed
+const VERSION = 'e-diary-1.26.17.17';   // 1.26.17.17: whose animation when two special days meet; Basant: mela at the gurdwara, natural kite thread, Saraswati puja
 const ASSETS = [
   './',
   './index.html',
@@ -105,6 +105,8 @@ const ASSETS = [
   './js/celebrate.js',
   './js/forces.js',
   './icons/forces.webp',
+  './js/basant.js',
+  './icons/basant.webp',
   './icons/fx.webp',
   './js/birthdays.js',
   './js/sky.js',

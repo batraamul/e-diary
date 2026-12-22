@@ -12,14 +12,14 @@
    It draws less by itself on a slow computer. Also here: the decorations of the page (C.side, C.garland, C.icon). */
 (function () {
   'use strict';
-  const ED = window.ED, U = ED.util, C = (ED.celebrate = { active: false, touched: 0 }), A = ED.FXA, B2 = ED.FXB;       // two sheets of pictures: everything, and the aircraft, ships and guns
+  const ED = window.ED, U = ED.util, C = (ED.celebrate = { active: false, touched: 0 }), A = ED.FXA, B2 = ED.FXB, B3 = ED.FXC;       // sheets of pictures: everything · aircraft, ships and guns · Basant (the last two are fetched only for their own shows)
   const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, rnd = Math.random, min = Math.min, max = Math.max;
   const R = (a, b) => a + rnd() * (b - a), pick = l => l[(rnd() * l.length) | 0], clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = t => t * t * (3 - 2 * t);
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, w | 0); c.height = max(1, h | 0); return c; };
 
   /* ---------------- pictures ---------------- */
-  const dark = 'dark', soft = 'soft', SH = [A, B2].map(a => ({ a, img: null, dark: null, soft: null, wait: null })), at = n => A.s[n] ? SH[0] : B2.s[n] ? SH[1] : null;
-  SH.forEach((h, i) => document.documentElement.style.setProperty(i ? '--fx2' : '--fx', 'url("' + new URL(h.a.src, document.baseURI).href + '")'));
+  const dark = 'dark', soft = 'soft', SH = [A, B2, B3].map(a => ({ a, img: null, dark: null, soft: null, wait: null })), at = n => SH.find(h => h.a.s[n]) || null;
+  SH.slice(0, 2).forEach((h, i) => document.documentElement.style.setProperty(i ? '--fx2' : '--fx', 'url("' + new URL(h.a.src, document.baseURI).href + '")'));
   const get = q => q.wait || (q.wait = new Promise(ok => {
     const i = new Image(); i.onerror = () => { q.wait = null; ok(false); };
     i.onload = () => {
@@ -29,7 +29,7 @@
     };
     i.src = q.a.src;
   }));
-  C.load = forces => Promise.all([get(SH[0])].concat(forces ? [get(SH[1])] : [])).then(l => l.every(Boolean));
+  C.load = more => Promise.all([get(SH[0])].concat(more ? [get(SH[more])] : [])).then(l => l.every(Boolean));
   const spr = (x, n, h, how) => { const q = at(n), s = q.a.s[n], k = how ? .5 : 1, w = h * s[2] / s[3]; x.drawImage(how ? q[how] : q.img, s[0] * k, s[1] * k, s[2] * k, s[3] * k, -w / 2, -h / 2, w, h); };
   /* soft round light in a colour, and a tinted puff of smoke or powder (made once) */
   const gc = {}, pc = {};
@@ -68,7 +68,7 @@
   };
   const EV = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
   const off = () => { EV.forEach(n => window.removeEventListener(n, busy, true)); U.$$('.bd-stop').forEach(b => b.remove()); };
-  C.start = (fall, o) => C.load(/^(tricolour|airforce|navy|army)$/.test(fall)).then(ok => {
+  C.start = (fall, o) => C.load(/^(tricolour|airforce|navy|army)$/.test(fall) ? 1 : fall === 'basant' ? 2 : 0).then(ok => {
     if (!ok) return false;
     C.stop(true); o = o || {};
     const w = window.innerWidth, h = window.innerHeight, d = min(1.5, window.devicePixelRatio || 1), g = min(1, 1400 / w), host = document.createElement('div');
@@ -332,11 +332,33 @@
     let nx = .15, k = 0; s.act.push((dt, t) => { if (!s.o.loop && t > s.dur - 5) return false; if (t > nx) { fire(k++ % 2 ? 1 : -1); nx = t + (k % 2 ? .35 : R(3, 4)); } });
   };
   const balloons = (s, list, per) => { let acc = .8; s.act.push((dt, t) => { if (!s.o.loop && t > s.dur - 6) return false; acc += per * s.k * dt; while (acc >= 1) { acc--; const H = R(74, 112), b = add(s, pick(list), { h: H, y: s.h + 90, x: R(.03, .97) * s.w, rot: 0, kind: 'heavy', z: R(.62, 1.1) }); if (b) { const v = R(85, 135) * b.z, p = R(0, 9); b.move = (q, d) => { q.y -= v * min(1, .5 + q.t) * d; q.x += (sin(q.t * .9 + p) * 20 + s.wind * .8) * d; q.rot = sin(q.t * 1.3 + p) * .09; const x = s.main; x.strokeStyle = 'rgba(120,110,100,.7)'; x.lineWidth = 1; x.beginPath(); const bx = q.x - sin(q.rot) * q.h * .5, by = q.y + q.h * .5; x.moveTo(bx, by); x.bezierCurveTo(bx + sin(q.t * 2 + p) * 9, by + 30, bx - sin(q.t * 2 + p) * 12, by + 62, bx + sin(q.t * 1.6 + p) * 8, by + 96); x.stroke(); }; } } }); };
-  const kites = (s, n) => {                                     // each on its own string (manjha), pulled and let go from below
-    const L = Array.from({ length: max(4, n * s.k | 0) }, (_, i) => ({ n: 'kite' + (1 + i % 4), x: (i * .618 % 1) * .86 + .07, y: R(.12, .56), h: R(44, 92), p: R(0, 9), q: R(.3, .62), hx: R(-.1, 1.1), at: i * .28 })).sort((a, b) => a.h - b.h);
-    s.front.push((x, gl, dt, t) => L.forEach(k => { const u = ease(clamp((t - k.at) / 2.6, 0, 1)), tug = Math.pow(max(0, sin(t * k.q * 2.3 + k.p)), 6), X = (k.x + .07 * sin(t * k.q + k.p) + .02 * sin(t * 1.9 + k.p)) * s.w, Y = s.h * (1.08 - u * (1.08 - k.y)) + sin(t * k.q * 1.7 + k.p * 2) * 26 - tug * 46, a = .3 * sin(t * k.q * 1.4 + k.p) + .06 * sin(t * 4 + k.p) - tug * .16;
-      x.strokeStyle = 'rgba(90,80,75,.5)'; x.lineWidth = .8; x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo((X + k.hx * s.w) / 2, (Y + s.h) / 2 + 70 - tug * 60, k.hx * s.w, s.h + 10); x.stroke(); x.save(); x.globalAlpha = .13; x.translate(X + 14, Y + 26); x.rotate(a); spr(x, k.n, k.h, dark); x.restore(); x.save(); x.translate(X, Y); x.rotate(a); spr(x, k.n, k.h); x.restore(); }));
+  /* a kite's thread (1.26.17.17): it hangs in a curve below the straight line, straightens when it is pulled, shivers in the
+     wind, and is hair-thin near the kite. a = the knot at the kite, b = the hand; slack 0…1 */
+  const MANJHA = ['#c2186a', '#7a5a3a', '#c4470c', '#2f7a3c', '#8a2be2', '#a3831a'];
+  const thread = (x, ax, ay, bx, by, slack, t, p, col) => {
+    const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy), sag = min(l * (.035 + .15 * slack), max(6, dy / 5.4)), amp = l * .0045 * (.3 + slack), n = 26, P = [];
+    for (let i = 0; i <= n; i++) { const u = i / n, b = sin(PI * u); P.push([ax + dx * u + b * l * .03 * sin(t * .7 + p) + b * amp * cos(u * 13 - t * 6 + p), ay + dy * u + sag * 4 * u * (1 - u) * (.65 + .7 * u) + b * amp * sin(u * 17 - t * 7.3 + p)]); }
+    x.lineCap = x.lineJoin = 'round'; x.strokeStyle = col;
+    for (let g = 0; g < 4; g++) { const a = Math.round(g * n / 4), z = Math.round((g + 1) * n / 4); x.globalAlpha = .62 + g * .1; x.lineWidth = .65 + g * .22; x.beginPath(); x.moveTo(P[a][0], P[a][1]); for (let i = a + 1; i <= z; i++) x.lineTo(P[i][0], P[i][1]); x.stroke(); }
+    const q = 3 + ((t * 5 + p * 3) % (n - 7) | 0); x.globalAlpha = .75; x.strokeStyle = '#fff'; x.lineWidth = .7; x.beginPath(); x.moveTo(P[q][0], P[q][1]); x.lineTo(P[q + 1][0], P[q + 1][1]); x.lineTo(P[q + 2][0], P[q + 2][1]); x.stroke(); x.globalAlpha = 1;      // the glass on it catches the sun
   };
+  /* kites, pulled and let go from below. o.hands: () => [[x, y] …] who holds the first ones, o.near: where they stand (0…1); o.top, o.low: how high they fly; o.cut: a time when one is cut and floats away */
+  const kitesOf = (s, n, o) => {
+    o = o || {}; const lo = o.top || .1, hi = o.low || .54, L = Array.from({ length: max(4, n * s.k | 0) }, (_, i) => ({ i, n: 'kite' + (1 + i % 4), x: (i * .618 % 1) * .86 + .07, y: R(lo, hi), h: R(44, 92) * (o.z || 1), p: R(0, 9), q: R(.3, .62), hx: 0, at: i * .28, c: MANJHA[i % 6] })); L.forEach((k, i) => { if (o.near && i < o.near.length) k.x = clamp(o.near[i] + R(.04, .16) * (o.near[i] < .5 ? 1 : -1), .06, .94); k.hx = clamp(k.x + R(-.26, .26), -.08, 1.08); });
+    const D = L.slice().sort((a, b) => a.h - b.h);
+    return (x, gl, dt, t) => { const hands = o.hands ? o.hands() : []; D.forEach(k => {
+      const u = ease(clamp((t - k.at) / 2.6, 0, 1)), tug = Math.pow(max(0, sin(t * k.q * 2.3 + k.p)), 6), hd = hands[k.i] || [k.hx * s.w, s.h + 10], y0 = hands[k.i] ? hd[1] / s.h : 1.08;
+      let X = (k.x + .07 * sin(t * k.q + k.p) + .02 * sin(t * 1.9 + k.p)) * s.w, Y = s.h * (y0 - u * (y0 - k.y)) + sin(t * k.q * 1.7 + k.p * 2) * 26 * u - tug * 46; X = hd[0] + (X - hd[0]) * (.25 + .75 * u);
+      let a = clamp((X - hd[0]) / s.w * .7, -.45, .45) + .24 * sin(t * k.q * 1.4 + k.p) + .05 * sin(t * 4 + k.p) - tug * .16;
+      if (o.cut && k.i === L.length - 1) { if (!k.cut && t > o.cut) k.cut = { t, X, Y, a }; if (k.cut) { const v = t - k.cut.t; if (v > 13) { k.cut = null; o.cut = t + 9; k.at = t; return; } X = k.cut.X + v * 62 + sin(v * 1.6) * 34; Y = k.cut.Y + v * 13 - sin(v * .9) * 26; a = k.cut.a + sin(v * 1.9) * .75; } }
+      const c = cos(a), z = sin(a), at2 = (px, py) => [X + px * c - py * z, Y + px * z + py * c], kn = at2(clamp((hd[0] - X) / s.w, -.3, .3) * k.h * .3, k.h * .2), b1 = at2(0, -k.h * .2), b2 = at2(0, k.h * .3);
+      x.save(); x.globalAlpha = .12; x.translate(X + 14, Y + 26); x.rotate(a); spr(x, k.n, k.h, dark); x.restore(); x.save(); x.translate(X, Y); x.rotate(a); spr(x, k.n, k.h); x.restore();
+      x.strokeStyle = k.c; x.globalAlpha = .8; x.lineWidth = .7; x.beginPath(); x.moveTo(b1[0], b1[1]); x.lineTo(kn[0], kn[1]); x.lineTo(b2[0], b2[1]); x.stroke();
+      if (k.cut) { const l = k.h * 3.4, v = t - k.cut.t; x.beginPath(); x.moveTo(kn[0], kn[1]); for (let i = 1; i <= 16; i++) { const w = i / 16; x.lineTo(kn[0] - w * w * l * .55 + sin(w * 7 - v * 4) * 11 * w, kn[1] + w * l * .8 + cos(w * 6 - v * 3) * 6 * w); } x.stroke(); x.globalAlpha = 1; }
+      else thread(x, kn[0], kn[1], hd[0], hd[1], clamp(.62 + .38 * sin(t * k.q * 1.2 + k.p * 3) - tug * 1.1, 0, 1), t, k.p, k.c);
+    }); };
+  };
+  const kites = (s, n) => s.front.push(kitesOf(s, n, { cut: 7 }));
   const flock = (s, n) => { const L = Array.from({ length: n }, (_, i) => ({ x: -.1 - i * .09 - rnd() * .1, y: R(.1, .55), h: R(34, 72), v: R(.055, .085), p: R(0, 9), w: R(1.8, 2.6) })); s.front.push((x, gl, dt, t) => L.forEach(b => { b.x += b.v * dt; if (b.x > 1.12 && (s.o.loop || t < s.dur - 6)) b.x = -.12; const g = (t * b.w + b.p) % 1.6, f = g > 1.1 ? 1 : [0, 1, 2, 3, 2, 1][(g / 1.1 * 6) | 0], X = b.x * s.w, Y = b.y * s.h + sin(t * .8 + b.p) * 20 - b.x * 50 + (f - 1) * -3, H = b.h * (A.s['dove' + (f + 1)][3] / 100); if (!s.lit) { x.save(); x.globalAlpha = .14; x.translate(X + 12, Y + 30); spr(x, 'dove' + (f + 1), H, dark); x.restore(); } x.save(); x.translate(X, Y); x.rotate(-.08); spr(x, 'dove' + (f + 1), H); x.restore(); })); };
   const skyLamps = (s, per) => { let acc = 2.5; s.act.push((dt, t) => { if (!s.o.loop && t > s.dur - 5) return false; acc += per * s.k * dt; while (acc >= 1) { acc--; const b = add(s, 'lantern', { kind: 'heavy', h: R(46, 92), z: R(.35, 1.1), x: R(.03, .97) * s.w, y: s.h + 60, rot: 0 }); if (!b) continue; const v = R(46, 80) * (.4 + b.z), p = R(0, 9); b.move = (q, d) => { q.y -= v * d; q.x += (sin(q.t * .5 + p) * 12 + s.wind * .7) * d; q.rot = sin(q.t * .8 + p) * .05; const f = .85 + .1 * sin(q.t * 9 + p); haze(s.glow, WARM, q.x, q.y + q.h * .1, q.h * 1.25, .3 * f); halo(s.glow, GOLD, q.x, q.y + q.h * .4, q.h * .32, .5 * f); lamp(s, q.x, q.y, q.h * 3.2, .5 * f, WARM); }; } }); };
   const fly = (s, n) => { const L = Array.from({ length: n * s.k | 0 }, (_, i) => ({ n: i % 2 ? 'fly1' : 'fly2', x: R(0, 1), y: R(.2, 1.1), h: R(24, 50), p: R(0, 90), a: R(0, TAU), w: R(4.5, 7) })); s.front.push((x, gl, dt, t) => L.forEach(b => { b.a += (sin(t * .9 + b.p) * 1.6 + (b.y < .1 ? 2 : b.y > .9 ? -2 : 0) * cos(b.a)) * dt; b.x += cos(b.a) * .055 * dt; b.y += (sin(b.a) * .05 + sin(t * 5 + b.p) * .03) * dt; if (b.x < -.05) b.x = 1.05; if (b.x > 1.05) b.x = -.05; const g = sin(t * b.w * TAU * .55 + b.p), w = .16 + .84 * Math.abs(g), X = b.x * s.w, Y = b.y * s.h - g * 3; x.save(); x.globalAlpha = .15; x.translate(X + 12, Y + 24); x.rotate(b.a + PI / 2); x.scale(w, 1); spr(x, b.n, b.h, dark); x.restore(); x.save(); x.translate(X, Y); x.rotate(b.a + PI / 2); x.scale(w, 1); spr(x, b.n, b.h); x.restore(); })); };
@@ -391,7 +413,6 @@
     },
     kalash(s) { s.dur = 15; const H = clamp(s.h * .24, 120, 210); s.floor -= 4; still(s, 'kalash', s.w / 2, s.h - H * .52, H); akshat(s, 46); shower(s, [txtLeaf('l_mango', 72, 96, ['शुभ', 'लाभ'], { ts: .16, tc: '#ffe08a' }), whole('mari_o', 24, 34), whole('mari_y', 24, 34), whole('hibiscus', 28, 40)], 8); shower(s, MARI, 9); },
     akshat(s) { s.dur = 13; akshat(s, 90); shower(s, [['p_mari', 11, 17], ['p_rose', 14, 20], whole('mari_y', 22, 32)], 9); },
-    basant(s) { s.dur = 18; day(s, .72); clouds(s, 6, .04, .4, '255,255,255', .8); kites(s, 9); shower(s, [['p_yel', 12, 18], ['p_yel', 12, 18], ['p_white', 12, 17], whole('mari_y', 24, 36), whole('plumeria', 24, 34)], 17); const w = s.w, b = clamp(s.h * .13, 70, 120); still(s, 'book', w * .17, s.h - b * .5, b); still(s, 'book_open', w * .83, s.h - b * .42, b * .86); still(s, 'lotus', w * .5, s.h - b * .42, b * .84); },
     kites(s) { s.dur = 17; day(s, .8); clouds(s, 8, .03, .45, '255,255,255', .85); kites(s, 14); },
     snow(s) { s.dur = 18; night(s, .7, '14,28,62', '48,72,118'); if (s.o.theme === 'christmas') { stars(s, 60, .4); const H = clamp(s.h * .5, 230, 430); still(s, 'tree', s.w * .12, s.h - H * .47, H, { lamp: 1.1 }); if (s.w > 700) still(s, 'snowman', s.w * .89, s.h - H * .27, H * .56); still(s, 'gift1', s.w * .2, s.h - 34, 66); still(s, 'gift2', s.w * .245, s.h - 28, 52); s.front.push((x, gl, dt, t) => { for (let i = 0; i < 26; i++) { const u = (i + .7) / 26, a = u * 34, X = s.w * .12 + cos(a) * H * .3 * u, Y = s.h - H * .9 + u * H * .74; halo(gl, [RED, GOLD, GREEN, BLUE, WHITE][i % 5], X, Y, 9, .35 + .5 * sin(t * 2.2 + i * 1.9)); } }); glitter(s, 7, [GOLD, WHITE]); } snow(s, 520); s.front.push(() => lamp(s, s.w * .5, s.h * .3, s.h * 1.1, .24, '200,220,255')); },
     heavysnow(s) { s.dur = 18; night(s, .86, '8,14,40', '34,50,92'); show(s, .6, 1.5); snow(s, 560); glitter(s, 9, [WHITE, GOLD]); s.front.push(() => lamp(s, s.w * .5, s.h * .3, s.h, .12, '200,220,255')); },
@@ -440,7 +461,7 @@
   const flockFar = s => { const L = Array.from({ length: 9 }, (_, i) => [R(-.4, .1), .16 + rnd() * .2, R(.018, .026), R(0, 9), R(4, 8)]); s.back.push((x, gl, dt, t) => { x.strokeStyle = 'rgba(50,35,45,.75)'; x.lineWidth = 1.6; L.forEach(b => { b[0] += b[2] * dt; const X = b[0] * s.w, Y = b[1] * s.h, f = sin(t * 7 + b[3]) * b[4] * .7; x.beginPath(); x.moveTo(X - b[4] * 1.5, Y - f); x.quadraticCurveTo(X - b[4] * .5, Y - b[4] * .4, X, Y); x.quadraticCurveTo(X + b[4] * .5, Y - b[4] * .4, X + b[4] * 1.5, Y - f); x.stroke(); }); }); };
   const glitterDay = s => shower(s, [['star3d', 12, 20, () => ({ vf: R(1.5, 3) })]], 3);
   C.scenes = SC;
-  C.kit = { TAU, R, pick, clamp, ease, hex, spr, at, A, B2, GOLD, WARM, WHITE, AMB, MARI, puff, puffOf, spark, halo, haze, lamp, flash, shower, day, clouds, stars, paper, flock, flockFar, burst };     // for js/forces.js
+  C.kit = { TAU, R, pick, clamp, ease, hex, spr, at, A, B2, GOLD, WARM, WHITE, AMB, MARI, puff, puffOf, spark, halo, haze, lamp, flash, shower, day, clouds, stars, paper, flock, flockFar, burst, whole, add, diyaAt, flame, kitesOf, cv, DEVA };     // for js/forces.js and js/basant.js
 
   /* ---------------- the page's own decorations (behind the writing; js/birthdays.js paints them) ---------------- */
   const px = v => (Math.round(v * 10) / 10) + 'px';
