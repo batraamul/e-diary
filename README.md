@@ -671,6 +671,8 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.15 — Go on writing while it plays:** the celebration no longer ends when you type, tap or scroll. As soon as you start, the night lifts and the show turns pale, the box or window you are writing in stays clear of it, and everything in the diary works as usual. When you pause (about 12 seconds while the cursor is in a box, 4 seconds otherwise) the show comes back in full. **✕ Stop** at the bottom left, or Esc, ends it; with *Keep celebrating* it also switches that off.
 
+**1.26.17.16:** Esc stops the celebration also right after 🎉 Celebrate was pressed.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

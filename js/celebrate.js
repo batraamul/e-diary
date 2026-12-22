@@ -52,8 +52,9 @@
   const writing = () => { const a = document.activeElement; return a && a !== document.body && a.matches && (a.matches(EDIT) || a.isContentEditable) ? a : null; };
   const windowOpen = () => { const l = document.querySelectorAll('.mlayer .mframe'); return l.length ? l[l.length - 1] : null; };
   const busy = ev => {
-    C.touched = Date.now(); if (!S || (ev.target && ev.target.closest && ev.target.closest('.bd-stop, [data-act="bd-burst"], [data-act="bd-loop"]'))) return;
+    C.touched = Date.now(); if (!S) return;
     if (ev.type === 'keydown') { if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(ev.key)) return; if (ev.key === 'Escape') { if (!windowOpen() && !document.querySelector('.popover, .menu')) finish(); return; } }
+    if (ev.target && ev.target.closest && ev.target.closest('.bd-stop, [data-act="bd-burst"], [data-act="bd-loop"]')) return;      // its own buttons are not work
     S.work = performance.now();
   };
   const finish = () => { if (S && S.o.loop && ED.actions && ED.actions['bd-loop']) ED.actions['bd-loop'](); C.stop(); };      // “Stop” also ends Keep celebrating

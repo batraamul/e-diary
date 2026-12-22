@@ -754,6 +754,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.15 (sw `e-diary-1.26.17.15`):** celebrate.js: `busy` (pointerdown, keydown, wheel, touchmove) sets `s.work` instead of ending the show; `calmDown` eases `s.calm` 0…1 (sky × 0.2, whole show × 0.42) and cuts `s.hole` — the focused field, or the open window — out of `.bd-show` with a CSS mask; half the frames are drawn while calm. `.bd-stop` button and Esc (when no window or menu is open) → `finish()`, which also turns off Keep celebrating. birthdays.js loop restarts after 4 quiet seconds.
 
+**1.26.17.16 (sw `e-diary-1.26.17.16`):** celebrate.js `busy`: Esc is looked at before the show's own buttons are ignored.
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.

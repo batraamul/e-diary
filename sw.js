@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.15';   // 1.26.17.15 — go on writing while the celebration plays
+const VERSION = 'e-diary-1.26.17.16';   // 1.26.17.16 — Esc also stops the celebration right after its button was pressed
 const ASSETS = [
   './',
   './index.html',
