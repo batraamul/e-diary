@@ -923,16 +923,9 @@ tr.st-clash::after { display: none; }
 .pg-bd { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; border-radius: inherit; }
 .pg-bd .bd-wash { position: absolute; inset: 0; background: radial-gradient(circle at 0 100%, color-mix(in srgb, var(--bd) 16%, transparent), transparent 42%), radial-gradient(circle at 100% 0, color-mix(in srgb, var(--bd) 12%, transparent), transparent 38%); }
 .spread.bd-day > .page { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--bd) 40%, transparent); }
-.pg-bd .bd-garland { position: absolute; top: -4px; left: 0; width: 100%; height: 58px; }
-.pg-bd .bd-side { position: absolute; bottom: 6px; left: 4px; width: 118px; height: 186px; opacity: .92; }
-.pg-bd .bd-side.r { left: auto; right: 4px; }   /* 1.26.17: mirrored inside the drawing, never the letters */
 .bd-float { animation: bdFloat 4.5s ease-in-out infinite alternate; transform-box: fill-box; }
-.bd-flame { animation: bdFlame .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-.bd-twinkle { animation: bdTwinkle 1.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 @keyframes bdFloat { from { translate: 0 0; } to { translate: 0 -10px; } }
-@keyframes bdFlame { from { scale: 1 1; opacity: .85; } to { scale: .8 1.15; opacity: 1; } }
-@keyframes bdTwinkle { from { opacity: .45; } to { opacity: 1; } }
-.spread.bd-still .bd-float, .spread.bd-still .bd-flame, .spread.bd-still .bd-twinkle { animation: none; }
+.spread.bd-still .bd-float, .spread.bd-still .bd-fire, .spread.bd-still .bd-bulb, .spread.bd-still .bd-flag3 { animation: none; }
 .bd-banner { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 20px 0 12px; padding: 10px 14px; border-radius: 12px;
   background: linear-gradient(120deg, color-mix(in srgb, var(--bd) 22%, var(--paper)), color-mix(in srgb, #f5c542 18%, var(--paper)));
   border: 1px solid color-mix(in srgb, var(--bd) 45%, transparent); color: var(--ink); }
@@ -942,10 +935,7 @@ tr.st-clash::after { display: none; }
 .bd-b-sub { font-size: 13px; color: var(--ink-2); }
 .bd-b-msg { font-size: 14px; font-style: italic; margin-top: 2px; }
 .bd-b-acts { display: flex; gap: 6px; flex-wrap: wrap; }
-.bd-confetti { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; }
-.bd-confetti i { position: absolute; top: -14px; width: 8px; height: 13px; animation-name: bdFall; animation-timing-function: cubic-bezier(.3,.7,.6,1); animation-fill-mode: forwards; }
-@keyframes bdFall { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); } }
-@media (prefers-reduced-motion: reduce) { .bd-float, .bd-flame, .bd-twinkle { animation: none; } .bd-confetti { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bd-float, .bd-fire, .bd-bulb, .bd-flag3 { animation: none; } .bd-show { display: none; } }
 .bd-opts { display: grid; gap: 6px; margin-bottom: 8px; }
 .bd-where { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 .bd-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
@@ -979,51 +969,11 @@ tr.st-clash::after { display: none; }
 .bd-pchip { cursor: pointer; border: 1px solid var(--rule-strong); background: var(--paper); border-radius: 999px; padding: 4px 10px; font-size: 13px; color: var(--ink); }
 .bd-pchip:hover:not([disabled]) { border-color: var(--accent); }
 .bd-pchip.on, .bd-pchip[disabled] { opacity: .55; cursor: default; }
-.pg-bd .bd-side text { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Noto Sans Gurmukhi", "Nirmala UI", var(--font-deva, serif); font-weight: 700; }
-.bd-f-snow i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 4px rgba(120, 160, 200, .6); }
-.bd-f-petals i { width: 10px; height: 16px; border-radius: 60% 0 60% 0; }
-.bd-f-colours i { width: 26px; height: 26px; border-radius: 50%; opacity: .75; filter: blur(1px); }
-.bd-f-tricolour i { width: 9px; height: 14px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
-.bd-f-stars i { width: auto; height: auto; background: none !important; font-size: 18px; line-height: 1; text-shadow: 0 0 6px rgba(255, 200, 80, .8); }
 
 /* 1.26.17 — what falls for each festival: fireworks, rain & lightning, gulal, bel patra, राम leaves, Mata's flowers and diya … */
-.bd-confetti i.g { width: auto !important; height: auto !important; background: none; line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,.15); font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Nirmala UI", "Noto Sans Devanagari", sans-serif; }
-.bd-confetti i.svg { background: none; }
-.bd-confetti i.svg svg { display: block; }
-.bd-confetti i.round { border-radius: 50%; }
-.bd-confetti i.petal { border-radius: 60% 0 60% 0; }
-.bd-confetti i.dot { border-radius: 50%; }
-.bd-confetti i.cloud { border-radius: 50%; filter: blur(2px); opacity: .8; animation-name: bdFallSlow; }
-.bd-confetti i.flake { border-radius: 50%; box-shadow: 0 0 5px rgba(140, 180, 220, .7); animation-name: bdSnow; animation-timing-function: linear; }
-.bd-confetti i.rise { top: auto; bottom: -50px; animation-name: bdRise; animation-timing-function: ease-out; }
-.bd-confetti i.spark { border-radius: 50%; box-shadow: 0 0 6px currentColor; }
-.bd-confetti i.drop { top: -40px; width: 2.5px; height: 34px; border-radius: 2px; background: linear-gradient(rgba(70, 110, 190, 0), rgba(70, 110, 200, .85)); transform: rotate(12deg); animation: bdRain linear infinite; animation-iteration-count: 6; }
-@keyframes bdFallSlow { to { transform: translate(var(--dx), 105vh); } }
-@keyframes bdSnow { 0% { transform: translate(0, 0); } 50% { transform: translate(calc(var(--dx) * -.6), 52vh); } 100% { transform: translate(var(--dx), 105vh); } }
-@keyframes bdRise { to { transform: translate(var(--dx), -115vh); opacity: .2; } }
-@keyframes bdRain { to { transform: translate(-30vh, 112vh) rotate(12deg); } }
-.bd-fw { position: absolute; width: 0; height: 0; opacity: 0; animation: bdFwShow 1.6s ease-out forwards; }
-.bd-fw i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 8px 2px currentColor; animation: bdSpark 1.6s cubic-bezier(.15,.7,.3,1) forwards; animation-delay: inherit; }
-@keyframes bdFwShow { 0% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes bdSpark { 0% { transform: translate(0, 0) scale(1.4); } 100% { transform: translate(var(--tx), calc(var(--ty) + 40px)) scale(.4); opacity: .1; } }
-.bd-flash { position: absolute; inset: 0; background: rgba(235, 240, 255, .85); opacity: 0; animation: bdFlash 1s linear forwards; }
-@keyframes bdFlash { 0%, 100% { opacity: 0; } 8% { opacity: .9; } 14% { opacity: .1; } 22% { opacity: .75; } 40% { opacity: 0; } }
-.bd-bolt { position: absolute; top: 0; width: 70px; height: 260px; opacity: 0; filter: drop-shadow(0 0 12px #fff59d); animation: bdFlash 1s linear .6s forwards; }
-.bd-mist { position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,.0), rgba(235,245,255,.35)); animation: bdFwShow 8s ease-out forwards; }
-.bd-deepak { position: absolute; left: 50%; bottom: 18px; width: 110px; margin-left: -55px; text-align: center; animation: bdFwShow 6s ease-out forwards; filter: drop-shadow(0 0 18px rgba(253, 186, 116, .9)); }
-.bd-deepak svg { width: 110px; height: 110px; }
-.bd-deepak span { display: block; font: 700 13px/1.2 var(--font-ui, sans-serif); color: #7c2d12; background: rgba(255, 247, 237, .9); border-radius: 10px; padding: 3px 6px; margin-top: -6px; white-space: nowrap; }
 .bd-loop.on { background: color-mix(in srgb, var(--bd) 25%, transparent); border-color: var(--bd); }
-.bd-cloudy { position: absolute; inset: 0; background: linear-gradient(rgba(40, 50, 80, .35), rgba(40, 50, 80, .08)); animation: bdFwShow 6.5s ease-out forwards; }
 /* 1.26.17 (r2) — flying kites for Basant Panchami and Sankranti */
-.bd-confetti i.kite { top: auto; bottom: -120px; background: none; animation-name: bdKite; animation-timing-function: ease-in-out; transform-origin: 50% 20%; }
-@keyframes bdKite { 0% { transform: translate(0, 0) rotate(var(--r)); } 30% { transform: translate(calc(var(--dx) * .35), -40vh) rotate(calc(var(--r) * -1)); } 60% { transform: translate(calc(var(--dx) * .7), -75vh) rotate(var(--r)); } 100% { transform: translate(var(--dx), -125vh) rotate(calc(var(--r) * -1)); } }
-.bd-confetti i.ash { border-radius: 50%; filter: blur(.5px); opacity: .95; box-shadow: 0 0 3px rgba(120, 113, 108, .55); animation-name: bdSnow; animation-timing-function: linear; }   /* 1.26.17.1 bhasma */
 /* 1.26.17.2 — more falls: kusha grass, bubbles, bonfire embers, coins */
-.bd-confetti i.kusha { border-radius: 2px; }
-.bd-confetti i.bubble { border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95) 0 10%, rgba(186,230,253,.3) 40%, rgba(125,211,252,.12) 70%); border: 1px solid rgba(56,189,248,.65); }
-.bd-confetti i.ember { box-shadow: 0 0 6px 1px #f97316; }
-.bd-confetti i.coin { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 /* 1.26.17.3 — Plan studio: subject cards, plan cards */
 .spx-lead { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 2px 0 10px; }
 .spx-lead b { font-size: 15px; }
@@ -1227,3 +1177,25 @@ tr.st-clash::after { display: none; }
 .sb-tx { margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .sb-saved .hint .al-kind { display: inline; }
 @media (max-width: 560px) { .al-form .btn { flex: 1 1 auto; justify-content: center; } }
+/* 1.26.17.13 — the live show (js/celebrate.js) and real-looking decorations (icons/fx.webp) */
+.bd-show { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; contain: strict; }
+.bd-show canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bd-show .bloom { opacity: .55; mix-blend-mode: screen; }
+.bd-show span { position: absolute; top: 10px; left: 50%; translate: -50% 0; padding: 4px 12px; border-radius: 999px; background: rgba(15, 15, 25, .6); color: #fff; font: 500 12px/1.4 var(--font-ui, sans-serif); opacity: 0; animation: bdHint 4s ease 1s; }
+@keyframes bdHint { 15%, 75% { opacity: .9; } }
+.bd-sp { display: inline-block; background-image: var(--fx); background-repeat: no-repeat; font-style: normal; position: relative; flex: none; }
+.bd-side3 .bd-sp, .bd-gar3 .bd-sp { position: absolute; filter: drop-shadow(2px 4px 3px rgba(40, 20, 5, .28)); }
+.bd-side3 { position: absolute; bottom: 8px; left: 2px; width: 124px; height: 190px; opacity: .74; }   /* the writing over it stays easy to read */
+.bd-side3.r { left: auto; right: 2px; }
+.bd-devi { position: absolute; left: 0; right: 0; top: 128px; text-align: center; font: 700 11px/1.2 var(--font-ui, sans-serif); color: color-mix(in srgb, var(--bd) 75%, var(--ink)); }
+.bd-gar3 { position: absolute; top: -2px; left: 0; right: 0; height: 72px; }
+.bd-gar3 > svg { position: absolute; inset: 0 0 auto; width: 100%; height: 50px; }
+.bd-gar3 > u { position: absolute; width: 1px; background: rgba(90, 80, 70, .7); }
+.bd-fire { position: absolute; border-radius: 50% 50% 48% 48% / 74% 74% 28% 28%; transform-origin: 50% 100%; background: radial-gradient(ellipse 42% 46% at 50% 76%, #fffbe0 0 40%, #ffd65a 70%, transparent 100%), linear-gradient(#ff9a1f, #ffb52e 60%, #ff7a12); box-shadow: 0 0 9px 3px rgba(255, 168, 60, .65), 0 0 30px 12px rgba(255, 160, 50, .3); animation: bdFire 1.1s ease-in-out infinite alternate; }
+@keyframes bdFire { 0% { scale: 1 1; rotate: -3deg; } 35% { scale: .9 1.1; rotate: 2deg; } 70% { scale: 1.06 .92; rotate: -1deg; } 100% { scale: .94 1.06; rotate: 4deg; } }
+.bd-bulb { position: absolute; width: 9px; height: 14px; margin-left: -4.5px; border-radius: 46% 46% 50% 50% / 34% 34% 66% 66%; background: radial-gradient(circle at 38% 34%, #fff 0 14%, color-mix(in srgb, var(--b) 45%, #fff) 38%, var(--b) 82%); box-shadow: 0 0 7px 2px color-mix(in srgb, var(--b) 75%, transparent), 0 0 22px 8px color-mix(in srgb, var(--b) 32%, transparent); animation: bdGlow 2.4s ease-in-out infinite alternate; }
+.bd-bulb::before { content: ''; position: absolute; left: 2px; right: 2px; top: -4px; height: 5px; border-radius: 2px; background: linear-gradient(90deg, #1d3324, #4d6b57, #1d3324); }
+@keyframes bdGlow { from { filter: brightness(.72); } to { filter: brightness(1.15); } }
+.bd-flag3 { position: absolute; width: 30px; height: 33px; margin-left: -15px; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; background: linear-gradient(100deg, rgba(255, 255, 255, .35), rgba(0, 0, 0, .1) 30%, rgba(255, 255, 255, .28) 55%, rgba(0, 0, 0, .22)), var(--b); animation: bdWave 2.8s ease-in-out infinite alternate; }
+@keyframes bdWave { from { transform: perspective(90px) rotateX(-10deg) skewX(-4deg); } to { transform: perspective(90px) rotateX(18deg) skewX(5deg); } }
+.bd-side3 .bd-sp.bd-au, .bd-sp.bd-au { filter: sepia(1) saturate(3.4) hue-rotate(-6deg) brightness(.86) drop-shadow(1px 2px 2px rgba(60, 40, 5, .35)); }

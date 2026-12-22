@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.12';   // 1.26.17.12 — add anything by its link in Research papers and Science bits; delete buttons
+const VERSION = 'e-diary-1.26.17.13';   // 1.26.17.13 — real-looking celebrations: Diwali night with anar, phuljhari, rockets; every theme rebuilt
 const ASSETS = [
   './',
   './index.html',
@@ -101,6 +101,9 @@ const ASSETS = [
   './js/roadmap.js',
   './js/wmimages.js',
   './js/watermark.js',
+  './js/fxatlas.js',
+  './js/celebrate.js',
+  './icons/fx.webp',
   './js/birthdays.js',
   './js/sky.js',
   './js/luckdrive.js',
