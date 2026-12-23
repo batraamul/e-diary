@@ -1,5 +1,5 @@
 """The models behind icons/defence.webp and the two hangar pictures (1.26.17.20: hangar, missile range, radar, airborne, valour,
-   space, laboratory, flight test, electronics, astronomy, weather, Deepotsav, Rath Yatra, achievement).
+   space, laboratory, flight test, electronics, astronomy, Deepotsav, Rath Yatra, achievement).
    python3 defence.py [name ...] → outr/<name>.png + .json · python3 defence.py hangar → outr/hangar_n.png, hangar_d.png
    then python3 pack2.py.  +X forward, Z up; the camera looks at the −Y side."""
 import sys,time,random; import lib; from lib import *
@@ -102,12 +102,6 @@ def _():     # a surveillance radar: flat antenna on its cabin
     for i in range(16):
         for j in range(10): q=box((.115,.03,.115),(0,0,0),a,.006); q.matrix_world=X@T((-1.14+i*.152,-.08,-.69+j*.152))
     mark('c',(0,-.1,1.25))
-@m('wxbal',300,0)
-def _():
-    lathe([(0,-1.62),(.05,-1.6),(.09,-1.42)]+[(1.06*sin(pi*(.1+.9*i/30))**.86,-1.05*cos(pi*(.1+.9*i/30))*1.12-.1*(1-i/30)) for i in range(31)],mat('#f3f1ea',.28,ss=.55,coat=.5),64); mark('tie',(0,0,-1.62))
-@m('sonde',150,4,(0,0,-30))
-def _():
-    w=mat('#f4f5f5',.7,bump=.1,bscale=40); box((.62,.42,.9),(0,0,0),w,.09); box((.4,.02,.3),(0,-.215,.1),mat('#2b62b8',.6),.01); box((.4,.02,.05),(0,-.215,-.16),mat('#ff7a1f',.6),.005); tube([(.25,0,.4),(.45,0,.9),(.5,0,1.15)],.014,mat('#aeb6bc',.3,metal=.8)); ball(.045,(.5,0,1.18),mat('#e9edf0',.2,metal=.6)); tube([(-.1,0,-.45),(-.1,0,-1.1)],.01,mat('#3a3f44',.6)); seg((0,0,.45),(0,0,.62),.02,w); mark('top',(0,0,.62))
 @m('obs',420,4,(0,0,-20))
 def _():     # an observatory with its dome open
     w=mat('#e6e9ec',.5); b=mat('#cfd4d8',.65); k=mat('#15191d',.8); lay([(0,0),(1.5,0),(1.5,1.1),(1.58,1.14),(1.58,1.26),(0,1.26)],b,T((0,0,-1.5)),72); box((.5,.1,.8),(0,-1.47,-1.1),k,.02); [box((.3,.06,.36),(1.49*sin(a),-1.49*cos(a),-.85),mat('#ffd58a',.4,emit='#ffb74a',es=1.6),.01,(0,0,a)) for a in(-.6,.6,1.1)]

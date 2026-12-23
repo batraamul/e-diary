@@ -362,7 +362,7 @@
   const sel = el => { const m = map(); return m && node(m, (el && el.dataset.id) || st().node || (root(m) || {}).id); };
   A['mm-new'] = async el => {
     const tpl = el.dataset.tpl || 'blank', t = TEMPLATES[tpl];
-    const title = await ED.ui.prompt({ title: 'New mind map', label: 'Name', value: tpl === 'blank' ? '' : t.title, placeholder: 'e.g. GlideSonde paper, Radar project, Linux basics', ok: 'Create' });
+    const title = await ED.ui.prompt({ title: 'New mind map', label: 'Name', value: tpl === 'blank' ? '' : t.title, placeholder: 'e.g. AI research, Radar project, Linux basics', ok: 'Create' });
     if (title == null) return;
     ED.store.checkpoint('New mind map');
     const m = MM.newMap(tpl, title.trim() || t.title);

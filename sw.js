@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.21';   // 1.26.17.21: Financial Plan moves on with the years, counts only the rest of this year, every payment of a goal, and your savings
+const VERSION = 'e-diary-1.26.17.22';   // 1.26.17.22: the weather look and days are gone; quantum computer, AI data centre, AI model, collider, fusion, operations centre and submarine shows
 const ASSETS = [
   './',
   './index.html',
@@ -113,6 +113,9 @@ const ASSETS = [
   './js/defence.js',
   './js/science.js',
   './js/occasions.js',
+  './js/advanced.js',
+  './icons/datacentre.webp',
+  './icons/fusion.webp',
   './icons/defence.webp',
   './icons/hangar.webp',
   './icons/hangar2.webp',

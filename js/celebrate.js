@@ -31,11 +31,12 @@
   }));
   C.load = more => Promise.all([get(SH[0])].concat((Array.isArray(more) ? more : more ? [more] : []).map(i => get(SH[i])))).then(l => l.every(Boolean));
   /* 1.26.17.20: what a show needs beyond this file — its scripts, sheets of pictures and large pictures — is fetched when that show is
-     about to play, not when the diary opens (the offline copy, sw.js, keeps them all). fall: [scripts in order, sheets, pictures] */
-  const FO = ['forces'], DE = ['forces', 'defence'], SI = ['forces', 'science'], OC = ['forces', 'occasions'], PART = {
+     about to play, not when the diary opens (the offline copy, sw.js, keeps them all). fall: [scripts in order, sheets, pictures, what else must be there] */
+  const FO = ['forces'], DE = ['forces', 'defence'], SI = ['forces', 'science'], AD = ['forces', 'defence', 'advanced'], OC = ['forces', 'occasions'], PART = {
     tricolour: [FO, [1]], airforce: [FO, [1]], navy: [FO, [1]], army: [FO, [1]], basant: [['basant'], [2]], drones: [['drone3d', 'swarm', 'drones'], []],
     hangar: [DE, [1, 4], { night: 'icons/hangar.webp', day: 'icons/hangar2.webp' }], range: [DE, [1, 4]], radar: [DE, [1, 4]], para: [DE, [1, 4]], valour: [DE, [1, 4], { peaks: 'icons/peaks.webp' }],
-    space: [SI, [1, 4], { earth: 'icons/earth.webp' }], lab: [SI, [1, 4]], aero: [SI, [1, 4]], chip: [SI, [1, 4]], cosmos: [SI, [1, 4]], weather: [SI, [1, 4]],
+    space: [SI, [1, 4], { earth: 'icons/earth.webp' }], lab: [SI, [1, 4]], aero: [SI, [1, 4]], chip: [SI, [1, 4]], cosmos: [SI, [1, 4]],
+    quantum: [AD, [1, 4]], datacentre: [AD, [1, 4], { dc: 'icons/datacentre.webp' }], mind: [AD, [1, 4]], collider: [AD, [1, 4]], fusion: [AD, [1, 4], { tok: 'icons/fusion.webp' }], command: [['forces', 'defence', 'science', 'advanced'], [1, 4], { earth: 'icons/earth.webp' }, () => C.force && C.force.globe], deepsea: [AD, [1, 4]],
     deepotsav: [OC, [1, 4]], rath: [OC, [1, 4]], success: [OC, [1, 4]],
   };
   C.PART = PART; C.pics = {};
@@ -43,7 +44,7 @@
   const big = (k, src) => C.pics[k] ? Promise.resolve(true) : new Promise(ok => { const i = new Image(); i.onload = () => { C.pics[k] = i; ok(true); }; i.onerror = () => ok(false); i.src = src; });
   C.need = fall => {                                             // → true when all that this show needs is here
     const p = PART[fall]; if (!p) return C.load();
-    return (SC[fall] ? Promise.resolve(true) : p[0].reduce((q, n) => q.then(y => y && lib(n)), Promise.resolve(true))).then(y => y && Promise.all([C.load(fall === 'drones' ? (C.air.ready() ? [] : [3]) : p[1])].concat(Object.keys(p[2] || {}).map(k => big(k, p[2][k])))).then(l => l.every(Boolean)));
+    return (SC[fall] && (!p[3] || p[3]()) ? Promise.resolve(true) : p[0].reduce((q, n) => q.then(y => y && lib(n)), Promise.resolve(true))).then(y => y && Promise.all([C.load(fall === 'drones' ? (C.air.ready() ? [] : [3]) : p[1])].concat(Object.keys(p[2] || {}).map(k => big(k, p[2][k])))).then(l => l.every(Boolean)));
   };
   const spr = (x, n, h, how) => { const q = at(n), s = q.a.s[n], k = how ? .5 : 1, w = h * s[2] / s[3]; x.drawImage(how ? q[how] : q.img, s[0] * k, s[1] * k, s[2] * k, s[3] * k, -w / 2, -h / 2, w, h); };
   /* soft round light in a colour, and a tinted puff of smoke or powder (made once) */
@@ -535,7 +536,14 @@
     aero: [['ucav', 62, 40, 70, -8, f], ['uav', 62, 104, 60, -6, f], ['jet_tejas', 62, 160, 40, -10, f]],
     chip: [['chip', 62, 52, 78, 0, f], ['scope', 62, 146, 62]],
     cosmos: [['moon', 90, 34, 40, 0, f], ['star3d', 30, 30, 20, 0, f], ['star3d', 50, 66, 14, 0, f], ['obs', 62, 134, 100]],
-    weather: [['wxbal', 70, 54, 92, 3, f], ['sonde', 66, 140, 70, 3, f]],
+    // 1.26.17.22: advanced computing, AI, science and defence (js/advanced.js)
+    quantum: [['qfridge', 62, 98, 176]],
+    datacentre: [['rack', 40, 108, 128], ['rack', 88, 116, 112]],
+    mind: [['neural', 62, 50, 76, 0, f], ['chip', 62, 146, 72, 0, f]],
+    collider: [['detector', 62, 62, 104, 0, f], ['star3d', 30, 142, 18, 0, f], ['star3d', 94, 156, 22, 0, f]],
+    fusion: [['torus', 62, 62, 84, 0, f], ['scope', 62, 150, 58]],
+    command: [['sat', 66, 40, 44, 0, f], ['dish', 62, 134, 96]],
+    deepsea: [['sub', 62, 60, 30, 0, f], ['sub', 62, 128, 22, 0, f]],
     deepotsav: [['mandir', 62, 84, 118], ['*d', 28, 158, 30], ['*d', 96, 158, 30], ['*d', 62, 172, 36]],
     rath: [['rath1', 62, 96, 158], ['mari_o', 24, 178, 22], ['mari_y', 100, 178, 22]],
     success: [['cap', 66, 30, 40, -6, f], ['trophy', 62, 112, 96], ['scroll', 62, 174, 26]],
@@ -567,7 +575,7 @@
     }
     return '<div class="bd-gar3" aria-hidden="true">' + wire(kind === 'marigold' || kind === 'hearts' ? '#8a6a2a' : kind === 'lights' || kind === 'xmas' ? '#24402c' : kind === 'drones' ? '#6f86b8' : kind === 'lamps' ? '#4a5866' : kind === 'nodes' ? '#2b8f8a' : '#7d7466') + h + '</div>';
   };
-  const ICON = { hangar: 'jet_q', range: 'missile', radar: 'arrayr', para: 'para2', valour: 'memorial', space: 'lv', lab: 'flask', aero: 'ucav', chip: 'chip', cosmos: 'obs', weather: 'wxbal', deepotsav: 'mandir', rath: 'rath1', success: 'trophy', balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
+  const ICON = { hangar: 'jet_q', range: 'missile', radar: 'arrayr', para: 'para2', valour: 'memorial', space: 'lv', lab: 'flask', aero: 'ucav', chip: 'chip', cosmos: 'obs', quantum: 'qfridge', datacentre: 'rack', mind: 'neural', collider: 'detector', fusion: 'torus', command: 'sat', deepsea: 'sub', deepotsav: 'mandir', rath: 'rath1', success: 'trophy', balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
   C.ICON = ICON;
   C.icon = id => { const n = ICON[id]; if (!n) return ''; if (n === '*d') return dy(40, {}); const s = at(n).a.s[n], h = Math.min(56, 62 * s[3] / s[2]); return C.pic(n, h, { cls: n === 'crescent' ? 'bd-au' : '' }); };
 })();

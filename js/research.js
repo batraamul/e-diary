@@ -63,7 +63,7 @@
       intro: 'A topic (e.g. <b>SDR</b>) can have subtopics (e.g. <b>Spectrum sensing</b>, <b>FPGA implementation</b>). “Search words” are what Search latest looks for — write the full words for short forms (SDR → software defined radio).',
       data: x ? Object.assign({}, x, { parentId: x.parentId || '' }) : { name: '', parentId: parentId || '', q: '', notes: '' },
       fields: [
-        { k: 'name', label: 'Name', req: true, ph: 'SDR, Super-resolution, Radiosonde…' },
+        { k: 'name', label: 'Name', req: true, ph: 'SDR, Super-resolution, Quantum computing…' },
         { k: 'parentId', label: 'Under', type: 'select', options: parents },
         { k: 'q', label: 'Search words', ph: 'software defined radio', hint: 'Leave empty to search for the name' + (parentId || (x && x.parentId) ? ' (with the main topic’s words).' : '.') },
         { k: 'notes', label: 'Notes', type: 'textarea', rows: 3, ph: 'Why this topic, research questions, gaps you have noticed…' },

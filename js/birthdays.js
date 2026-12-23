@@ -81,14 +81,21 @@
     { id: 'aero', label: '🌬️ Wind tunnel & UAV flight test', emo: '🌬️', garland: 'lamps', fall: 'aero', color: '#0369a1' },
     { id: 'chip', label: '🧠 Electronics & AI — chip, circuits, neural network', emo: '🧠', garland: 'nodes', fall: 'chip', color: '#0d9488' },
     { id: 'cosmos', label: '🔭 Observatory — galaxy, planets, meteors', emo: '🔭', garland: 'stars', fall: 'cosmos', color: '#6d28d9' },
-    { id: 'weather', label: '🎈 Weather balloon — radiosonde to 30 km', emo: '⛅', garland: 'nodes', fall: 'weather', color: '#0284c7' },
+    // 1.26.17.22: advanced computing, AI, science and defence (shows in js/advanced.js)
+    { id: 'quantum', label: '⚛️ Quantum computer — qubits, circuit, the answer', emo: '⚛️', garland: 'nodes', fall: 'quantum', color: '#6d28d9' },
+    { id: 'datacentre', label: '🖥️ AI data centre — servers, network, a training run', emo: '🖥️', garland: 'nodes', fall: 'datacentre', color: '#0369a1' },
+    { id: 'mind', label: '🧠 AI model — attention, layers, the next word', emo: '✨', garland: 'nodes', fall: 'mind', color: '#7c3aed' },
+    { id: 'collider', label: '💥 Particle collider — tracks and a new peak', emo: '💫', garland: 'stars', fall: 'collider', color: '#b91c1c' },
+    { id: 'fusion', label: '☀️ Fusion reactor — a star on Earth', emo: '☀️', garland: 'nodes', fall: 'fusion', color: '#be185d' },
+    { id: 'command', label: '🛰️ Joint operations centre — satellites and stations', emo: '🛰️', garland: 'nodes', fall: 'command', color: '#0f766e' },
+    { id: 'deepsea', label: '🌊 Submarine on patrol — deep sea and sonar', emo: '🌊', garland: 'tricolour', fall: 'deepsea', color: '#1e40af' },
     { id: 'deepotsav', label: '🪔 Deepotsav — a river ghat with thousands of diyas', emo: '🪔', garland: 'lights', fall: 'deepotsav', color: '#d97706' },
     { id: 'rath', label: '🛕 Rath Yatra — the three chariots', emo: '🛕', garland: 'marigold', fall: 'rath', color: '#dc2626' },
     { id: 'success', label: '🏆 Achievement — award, degree, promotion', emo: '🏆', garland: 'stars', fall: 'success', color: '#b8860b' },
   ];
   // the looks in groups, for the lists in Settings
-  B.GROUPS = [['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'para', 'valour', 'drones']], ['Science, research & technology', ['space', 'lab', 'aero', 'chip', 'cosmos', 'weather']], ['Grand occasions', ['deepotsav', 'rath', 'success']]];
-  const TH = id => B.THEMES.find(t => t.id === id) || B.THEMES[0];
+  B.GROUPS = [['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'command', 'deepsea', 'para', 'valour', 'drones']], ['Advanced AI & computing', ['quantum', 'datacentre', 'mind', 'chip']], ['Advanced science & research', ['collider', 'fusion', 'space', 'lab', 'aero', 'cosmos']], ['Grand occasions', ['deepotsav', 'rath', 'success']]];
+  const TH = id => B.THEMES.find(t => t.id === (id === 'weather' ? 'quantum' : id)) || B.THEMES[0];      // “weather” was a look of 1.26.17.20 only
   /* 1.26.17.14: Air Force Day, Navy Day and Army Day saved before they had a look of their own (tricolour, with doves,
      butterflies… chosen in its place) take the new one; whatever is chosen after this version stays as chosen */
   const FORCES_AT = 1797958124133;
@@ -108,9 +115,11 @@
     ['butterflies', '🦋 Butterflies'], ['bubbles', '🫧 Bubbles'], ['leaves', '🍂 Autumn leaves'], ['doves', '🕊️ Doves (peace)'], ['music', '🎵 Music notes and dhol'],
     ['drones', '🛸 Drone show: every kind of drone, and a swarm that writes your words in the sky'],
     ['hangar', '🛩️ Hangar: doors open, a fighter rolls out and takes off'], ['range', '🚀 Missile test range: countdown, launch and tracking'], ['radar', '📡 Radar and air defence control room'], ['para', '🪂 Paratroopers, air drop and helicopters'], ['valour', '🎖️ Valour: memorial, flame, flypast'],
-    ['space', '🌕 Space mission: launch, orbit and Moon landing'], ['lab', '🔬 Laboratory: experiments, atoms and formulas'], ['aero', '🌬️ Wind tunnel and UAV flight test'], ['chip', '🧠 Chip, circuits and a neural network'], ['cosmos', '🔭 Observatory: galaxy, planets, meteors'], ['weather', '🎈 Weather balloon: a radiosonde sounding'],
+    ['space', '🌕 Space mission: launch, orbit and Moon landing'], ['lab', '🔬 Laboratory: experiments, atoms and formulas'], ['aero', '🌬️ Wind tunnel and UAV flight test'], ['chip', '🧠 Chip, circuits and a neural network'], ['cosmos', '🔭 Observatory: galaxy, planets, meteors'],
+    ['quantum', '⚛️ Quantum computer: qubits and Grover\'s search'], ['datacentre', '🖥️ AI data centre: servers and a training run'], ['mind', '🧠 AI model: attention and the next word'], ['collider', '💥 Particle collider: tracks and a new peak'], ['fusion', '☀️ Fusion reactor: the plasma lights'],
+    ['command', '🛰️ Joint operations centre: satellites and stations'], ['deepsea', '🌊 Submarine on patrol, with sonar'],
     ['deepotsav', '🪔 Deepotsav: a river ghat with thousands of diyas'], ['rath', '🛕 Rath Yatra: the three chariots'], ['success', '🏆 Achievement: stage, trophy and caps in the air']];
-  const FALLID = f => f === 'om' ? 'kalash' : f;                       // the old “Om and swastik” choice (1.26.17.2: ॐ never falls)
+  const FALLID = f => f === 'om' ? 'kalash' : f === 'weather' ? 'quantum' : f;                       // the old “Om and swastik” choice (1.26.17.2: ॐ never falls)
   // the nine forms of the Devi, one for each day of Navratri: [name, symbol]
   B.NAVDURGA = [['Shailaputri', '⛰️'], ['Brahmacharini', '📿'], ['Chandraghanta', '🔔'], ['Kushmanda', '☀️'], ['Skandamata', '🪷'], ['Katyayani', '⚔️'], ['Kalaratri', '🌑'], ['Mahagauri', '🕊️'], ['Siddhidatri', '🌺']];
   const navDay = k => { const p = ED.panchang ? ED.panchang.day(k) : null; return p && p.navratriDay ? p.navratriDay : 0; };
@@ -184,13 +193,17 @@
       ['Armoured Corps Day', 'national', 'yearly', '05-01', 'army'], ['BRO Raising Day', 'national', 'yearly', '05-07', 'valour', 'Border Roads Organisation — Raising Day'], ['Kargil Vijay Diwas', 'national', 'yearly', '07-26', 'valour', 'कारगिल विजय दिवस — saluting our heroes'],
       ['Gunners\' Day', 'national', 'yearly', '09-28', 'army'], ['Military Nursing Service Day', 'national', 'yearly', '10-01', 'valour', 'Military Nursing Service Day — with gratitude'], ['Territorial Army Day', 'national', 'yearly', '10-09', 'army'], ['EME Day', 'national', 'yearly', '10-15', 'hangar'],
       ['Infantry Day', 'national', 'yearly', '10-27', 'para'], ['Army Aviation Corps Day', 'national', 'yearly', '11-01', 'hangar'], ['Corps of Engineers Day', 'national', 'yearly', '11-18', 'army'],
-      ['Armed Forces Flag Day', 'national', 'yearly', '12-07', 'valour', 'Armed Forces Flag Day — with gratitude'], ['Submarine Day', 'national', 'yearly', '12-08', 'navy'], ['Army Service Corps Day', 'national', 'yearly', '12-08', 'army'],
+      ['Armed Forces Flag Day', 'national', 'yearly', '12-07', 'valour', 'Armed Forces Flag Day — with gratitude'], ['Submarine Day', 'national', 'yearly', '12-08', 'deepsea'], ['Army Service Corps Day', 'national', 'yearly', '12-08', 'army'],
       ['Vijay Diwas', 'national', 'yearly', '12-16', 'valour', 'विजय दिवस — saluting the victory of 1971'],
+      ['CISF Raising Day', 'national', 'yearly', '03-10', 'command'], ['CRPF Raising Day', 'national', 'yearly', '07-27', 'valour'], ['NSG Raising Day', 'national', 'yearly', '10-16', 'command'], ['ITBP Raising Day', 'national', 'yearly', '10-24', 'valour'],
+      ['BSF Raising Day', 'national', 'yearly', '12-01', 'valour', 'BSF Raising Day — जीवन पर्यन्त कर्तव्य'], ['SSB Raising Day', 'national', 'yearly', '12-20', 'command'],
       ['Flight test / field trial', 'other', 'once', '', 'aero', 'Flight test today — all the best!'], ['Project milestone / delivery', 'other', 'once', '', 'hangar', 'Milestone day — well done, team!'],
     ]],
-    ['Science, research & technology', [
-      ['IMD Foundation Day', 'national', 'yearly', '01-15', 'weather', 'IMD Foundation Day — since 1875'], ['National Science Day', 'national', 'yearly', '02-28', 'lab'], ['World Meteorological Day', 'other', 'yearly', '03-23', 'weather'], ['National Maritime Day', 'national', 'yearly', '04-05', 'navy'],
+    ['Advanced AI, science & research', [
+      ['National Science Day', 'national', 'yearly', '02-28', 'lab'], ['World Quantum Day', 'other', 'yearly', '04-14', 'quantum'], ['National Maritime Day', 'national', 'yearly', '04-05', 'deepsea'], ['International Day of Light', 'other', 'yearly', '05-16', 'fusion'],
       ['National Technology Day', 'national', 'yearly', '05-11', 'chip'], ['National Space Day', 'national', 'yearly', '08-23', 'space'], ['Engineers\' Day', 'national', 'yearly', '09-15', 'aero'], ['National Mathematics Day', 'national', 'yearly', '12-22', 'cosmos'],
+      ['Dr. Vikram Sarabhai Jayanti', 'other', 'yearly', '08-12', 'space', 'Remembering Dr. Vikram Sarabhai'], ['Dr. A. P. J. Abdul Kalam Jayanti', 'other', 'yearly', '10-15', 'range', 'Remembering Dr. A. P. J. Abdul Kalam'], ['Dr. Homi J. Bhabha Jayanti', 'other', 'yearly', '10-30', 'fusion', 'Remembering Dr. Homi J. Bhabha'], ['Sir C. V. Raman Jayanti', 'other', 'yearly', '11-07', 'lab', 'Remembering Sir C. V. Raman'], ['World Science Day', 'other', 'yearly', '11-10', 'collider'],
+      ['AI model released', 'other', 'once', '', 'mind', 'The model is live — well done!'], ['Server / GPU cluster ready', 'other', 'once', '', 'datacentre', 'Systems up — well done, team!'],
       ['Paper accepted', 'other', 'once', '', 'success', 'Paper accepted — congratulations!'], ['Thesis submission / viva', 'other', 'once', '', 'success', 'Thesis day — all the best!'],
     ]],
     ['Grand occasions & achievements', [
@@ -445,6 +458,13 @@
       }).join('') + '</ul>' : '<p class="hint">No two of your special days fall on the same date in the next 12 months. When they do, you can choose here what is shown.</p>');
   };
   const skyOn = (look, fall) => (fall || TH(look || 'balloons').fall) === 'drones';
+  /* 1.26.17.22: the weather look is gone, and with it the two weather days it came with; any other day that used it takes the quantum computer */
+  B.reconcile = () => {
+    const d = D(), b = d && d.birthdays; if (!b || !Array.isArray(b.list)) return false; let ch = false;
+    const keep = b.list.filter(x => !(x && x.theme === 'weather' && /^(IMD Foundation Day|World Meteorological Day)$/.test(x.name))); if (keep.length !== b.list.length) { b.list = keep; ch = true; }
+    b.list.forEach(x => { if (x && (x.theme === 'weather' || x.fall === 'weather')) { if (x.theme === 'weather') x.theme = 'quantum'; if (x.fall === 'weather') x.fall = ''; x.updatedAt = Date.now(); ch = true; } });
+    return ch;
+  };
   // the looks: the older ones as before, the others in their groups
   const lookOpts = cur => { const G = B.GROUPS, g = id => G.some(z => z[1].includes(id)), o1 = t => opt(t.id, t.label, cur === t.id); return '<optgroup label="Festivals, birthdays & other days">' + B.THEMES.filter(t => !g(t.id)).map(o1).join('') + '</optgroup>' + G.map(z => '<optgroup label="' + e(z[0]) + '">' + z[1].map(id => o1(TH(id))).join('') + '</optgroup>').join(''); };
   // the shows to look at now, each with one press; nothing is saved

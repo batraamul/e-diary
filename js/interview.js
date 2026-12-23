@@ -308,7 +308,7 @@
     ED.store.commit(); ED.ui.undoToast(U.plural(add.length, 'question') + ' added — write your answer notes for each');
   };
   A['iv-catnew'] = async () => {
-    const v = await ED.ui.prompt({ title: 'New category', label: 'Category', ok: 'Add', hint: 'For example: Presentation, Instrumentation, Meteorology, Vigilance & RTI.' });
+    const v = await ED.ui.prompt({ title: 'New category', label: 'Category', ok: 'Add', hint: 'For example: Presentation, Instrumentation, Defence R&D, Vigilance & RTI.' });
     if (!v || !v.trim()) return;
     if (cats().some(c => c.toLowerCase() === v.trim().toLowerCase())) { ED.ui.toast('That category is already there'); return; }
     ED.store.checkpoint('Category'); IV().cats.push(v.trim()); ED.store.commit(); ED.ui.toast('Category added');

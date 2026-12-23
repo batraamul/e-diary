@@ -667,6 +667,7 @@
     try { if (ED.gdrive) ED.gdrive.init(); } catch (err) { console.error('[e-diary] start', err); }
     try { if (ED.gcal) ED.gcal.init(); } catch (err) { console.error('[e-diary] start', err); }
     try { if (ED.jobs && ED.jobs.dirInit) ED.jobs.dirInit(); } catch (err) { console.error('[e-diary] start', err); }
+    try { if (ED.birthdays && ED.birthdays.reconcile()) ED.store.commit({ reason: 'birthdays' }); } catch (err) { console.error('[e-diary] start', err); }
     try { if (ED.purchases && ED.purchases.reconcile()) ED.store.commit({ reason: 'purchases' }); } catch (err) { console.error('[e-diary] start', err); }
   }
 
