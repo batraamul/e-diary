@@ -26,6 +26,7 @@
     uni: ['mit.edu', 'stanford.edu', 'harvard.edu', 'caltech.edu', 'berkeley.edu', 'ox.ac.uk', 'cam.ac.uk', 'imperial.ac.uk', 'ethz.ch', 'cornell.edu', 'princeton.edu', 'nus.edu.sg'],
     news: ['nytimes.com', 'theguardian.com', 'bbc.com', 'reuters.com', 'washingtonpost.com', 'economist.com', 'thehindu.com', 'indianexpress.com', 'hindustantimes.com', 'timesofindia.indiatimes.com'],
     india: ['gov.in', 'nic.in', 'ac.in', 'res.in', 'indiascience.in', 'downtoearth.org.in', 'thehindu.com', 'iisc.ac.in'],
+    defence: ['drdo.gov.in', 'pib.gov.in', 'mod.gov.in', 'idsa.in', 'janes.com', 'defensenews.com', 'breakingdefense.com', 'navalnews.com', 'flightglobal.com', 'aviationweek.com', 'thedefensepost.com', 'theprint.in'],
   };
   /* the sources of each tab, by name (used when the site search is busy and Top stories is sifted instead) */
   const NAMES = {
@@ -33,6 +34,7 @@
     uni: /\bmit\b|massachusetts institute|stanford|harvard|caltech|berkeley|oxford|cambridge|imperial college|eth z|cornell|princeton|\bnus\b|universit|\biit\b|iisc/i,
     news: /new york times|nytimes|guardian|\bbbc\b|reuters|washington post|economist|the hindu|indian express|hindustan times|times of india/i,
     india: /\bpib\b|press information|gov\.in|\bisro\b|\bdrdo\b|\bcsir\b|\biit\b|iisc|the hindu|down to earth|india science|vigyan|ministry|\bdst\b/i,
+    defence: /\bdrdo\b|\bpib\b|press information|ministry of defence|\bidsa\b|janes|defen[cs]e|naval news|navy|army|air force|flightglobal|aviation week|theprint|military|aerospace/i,
   };
   const TABS = [
     ['top', 'Top stories', 'The newest coverage from news sites around the world (Google News).'],
@@ -40,6 +42,7 @@
     ['uni', 'World universities', 'News from MIT, Stanford, Harvard, Caltech, Berkeley, Oxford, Cambridge, Imperial, ETH Zürich, Cornell, Princeton and NUS.'],
     ['news', 'Newspapers · science', 'The New York Times, The Guardian, BBC, Reuters, The Washington Post, The Economist, The Hindu, Indian Express, Hindustan Times, Times of India.'],
     ['india', 'India', 'Government of India sites (gov.in, nic.in), IITs and universities (ac.in), CSIR and research labs (res.in), India Science, Down To Earth.'],
+    ['defence', 'Defence R&D', 'DRDO, PIB, Ministry of Defence, MP-IDSA, Janes, Defense News, Breaking Defense, Naval News, FlightGlobal, Aviation Week, The Defense Post, ThePrint.'],
     ['tech', 'Tech talk', 'Stories and discussion on Hacker News, the newest first.'],
     ['space', 'Space', 'Spaceflight News: NASA, ESA, ISRO and space-industry news.'],
     ['sites', 'Open on the site', ''],

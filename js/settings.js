@@ -12,6 +12,11 @@
     ['reminders', 'Reminders', 'bell'], ['gcal', 'Google Calendar', 'calendar'], ['data', 'Backup & Sync', 'cloud'], ['lock', 'Password lock', 'lock'], ['help', 'Install & Help', 'help'],
   ];
 
+  // ready-made categories (1.26.17.20): [name, sign, colour of the task titles]
+  const CATSETS = [
+    ['Defence & military', [['Trials & range work', '🚀', '#c25100'], ['Flight test', '🛩️', '#1f6fe0'], ['Design review', '📐', '#3949ab'], ['Quality assurance', '✅', '#2e7d32'], ['Security & classified', '🛡️', '#9b1c1c'], ['Parade & ceremony', '🎖️', '#8a6512'], ['Training & fitness', '🏃', '#556b2f'], ['Logistics & stores', '📦', '#6d4c41']]],
+    ['Research & development', [['Experiment', '🔬', '#00796b'], ['Simulation & modelling', '🧮', '#6a3fb0'], ['Hardware & electronics', '🔌', '#c25100'], ['Software & AI', '🧠', '#1f6fe0'], ['Field trial', '📡', '#0f766e'], ['Paper & patent', '📄', '#ad1457'], ['Procurement (GeM / IFD)', '🧾', '#8a6512'], ['Technology transfer', '🤝', '#2e7d32']]],
+  ];
   const SET = (ED.settings = {
     api: null,
 
@@ -129,6 +134,7 @@
             '<button type="button" class="btn small" data-sc="edit" data-id="' + e(c.id) + '">' + ED.icon('pencil') + 'Edit</button></li>';
         }).join('') + '</ul>' +
         '<button type="button" class="btn" data-sc="add">' + ED.icon('plus') + 'Add category</button>' +
+        '<h3 class="set-h">Ready-made sets</h3><p class="hint">Press one to add it; change or delete it afterwards like any other category.</p>' + CATSETS.map((g, gi) => '<div class="cat-set"><b>' + e(g[0]) + '</b><div class="bd-pchips">' + g[1].map((c, i) => { const has = cats.some(y => y.name.toLowerCase() === c[0].toLowerCase()); return '<button type="button" class="chip' + (has ? ' on' : '') + '" data-sc="set" data-g="' + gi + '" data-i="' + i + '"' + (has ? ' disabled' : '') + '>' + e(c[1] + ' ' + c[0]) + '</button>'; }).join('') + '<button type="button" class="btn small ghost" data-sc="set" data-g="' + gi + '">Add all</button></div></div>').join('') +
         '<h3 class="set-h">Roles</h3><p class="hint">Roles group your daily list (the “FROG” headings). Manage them on the Roles tab.</p>' +
         '<button type="button" class="btn" data-sc="roles">' + ED.icon('compass') + 'Open Roles</button>';
     },
@@ -136,6 +142,12 @@
       b.addEventListener('click', ev => {
         const x = ev.target.closest('[data-sc]'); if (!x) return;
         if (x.dataset.sc === 'add') ED.editors.category(null);
+        if (x.dataset.sc === 'set') {
+          const g = CATSETS[+x.dataset.g][1], have = new Set(D().categories.map(c => c.name.toLowerCase())), add = (x.dataset.i == null ? g : [g[+x.dataset.i]]).filter(c => !have.has(c[0].toLowerCase()));
+          if (!add.length) { ED.ui.toast('All of these are already there'); return; }
+          ED.store.checkpoint('Add categories'); add.forEach(c => D().categories.push({ id: U.uid('cat'), name: c[0], icon: c[1], color: c[2] })); ED.store.commit(); SET.refresh();
+          ED.ui.undoToast(add.length === 1 ? add[0][0] + ' added' : U.plural(add.length, 'category', 'categories') + ' added');
+        }
         if (x.dataset.sc === 'edit') ED.editors.category(x.dataset.id);
         if (x.dataset.sc === 'roles') { SET.api.close(); ED.go.tab('roles'); }
       });
@@ -153,6 +165,7 @@
         (ED.env.claude ? '<p class="hint">Weather needs the self-hosted copy of the diary; this preview page cannot reach the forecast service.</p>' : '') +
         '<h3 class="set-h">Quote of the day</h3>' +
         sw('sq-builtin', S().builtinQuotes !== false, 'Include the built-in quotes', 'Kalam, Vivekananda, Covey, Tagore and others. A different one appears each day.') +
+        sw('sq-motto', !!S().serviceMottoes, 'Include the mottoes of the armed forces and defence research', 'Army, Navy, Air Force, Coast Guard, DRDO, Engineers, Signals and others, among the quotes of the day.') +
         '<ul class="set-list quotes">' + own.map((q, i) => '<li><span class="grow">“' + e(q.text) + '” <span class="hint">— ' + e(q.author || 'Unknown') + '</span></span><button type="button" class="icon-btn sm" data-sq="del" data-i="' + i + '" aria-label="Remove quote">' + ED.icon('x') + '</button></li>').join('') + '</ul>' +
         '<form class="set-row" id="sq-form"><label class="lbl" for="sq-text">Add your own quote</label><textarea id="sq-text" class="field" rows="2" placeholder="The quote"></textarea>' +
         '<div class="inline"><input id="sq-author" class="field" placeholder="Author"><button type="submit" class="btn">' + ED.icon('plus') + 'Add</button></div></form>';
@@ -162,6 +175,7 @@
       b.querySelector('#sw-on').addEventListener('change', ev => { w.on = ev.target.checked; ED.store.commit(); });
       b.querySelector('#sw-unit').addEventListener('change', ev => { w.unit = ev.target.value; ED.store.commit(); ED.weather.refresh(true).then(() => ED.app.requestRender()); });
       b.querySelector('#sq-builtin').addEventListener('change', ev => { S().builtinQuotes = ev.target.checked; ED.store.commit(); });
+      b.querySelector('#sq-motto').addEventListener('change', ev => { S().serviceMottoes = ev.target.checked; ED.store.commit(); });
       b.querySelector('#sw-form').addEventListener('submit', async ev => {
         ev.preventDefault();
         const q = b.querySelector('#sw-q').value.trim(); if (!q) return;

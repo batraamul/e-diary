@@ -39,12 +39,19 @@
     ['Thinking should become your capital asset, no matter whatever ups and downs you come across in your life.', 'Dr. A. P. J. Abdul Kalam'],
   ];
 
+  /* 1.26.17.20: mottoes of the armed forces and defence research, for those who want them (Settings → Weather & Quotes; off until ticked) */
+  const MOTTO = [
+    ['नभः स्पृशं दीप्तम् — Touch the sky with glory', 'Motto of the Indian Air Force'], ['शं नो वरुणः — May the Lord of the ocean be auspicious unto us', 'Motto of the Indian Navy'], ['सेवा परमो धर्मः — Service before self', 'Motto of the Indian Army'],
+    ['बलस्य मूलं विज्ञानम् — Strength’s origin is in science', 'Motto of DRDO'], ['वयं रक्षामः — We protect', 'Motto of the Indian Coast Guard'], ['एकता और अनुशासन — Unity and discipline', 'Motto of the NCC'],
+    ['सर्वत्र — Everywhere', 'Motto of the Corps of Engineers'], ['आकाशे शत्रून् जहि — Kill the enemy in the sky', 'Motto of the Corps of Army Air Defence'], ['तीव्र चौकस — Swift and secure', 'Motto of the Corps of Signals'], ['जीवन पर्यन्त कर्तव्य — Duty unto death', 'Motto of the Border Security Force'],
+  ];
   ED.quotes = {
+    mottoes: MOTTO.map(([text, author]) => ({ text, author })),
     builtIn: Q.map(([text, author]) => ({ text, author })),
     pool() {
       const d = ED.store.data;
       const own = (d.quotes || []).filter(q => q && q.text);
-      const list = (d.settings.builtinQuotes !== false ? this.builtIn : []).concat(own);
+      const list = (d.settings.builtinQuotes !== false ? this.builtIn : []).concat(d.settings.serviceMottoes ? this.mottoes : [], own);
       return list.length ? list : this.builtIn;
     },
     forDate(k, shift) {

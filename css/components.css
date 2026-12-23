@@ -378,6 +378,11 @@ html.locked #toast-root { z-index: 1350; }
 .lk-seg { flex-wrap: wrap; }
 .lk-foot { margin-top: 16px; }
 .lk-pop { display: flex; flex-direction: column; gap: 10px; padding: 4px; max-width: 290px; }
+/* the round colours keep their full width (they lay over one another) */
+.lk .lk-sw { width: 26px; height: 26px; border-radius: 50%; background: none; }
+.cat-set { margin: 8px 0 12px; }
+.lk-gh { margin: 14px 0 7px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.lk-pg { font-size: 12px; color: var(--ink-2); margin-bottom: -5px; }
 .lk-pop-h { font-size: 13px; color: var(--ink-2); }
 .lk-mini { display: grid; grid-template-columns: repeat(7, 34px); gap: 6px; }
 .lk-m { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }

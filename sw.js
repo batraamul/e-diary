@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.19';   // 1.26.17.19: a preview keeps to its own date; two special days on one day: only one, one by one, or together
+const VERSION = 'e-diary-1.26.17.20';   // 1.26.17.20: 14 new looks and shows (defence, science, grand occasions), 21 new diary looks, defence R&D options; shows are fetched only when they play
 const ASSETS = [
   './',
   './index.html',
@@ -109,6 +109,15 @@ const ASSETS = [
   './icons/basant.webp',
   './js/drone3d.js',
   './js/swarm.js',
+  './js/fxatlas2.js',
+  './js/defence.js',
+  './js/science.js',
+  './js/occasions.js',
+  './icons/defence.webp',
+  './icons/hangar.webp',
+  './icons/hangar2.webp',
+  './icons/peaks.webp',
+  './icons/earth.webp',
   './js/drones.js',
   './icons/drones.webp',
   './icons/fx.webp',

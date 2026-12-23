@@ -26,7 +26,7 @@
   const OPT = () => Object.assign({ on: true, where: 'daily', banner: true, garland: true, sides: true, confetti: true, motion: true }, RD().opt || {});
 
   /* ---------------- looks ----------------
-     garland: bunting | marigold | stars | lights | xmas | tricolour | hearts | leaves   (C.garland in js/celebrate.js)
+     garland: bunting | marigold | stars | lights | xmas | tricolour | hearts | leaves | lamps | nodes   (C.garland in js/celebrate.js)
      fall: the live show when you celebrate — a scene of js/celebrate.js (B.FALLS)
      what stands at the sides goes by the look's id (SIDE in js/celebrate.js); emo: the sign in lists and menus */
   B.THEMES = [
@@ -70,7 +70,24 @@
     { id: 'puja', label: '🏺 Puja — kalash, akshat & shubh-labh', emo: '🏺', garland: 'marigold', fall: 'kalash', color: '#ea580c' },
     { id: 'drones', label: '🛸 Drone show — writes your words in the sky', emo: '🛸', garland: 'drones', fall: 'drones', color: '#1d8fe0' },
     { id: 'party', label: '🎉 Celebration — any event', emo: '🎉', garland: 'bunting', fall: 'confetti', color: '#8b5cf6' },
+    // 1.26.17.20: armed forces & defence, science & research, and three more occasions (shows in js/defence.js, js/science.js, js/occasions.js)
+    { id: 'hangar', label: '🛩️ Aircraft hangar — doors open, fighter rolls out at dawn', emo: '🛩️', garland: 'lamps', fall: 'hangar', color: '#475569' },
+    { id: 'range', label: '🚀 Missile test range — countdown, launch, tracking', emo: '🚀', garland: 'lamps', fall: 'range', color: '#b45309' },
+    { id: 'radar', label: '📡 Radar & air defence control room', emo: '📡', garland: 'nodes', fall: 'radar', color: '#0f766e' },
+    { id: 'para', label: '🪂 Airborne forces — paratroopers and air drop', emo: '🪂', garland: 'tricolour', fall: 'para', color: '#9f1239' },
+    { id: 'valour', label: '🎖️ Valour — memorial, flame and flypast', emo: '🎖️', garland: 'tricolour', fall: 'valour', color: '#b45309' },
+    { id: 'space', label: '🌕 Space mission — launch, orbit, Moon landing', emo: '🌕', garland: 'stars', fall: 'space', color: '#4338ca' },
+    { id: 'lab', label: '🔬 Research laboratory — experiments and formulas', emo: '🔬', garland: 'nodes', fall: 'lab', color: '#0e7490' },
+    { id: 'aero', label: '🌬️ Wind tunnel & UAV flight test', emo: '🌬️', garland: 'lamps', fall: 'aero', color: '#0369a1' },
+    { id: 'chip', label: '🧠 Electronics & AI — chip, circuits, neural network', emo: '🧠', garland: 'nodes', fall: 'chip', color: '#0d9488' },
+    { id: 'cosmos', label: '🔭 Observatory — galaxy, planets, meteors', emo: '🔭', garland: 'stars', fall: 'cosmos', color: '#6d28d9' },
+    { id: 'weather', label: '🎈 Weather balloon — radiosonde to 30 km', emo: '⛅', garland: 'nodes', fall: 'weather', color: '#0284c7' },
+    { id: 'deepotsav', label: '🪔 Deepotsav — a river ghat with thousands of diyas', emo: '🪔', garland: 'lights', fall: 'deepotsav', color: '#d97706' },
+    { id: 'rath', label: '🛕 Rath Yatra — the three chariots', emo: '🛕', garland: 'marigold', fall: 'rath', color: '#dc2626' },
+    { id: 'success', label: '🏆 Achievement — award, degree, promotion', emo: '🏆', garland: 'stars', fall: 'success', color: '#b8860b' },
   ];
+  // the looks in groups, for the lists in Settings
+  B.GROUPS = [['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'para', 'valour', 'drones']], ['Science, research & technology', ['space', 'lab', 'aero', 'chip', 'cosmos', 'weather']], ['Grand occasions', ['deepotsav', 'rath', 'success']]];
   const TH = id => B.THEMES.find(t => t.id === id) || B.THEMES[0];
   /* 1.26.17.14: Air Force Day, Navy Day and Army Day saved before they had a look of their own (tricolour, with doves,
      butterflies… chosen in its place) take the new one; whatever is chosen after this version stays as chosen */
@@ -89,7 +106,10 @@
     ['harvest', '🌾 Wheat and sugarcane (Baisakhi, Pongal)'], ['ganga', '🌊 Ganga: water and floating diyas'], ['lanterns', '🏮 Sky lanterns rising'], ['sweets', '🍬 Sweets: ladoo, jalebi'],
     ['rakhi', '🧵 Rakhis and sweets'], ['onam', '🌼 A pookalam laid in petals (Onam)'], ['rangoli', '🎨 A rangoli laid in colours'], ['gold', '✨ Golden glitter'], ['gifts', '🎁 Gifts'],
     ['butterflies', '🦋 Butterflies'], ['bubbles', '🫧 Bubbles'], ['leaves', '🍂 Autumn leaves'], ['doves', '🕊️ Doves (peace)'], ['music', '🎵 Music notes and dhol'],
-    ['drones', '🛸 Drone show: every kind of drone, and a swarm that writes your words in the sky']];
+    ['drones', '🛸 Drone show: every kind of drone, and a swarm that writes your words in the sky'],
+    ['hangar', '🛩️ Hangar: doors open, a fighter rolls out and takes off'], ['range', '🚀 Missile test range: countdown, launch and tracking'], ['radar', '📡 Radar and air defence control room'], ['para', '🪂 Paratroopers, air drop and helicopters'], ['valour', '🎖️ Valour: memorial, flame, flypast'],
+    ['space', '🌕 Space mission: launch, orbit and Moon landing'], ['lab', '🔬 Laboratory: experiments, atoms and formulas'], ['aero', '🌬️ Wind tunnel and UAV flight test'], ['chip', '🧠 Chip, circuits and a neural network'], ['cosmos', '🔭 Observatory: galaxy, planets, meteors'], ['weather', '🎈 Weather balloon: a radiosonde sounding'],
+    ['deepotsav', '🪔 Deepotsav: a river ghat with thousands of diyas'], ['rath', '🛕 Rath Yatra: the three chariots'], ['success', '🏆 Achievement: stage, trophy and caps in the air']];
   const FALLID = f => f === 'om' ? 'kalash' : f;                       // the old “Om and swastik” choice (1.26.17.2: ॐ never falls)
   // the nine forms of the Devi, one for each day of Navratri: [name, symbol]
   B.NAVDURGA = [['Shailaputri', '⛰️'], ['Brahmacharini', '📿'], ['Chandraghanta', '🔔'], ['Kushmanda', '☀️'], ['Skandamata', '🪷'], ['Katyayani', '⚔️'], ['Kalaratri', '🌑'], ['Mahagauri', '🕊️'], ['Siddhidatri', '🌺']];
@@ -156,6 +176,26 @@
     ['National days', [
       ['Republic Day', 'national', 'yearly', '01-26', 'tricolour'], ['Independence Day', 'national', 'yearly', '08-15', 'tricolour'], ['Gandhi Jayanti', 'national', 'yearly', '10-02', 'tricolour'],
       ['Army Day', 'national', 'yearly', '01-15', 'army'], ['Air Force Day', 'national', 'yearly', '10-08', 'airforce'], ['Navy Day', 'national', 'yearly', '12-04', 'navy'],
+    ]],
+    ['Armed forces & defence', [
+      ['DRDO Day', 'national', 'yearly', '01-01', 'range', 'DRDO Day — बलस्य मूलं विज्ञानम्'], ['Armed Forces Veterans\' Day', 'national', 'yearly', '01-14', 'valour', 'Armed Forces Veterans\' Day — with gratitude'], ['Beating Retreat', 'national', 'yearly', '01-29', 'tricolour'],
+      ['Indian Coast Guard Day', 'national', 'yearly', '02-01', 'navy', 'Indian Coast Guard Day — वयं रक्षामः'], ['Corps of Signals Day', 'national', 'yearly', '02-15', 'radar'], ['Assam Rifles Raising Day', 'national', 'yearly', '03-24', 'army'],
+      ['Army Medical Corps Day', 'national', 'yearly', '04-03', 'army'], ['Army Ordnance Corps Day', 'national', 'yearly', '04-08', 'range'], ['Siachen Day', 'national', 'yearly', '04-13', 'valour', 'Siachen Day — saluting the guardians of the glacier'],
+      ['Armoured Corps Day', 'national', 'yearly', '05-01', 'army'], ['BRO Raising Day', 'national', 'yearly', '05-07', 'valour', 'Border Roads Organisation — Raising Day'], ['Kargil Vijay Diwas', 'national', 'yearly', '07-26', 'valour', 'कारगिल विजय दिवस — saluting our heroes'],
+      ['Gunners\' Day', 'national', 'yearly', '09-28', 'army'], ['Military Nursing Service Day', 'national', 'yearly', '10-01', 'valour', 'Military Nursing Service Day — with gratitude'], ['Territorial Army Day', 'national', 'yearly', '10-09', 'army'], ['EME Day', 'national', 'yearly', '10-15', 'hangar'],
+      ['Infantry Day', 'national', 'yearly', '10-27', 'para'], ['Army Aviation Corps Day', 'national', 'yearly', '11-01', 'hangar'], ['Corps of Engineers Day', 'national', 'yearly', '11-18', 'army'],
+      ['Armed Forces Flag Day', 'national', 'yearly', '12-07', 'valour', 'Armed Forces Flag Day — with gratitude'], ['Submarine Day', 'national', 'yearly', '12-08', 'navy'], ['Army Service Corps Day', 'national', 'yearly', '12-08', 'army'],
+      ['Vijay Diwas', 'national', 'yearly', '12-16', 'valour', 'विजय दिवस — saluting the victory of 1971'],
+      ['Flight test / field trial', 'other', 'once', '', 'aero', 'Flight test today — all the best!'], ['Project milestone / delivery', 'other', 'once', '', 'hangar', 'Milestone day — well done, team!'],
+    ]],
+    ['Science, research & technology', [
+      ['IMD Foundation Day', 'national', 'yearly', '01-15', 'weather', 'IMD Foundation Day — since 1875'], ['National Science Day', 'national', 'yearly', '02-28', 'lab'], ['World Meteorological Day', 'other', 'yearly', '03-23', 'weather'], ['National Maritime Day', 'national', 'yearly', '04-05', 'navy'],
+      ['National Technology Day', 'national', 'yearly', '05-11', 'chip'], ['National Space Day', 'national', 'yearly', '08-23', 'space'], ['Engineers\' Day', 'national', 'yearly', '09-15', 'aero'], ['National Mathematics Day', 'national', 'yearly', '12-22', 'cosmos'],
+      ['Paper accepted', 'other', 'once', '', 'success', 'Paper accepted — congratulations!'], ['Thesis submission / viva', 'other', 'once', '', 'success', 'Thesis day — all the best!'],
+    ]],
+    ['Grand occasions & achievements', [
+      ['Deepotsav (eve of Diwali)', 'festival', 'hindu', 'Narak Chaturdashi', 'deepotsav', 'दीपोत्सव की शुभकामनाएँ — Happy Deepotsav!'], ['Rath Yatra — the three chariots', 'festival', 'hindu', 'Jagannath Rath Yatra', 'rath', 'जय जगन्नाथ — Happy Rath Yatra!'],
+      ['Convocation', 'other', 'once', '', 'success'], ['Promotion', 'other', 'once', '', 'success', 'Congratulations on the promotion!'], ['Award', 'other', 'once', '', 'success'], ['Exam result', 'other', 'once', '', 'success'],
     ]],
   ];
 
@@ -335,7 +375,7 @@
   B.skySign = x => {
     const n = String(x.name || '').toLowerCase(), own = [].concat(...B.PRESETS.map(g => g[1])).find(p => p[0].toLowerCase() === n || (x.fest && p[3] === x.fest)), kd = kindOf(x), id = own ? own[4] : x.theme !== 'drones' ? lookOf(x) : '';
     if (kd === 'birthday') return 'cake'; if (kd === 'anniversary') return 'heart'; if (kd === 'national' || /^(tricolour|airforce|navy|army)$/.test(id)) return 'flag';
-    const p = ED.celebrate.ICON[id] || 'star3d'; return p === '*d' ? 'diya' : p === 'ekonkar' ? 'ੴ' : p === 'bal_h' ? 'heart' : p === 'd_hepta' ? 'star3d' : p;
+    const p = ED.celebrate.ICON[id] || 'star3d'; return p === '*d' ? 'diya' : p === 'ekonkar' ? 'ੴ' : p === 'bal_h' ? 'heart' : p === 'd_hepta' || ED.FXE.s[p] ? 'star3d' : p;
   };
   B.burst = (c, fall, k, x) => {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -405,6 +445,11 @@
       }).join('') + '</ul>' : '<p class="hint">No two of your special days fall on the same date in the next 12 months. When they do, you can choose here what is shown.</p>');
   };
   const skyOn = (look, fall) => (fall || TH(look || 'balloons').fall) === 'drones';
+  // the looks: the older ones as before, the others in their groups
+  const lookOpts = cur => { const G = B.GROUPS, g = id => G.some(z => z[1].includes(id)), o1 = t => opt(t.id, t.label, cur === t.id); return '<optgroup label="Festivals, birthdays & other days">' + B.THEMES.filter(t => !g(t.id)).map(o1).join('') + '</optgroup>' + G.map(z => '<optgroup label="' + e(z[0]) + '">' + z[1].map(id => o1(TH(id))).join('') + '</optgroup>').join(''); };
+  // the shows to look at now, each with one press; nothing is saved
+  const showsHtml = () => '<h3 class="set-h">Watch the shows</h3><p class="hint">Press one to see it now (Esc or ✕ Stop ends it). To use it on a day, choose it as that day\'s <b>Look</b> below. Each is fetched only when it plays, so the diary opens as fast as before.</p>' +
+    '<div class="bd-presets">' + B.GROUPS.map(z => '<details class="bd-pgrp"' + (z === B.GROUPS[0] ? ' open' : '') + '><summary>' + e(z[0]) + ' <span class="hint">(' + z[1].length + ')</span></summary><div class="bd-shows">' + z[1].map(id => { const t = TH(id); return '<button type="button" data-bdx="show" data-id="' + id + '" title="' + e(t.label.replace(/^\S+\s/, '')) + '"><span class="bd-sh-i" aria-hidden="true">' + (ED.celebrate.icon ? ED.celebrate.icon(id) || e(t.emo) : e(t.emo)) + '</span>' + e(t.label.replace(/^\S+\s/, '').split(' — ')[0]) + '</button>'; }).join('') + '</div></details>').join('') + '</div>';
   B.settingsHtml = () => {
     const o = OPT(), list = RD().list.slice().sort((a, b) => (B.next(a) || '9').localeCompare(B.next(b) || '9'));
     const x = draft || (editId ? RD().list.find(p => p.id === editId) || {} : {});
@@ -420,8 +465,8 @@
       '<div class="set-row bd-where"><span>Where</span><label><input type="radio" name="bd-where" value="daily"' + (o.where !== 'all' ? ' checked' : '') + '> Daily page (the day shown)</label><label><input type="radio" name="bd-where" value="all"' + (o.where === 'all' ? ' checked' : '') + '> Every page on the day</label></div>' +
       sw('banner', o.banner, 'Banner with the name, age or greeting') + sw('garland', o.garland, 'Garland across the top of the pages') + sw('sides', o.sides, 'Decorations at the sides') +
       sw('confetti', o.confetti, 'Confetti, snow, petals or colours when the page opens (once a day)') + sw('motion', o.motion, 'Gentle movement (floating, twinkling lights, flickering candles)') + sw('loop', o.loop, 'Keep celebrating — again and again while the page is open (also the 🔁 button on the banner)') + '</div>' +
-      clashHtml() +
-      '<h3 class="set-h">Festivals — add with one click</h3>' +
+      clashHtml() + showsHtml() +
+      '<h3 class="set-h">Festivals and special days — add with one click</h3>' +
       '<div class="bd-presets">' + B.PRESETS.map(([grp, items], gi) => '<details class="bd-pgrp"><summary>' + e(grp) + ' <span class="hint">(' + items.filter(it => have.has(it[0].toLowerCase())).length + ' of ' + items.length + ' added)</span></summary><div class="bd-pchips">' +
         items.map((it, ii) => '<button type="button" class="chip bd-pchip' + (have.has(it[0].toLowerCase()) ? ' on' : '') + '" data-bdx="preset" data-g="' + gi + '" data-i="' + ii + '"' + (have.has(it[0].toLowerCase()) ? ' disabled' : '') + '>' + e(TH(it[4]).emo + ' ' + it[0]) + '</button>').join('') +
         '<button type="button" class="btn small ghost" data-bdx="preset-all" data-g="' + gi + '">Add all of these</button></div></details>').join('') + '</div>' +
@@ -444,8 +489,9 @@
       '<label>Paksha<select class="field" id="bd-pk">' + PAK.map((p, i) => opt(i, p, pk === i)).join('') + '</select></label>' +
       '<label>Tithi<select class="field" id="bd-tn">' + Array.from({ length: 15 }, (_, i) => opt(i + 1, (i + 1) + (i === 14 ? ' (Purnima / Amavasya)' : ''), tn === i + 1)).join('') + '</select></label></div>' +
       '<label class="bd-r bd-r-easter">Days from Easter Sunday<select class="field" id="bd-off">' + [[-2, 'Good Friday (−2)'], [-7, 'Palm Sunday (−7)'], [0, 'Easter Sunday'], [1, 'Easter Monday (+1)'], [39, 'Ascension (+39)'], [49, 'Pentecost (+49)']].map(v => opt(v[0], v[1], (+x.off || 0) === v[0])).join('') + '</select></label>' +
-      '<label>Look<select class="field" id="bd-theme">' + B.THEMES.map(t => opt(t.id, t.label, (lookOf(x) || 'balloons') === t.id)).join('') + '</select></label>' +
+      '<label>Look<select class="field" id="bd-theme">' + lookOpts(lookOf(x) || 'balloons') + '</select></label>' +
       '<label>What falls when you celebrate<select class="field" id="bd-fall">' + opt('', 'As the look (' + ((B.FALLS.find(f => f[0] === TH(lookOf(x)).fall) || [0, ''])[1]) + ')', !x.fall || !!forcesOf(x)) + B.FALLS.map(f => opt(f[0], f[1], !forcesOf(x) && FALLID(x.fall) === f[0])).join('') + '</select></label>' +
+      '<div class="bd-wide bd-try"><button type="button" class="btn small ghost" data-bdx="try">▶ Watch this show now</button></div>' +
       '<div class="bd-wide bd-sky"><label for="bd-write">Words the drones write in the sky (empty: the day\'s own greeting)</label><div class="bd-skyrow"><input class="field" id="bd-write" maxlength="70" value="' + e(x.write || '') + '" placeholder="e.g. Happy Birthday Amul"><button type="button" class="btn small" data-bdx="sky">▶ Try it</button></div><span class="hint">Any language. The lines break by themselves; type / where you want a new line. Best up to about 30 letters.</span></div>' +
       '<div class="bd-colors"><span>Colour</span><button type="button" class="bd-col bd-col-auto' + (!x.color ? ' on' : '') + '" data-col="" title="The look\'s own colour" aria-label="The look\'s own colour">A</button>' + B.COLORS.map(cl => '<button type="button" class="bd-col' + (x.color === cl[0] ? ' on' : '') + '" data-col="' + cl[0] + '" style="background:' + cl[0] + '" aria-label="' + cl[1] + '" title="' + cl[1] + '"></button>').join('') +
       '<input type="color" id="bd-color" value="' + e(x.color || TH(lookOf(x)).color) + '" aria-label="Any colour"><input type="hidden" id="bd-colv" value="' + e(x.color || '') + '"></div>' +
@@ -492,6 +538,10 @@
       if (k === 'sky') {                                                // see the words now; nothing is saved
         const v = s => (q(s) || {}).value || '', y = { name: v('#bd-name').trim() || 'Name', kind: v('#bd-kind'), title: v('#bd-title').trim(), theme: v('#bd-theme'), fest: v('#bd-rule') === 'hindu' ? v('#bd-fest') : '', write: v('#bd-write').trim() };
         ED.celebrate.start('drones', { color: v('#bd-colv') || TH(y.theme).color, text: B.skyText(y), sign: B.skySign(y), theme: 'drones' }).then(ok => { if (!ok) ED.ui.toast('The show could not start — try again when the diary has loaded fully', { kind: 'err' }); });
+      }
+      if (k === 'show' || k === 'try') {                                 // a show now; nothing is saved
+        const v = s => (q(s) || {}).value || '', th = TH(k === 'show' ? id : v('#bd-theme')), y = { name: k === 'try' ? v('#bd-name').trim() : '', kind: k === 'try' ? v('#bd-kind') : 'other', title: k === 'try' ? v('#bd-title').trim() : '', theme: th.id, fest: '', write: k === 'try' ? v('#bd-write').trim() : '' };
+        ED.celebrate.start(FALLID((k === 'try' && v('#bd-fall')) || th.fall), { color: (k === 'try' && v('#bd-colv')) || th.color, theme: th.id, name: y.name, text: y.name || y.write ? B.skyText(y) : 'Jai Hind / जय हिन्द', sign: y.name ? B.skySign(y) : 'flag' }).then(ok => { if (!ok) ED.ui.toast('The show could not be fetched — connect to the internet once, then try again', { kind: 'err' }); });
       }
       if (k === 'cancel') { editId = null; draft = null; redo(); }
       if (k === 'preview') { endPreview(); B.preview = id; B.previewAt = Date.now(); nextCache.clear(); if (ED.settings.api) ED.settings.api.close(); if (ED.go && ED.go.tab) ED.go.tab('daily'); else ED.app.render(); }

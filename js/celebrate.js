@@ -12,14 +12,14 @@
    It draws less by itself on a slow computer. Also here: the decorations of the page (C.side, C.garland, C.icon). */
 (function () {
   'use strict';
-  const ED = window.ED, U = ED.util, C = (ED.celebrate = { active: false, touched: 0 }), A = ED.FXA, B2 = ED.FXB, B3 = ED.FXC, B4 = ED.FXD;       // sheets of pictures: everything · aircraft, ships and guns · Basant · drones (all but the first are fetched only where they are used)
+  const ED = window.ED, U = ED.util, C = (ED.celebrate = { active: false, touched: 0 }), A = ED.FXA, B2 = ED.FXB, B3 = ED.FXC, B4 = ED.FXD, B5 = ED.FXE;       // sheets of pictures: everything · aircraft, ships and guns · Basant · drones · defence and science (all but the first are fetched only where they are used)
   const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, rnd = Math.random, min = Math.min, max = Math.max;
   const R = (a, b) => a + rnd() * (b - a), pick = l => l[(rnd() * l.length) | 0], clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = t => t * t * (3 - 2 * t);
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, w | 0); c.height = max(1, h | 0); return c; };
 
   /* ---------------- pictures ---------------- */
-  const dark = 'dark', soft = 'soft', SH = [A, B2, B3, B4].map(a => ({ a, img: null, dark: null, soft: null, wait: null })), at = n => SH.find(h => h.a.s[n]) || null;
-  SH.forEach((h, i) => i === 2 || document.documentElement.style.setProperty(['--fx', '--fx2', '', '--fx4'][i], 'url("' + new URL(h.a.src, document.baseURI).href + '")'));
+  const dark = 'dark', soft = 'soft', SH = [A, B2, B3, B4, B5].map(a => ({ a, img: null, dark: null, soft: null, wait: null })), at = n => SH.find(h => h.a.s[n]) || null;
+  SH.forEach((h, i) => i === 2 || document.documentElement.style.setProperty(['--fx', '--fx2', '', '--fx4', '--fx5'][i], 'url("' + new URL(h.a.src, document.baseURI).href + '")'));
   const get = q => q.wait || (q.wait = new Promise(ok => {
     const i = new Image(); i.onerror = () => { q.wait = null; ok(false); };
     i.onload = () => {
@@ -29,7 +29,22 @@
     };
     i.src = q.a.src;
   }));
-  C.load = more => Promise.all([get(SH[0])].concat(more ? [get(SH[more])] : [])).then(l => l.every(Boolean));
+  C.load = more => Promise.all([get(SH[0])].concat((Array.isArray(more) ? more : more ? [more] : []).map(i => get(SH[i])))).then(l => l.every(Boolean));
+  /* 1.26.17.20: what a show needs beyond this file — its scripts, sheets of pictures and large pictures — is fetched when that show is
+     about to play, not when the diary opens (the offline copy, sw.js, keeps them all). fall: [scripts in order, sheets, pictures] */
+  const FO = ['forces'], DE = ['forces', 'defence'], SI = ['forces', 'science'], OC = ['forces', 'occasions'], PART = {
+    tricolour: [FO, [1]], airforce: [FO, [1]], navy: [FO, [1]], army: [FO, [1]], basant: [['basant'], [2]], drones: [['drone3d', 'swarm', 'drones'], []],
+    hangar: [DE, [1, 4], { night: 'icons/hangar.webp', day: 'icons/hangar2.webp' }], range: [DE, [1, 4]], radar: [DE, [1, 4]], para: [DE, [1, 4]], valour: [DE, [1, 4], { peaks: 'icons/peaks.webp' }],
+    space: [SI, [1, 4], { earth: 'icons/earth.webp' }], lab: [SI, [1, 4]], aero: [SI, [1, 4]], chip: [SI, [1, 4]], cosmos: [SI, [1, 4]], weather: [SI, [1, 4]],
+    deepotsav: [OC, [1, 4]], rath: [OC, [1, 4]], success: [OC, [1, 4]],
+  };
+  C.PART = PART; C.pics = {};
+  const libs = {}, lib = n => libs[n] || (libs[n] = new Promise(ok => { const q = document.createElement('script'); q.src = 'js/' + n + '.js'; q.onload = () => ok(true); q.onerror = () => { libs[n] = null; q.remove(); ok(false); }; document.head.appendChild(q); }));
+  const big = (k, src) => C.pics[k] ? Promise.resolve(true) : new Promise(ok => { const i = new Image(); i.onload = () => { C.pics[k] = i; ok(true); }; i.onerror = () => ok(false); i.src = src; });
+  C.need = fall => {                                             // → true when all that this show needs is here
+    const p = PART[fall]; if (!p) return C.load();
+    return (SC[fall] ? Promise.resolve(true) : p[0].reduce((q, n) => q.then(y => y && lib(n)), Promise.resolve(true))).then(y => y && Promise.all([C.load(fall === 'drones' ? (C.air.ready() ? [] : [3]) : p[1])].concat(Object.keys(p[2] || {}).map(k => big(k, p[2][k])))).then(l => l.every(Boolean)));
+  };
   const spr = (x, n, h, how) => { const q = at(n), s = q.a.s[n], k = how ? .5 : 1, w = h * s[2] / s[3]; x.drawImage(how ? q[how] : q.img, s[0] * k, s[1] * k, s[2] * k, s[3] * k, -w / 2, -h / 2, w, h); };
   /* soft round light in a colour, and a tinted puff of smoke or powder (made once) */
   const gc = {}, pc = {};
@@ -68,7 +83,7 @@
   };
   const EV = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
   const off = () => { EV.forEach(n => window.removeEventListener(n, busy, true)); U.$$('.bd-stop').forEach(b => b.remove()); };
-  C.start = (fall, o) => C.load(/^(tricolour|airforce|navy|army)$/.test(fall) ? 1 : fall === 'basant' ? 2 : fall === 'drones' && !C.air.ready() ? 3 : 0).then(ok => {
+  C.start = (fall, o) => C.need(fall).then(ok => {
     if (!ok) return false;
     C.stop(true); o = o || {};
     const w = window.innerWidth, h = window.innerHeight, d = min(1.5, window.devicePixelRatio || 1), g = min(1, 1400 / w), host = document.createElement('div');
@@ -113,7 +128,7 @@
     for (let i = s.flash.length - 1; i >= 0; i--) { const f = s.flash[i]; f.a -= dt / f.life * f.a0; if (f.a <= 0) s.flash.splice(i, 1); else s.light.push(f); }
     if (!s.lit) return;
     const k = W / s.w, put = (col, mul) => s.light.forEach(l => { const r = l.r * k, X = l.x * k, Y = l.y * k, a = clamp(l.a * mul, 0, 1); if (a < .01) return; const q = x.createRadialGradient(X, Y, 0, X, Y, r), c = col ? l.c : '0,0,0'; q.addColorStop(0, 'rgba(' + c + ',' + a + ')'); q.addColorStop(.35, 'rgba(' + c + ',' + a * .5 + ')'); q.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = q; x.fillRect(X - r, Y - r, r * 2, r * 2); });
-    x.globalCompositeOperation = 'destination-out'; put(false, .46); x.globalCompositeOperation = 'source-over'; put(true, .2);
+    if (!s.solid) { x.globalCompositeOperation = 'destination-out'; put(false, .46); } x.globalCompositeOperation = 'source-over'; put(true, .2);      // s.solid: a scene with its own surroundings, the page does not show through
   };
   const lamp = (s, x, y, r, a, c) => { s.light.push({ x, y, r, a, c }); };
   const flash = (s, x, y, r, a, c, life) => { s.flash.push({ x, y, r, a, a0: a, c, life }); };
@@ -461,12 +476,12 @@
   const flockFar = s => { const L = Array.from({ length: 9 }, (_, i) => [R(-.4, .1), .16 + rnd() * .2, R(.018, .026), R(0, 9), R(4, 8)]); s.back.push((x, gl, dt, t) => { x.strokeStyle = 'rgba(50,35,45,.75)'; x.lineWidth = 1.6; L.forEach(b => { b[0] += b[2] * dt; const X = b[0] * s.w, Y = b[1] * s.h, f = sin(t * 7 + b[3]) * b[4] * .7; x.beginPath(); x.moveTo(X - b[4] * 1.5, Y - f); x.quadraticCurveTo(X - b[4] * .5, Y - b[4] * .4, X, Y); x.quadraticCurveTo(X + b[4] * .5, Y - b[4] * .4, X + b[4] * 1.5, Y - f); x.stroke(); }); }); };
   const glitterDay = s => shower(s, [['star3d', 12, 20, () => ({ vf: R(1.5, 3) })]], 3);
   C.scenes = SC;
-  C.kit = { TAU, R, pick, clamp, ease, hex, spr, at, A, B2, GOLD, WARM, WHITE, AMB, MARI, puff, puffOf, spark, halo, haze, lamp, flash, shower, day, clouds, stars, paper, flock, flockFar, burst, whole, add, diyaAt, flame, kitesOf, cv, DEVA };     // for js/forces.js and js/basant.js
+  C.kit = { TAU, R, pick, clamp, ease, hex, spr, at, A, B2, GOLD, WARM, WHITE, AMB, MARI, puff, puffOf, spark, halo, haze, lamp, flash, shower, day, clouds, stars, paper, flock, flockFar, burst, whole, add, diyaAt, flame, kitesOf, cv, DEVA, night, dusk, moon, diyaRow, water, afloat, show, rocket, glitter, rain, lightning, snow, still, label, skyLamps, balloons, B5 };     // for js/forces.js and js/basant.js
 
   /* ---------------- the page's own decorations (behind the writing; js/birthdays.js paints them) ---------------- */
   const px = v => (Math.round(v * 10) / 10) + 'px';
   /* one picture, h pixels high, as HTML. o: { x, y (px or %), rot, cls, delay, flip } — its middle at x, y */
-  C.pic = (n, h, o) => { const q = at(n); if (!q) return ''; const s = q.a.s[n]; o = o || {}; const k = h / s[3], w = s[2] * k, pos = v => typeof v === 'number' ? px(v) : v; return '<i class="bd-sp ' + (o.cls || '') + (q === SH[1] ? ' two' : q === SH[3] ? ' four' : '') + '" style="width:' + px(w) + ';height:' + px(h) + ';background-size:' + px(q.a.w * k) + ' ' + px(q.a.h * k) + ';background-position:' + px(-s[0] * k) + ' ' + px(-s[1] * k) + ';' + (o.x != null ? 'left:' + pos(o.x) + ';top:' + pos(o.y) + ';margin:' + px(-h / 2) + ' 0 0 ' + px(-w / 2) + ';' : '') + (o.rot || o.flip ? 'rotate:' + (o.rot || 0) + 'deg;' + (o.flip ? 'scale:-1 1;' : '') : '') + (o.delay ? 'animation-delay:' + o.delay + 's;' : '') + '">' + (o.in || '') + '</i>'; };
+  C.pic = (n, h, o) => { const q = at(n); if (!q) return ''; const s = q.a.s[n]; o = o || {}; const k = h / s[3], w = s[2] * k, pos = v => typeof v === 'number' ? px(v) : v; return '<i class="bd-sp ' + (o.cls || '') + (q === SH[1] ? ' two' : q === SH[3] ? ' four' : q === SH[4] ? ' five' : '') + '" style="width:' + px(w) + ';height:' + px(h) + ';background-size:' + px(q.a.w * k) + ' ' + px(q.a.h * k) + ';background-position:' + px(-s[0] * k) + ' ' + px(-s[1] * k) + ';' + (o.x != null ? 'left:' + pos(o.x) + ';top:' + pos(o.y) + ';margin:' + px(-h / 2) + ' 0 0 ' + px(-w / 2) + ';' : '') + (o.rot || o.flip ? 'rotate:' + (o.rot || 0) + 'deg;' + (o.flip ? 'scale:-1 1;' : '') : '') + (o.delay ? 'animation-delay:' + o.delay + 's;' : '') + '">' + (o.in || '') + '</i>'; };
   const fire = (l, t, h, d) => '<b class="bd-fire" style="left:' + l + '%;top:' + t + '%;height:' + px(h) + ';width:' + px(h * .46) + ';margin:' + px(-h) + ' 0 0 ' + px(-h * .23) + ';animation-delay:' + (d || 0) + 's"></b>';
   const dy = (h, o) => C.pic('diya', h, Object.assign({ in: fire(85.4, 51, h * .66, (o.x || 0) % 7 * -.13) }, o));
   /* what stands at each side: [picture, x, y, height, turn, floats?] in a space 124 × 190 */
@@ -509,6 +524,21 @@
     onam: [['mari_o', 32, 44, 34, 0, f], ['mari_y', 90, 62, 32, 0, f], ['hibiscus', 42, 98, 40, 0, f], ['kalash', 78, 144, 80], ['*d', 28, 168, 28]],
     puja: [['mari_o', 28, 58, 32, 0, f], ['hibiscus', 92, 50, 38, 0, f], ['kalash', 62, 126, 100], ['*d', 26, 170, 28], ['*d', 100, 170, 28]],
     drones: [['d_quad', 76, 34, 34, 8, f], ['d_wing', 34, 62, 26, -10, f], ['d_heli', 82, 88, 42, 4, f], ['d_hexa', 40, 118, 36, -4, f], ['d_vtol', 88, 142, 34, 6, f], ['d_fixed', 46, 172, 36, -6, f]],
+    // 1.26.17.20: defence, science and research, three more occasions (js/defence.js, js/science.js, js/occasions.js)
+    hangar: [['jet_q', 62, 34, 50, 0, f], ['tej_q', 60, 88, 48], ['jet_f', 62, 150, 66]],
+    range: [['missile', 32, 96, 32, -90], ['dish', 84, 52, 84, 0, f], ['tel', 74, 152, 38]],
+    radar: [['arrayr', 62, 52, 96], ['dish2', 62, 142, 84]],
+    para: [['para1', 88, 46, 84, 4, f], ['para2', 36, 92, 100, -4, f], ['para1', 90, 144, 66, 3, f]],
+    valour: [['memorial', 62, 108, 128], ['mari_o', 24, 178, 24], ['mari_y', 50, 180, 22], ['rose', 76, 180, 24], ['mari_o', 102, 178, 24]],
+    space: [['lv', 30, 98, 172], ['sat', 84, 46, 42, 0, f], ['star3d', 92, 96, 18, 0, f], ['lander', 86, 150, 46]],
+    lab: [['flask2', 36, 50, 60, 0, f], ['star3d', 92, 40, 18, 0, f], ['micro', 84, 122, 98], ['flask', 34, 148, 70]],
+    aero: [['ucav', 62, 40, 70, -8, f], ['uav', 62, 104, 60, -6, f], ['jet_tejas', 62, 160, 40, -10, f]],
+    chip: [['chip', 62, 52, 78, 0, f], ['scope', 62, 146, 62]],
+    cosmos: [['moon', 90, 34, 40, 0, f], ['star3d', 30, 30, 20, 0, f], ['star3d', 50, 66, 14, 0, f], ['obs', 62, 134, 100]],
+    weather: [['wxbal', 70, 54, 92, 3, f], ['sonde', 66, 140, 70, 3, f]],
+    deepotsav: [['mandir', 62, 84, 118], ['*d', 28, 158, 30], ['*d', 96, 158, 30], ['*d', 62, 172, 36]],
+    rath: [['rath1', 62, 96, 158], ['mari_o', 24, 178, 22], ['mari_y', 100, 178, 22]],
+    success: [['cap', 66, 30, 40, -6, f], ['trophy', 62, 112, 96], ['scroll', 62, 174, 26]],
     party: [['bal_g', 86, 44, 64, 6, f], ['bal_p', 38, 38, 68, -5, f], ['bal_b', 60, 92, 54, 3, f], ['gift2', 36, 160, 52], ['gift1', 84, 162, 46]],
   };
   const ALIAS = { diyas: 'diyas', tricolour: 'flag', karva: 'teej' };
@@ -529,13 +559,15 @@
       else if (kind === 'leaves') h += C.pic('l_mango', i % 2 ? 48 : 40, { x, y: y + 20, rot: 180 + (i % 3 - 1) * 7 }) + (i % 4 === 2 ? C.pic('mari_o', 23, { x, y: y + 2 }) : '');
       else if (kind === 'drones') h += '<b class="bd-led" style="left:' + x + ';top:' + px(y) + ';--b:' + ['#38c6ff', '#ffc75c', '#ff7ab8', '#7be3a8', '#a98bff'][i % 5] + ';animation-delay:' + -(i % 7) * .45 + 's"></b>' + (i % 6 === 0 ? C.pic(i % 12 ? 'd_hepta' : 'd_octa', 22, { x, y: y + 1, cls: 'bd-float', delay: -(i % 5) }) : '');
       else if (kind === 'lights' || kind === 'xmas') h += (kind === 'xmas' && i % 2 === 0 ? C.pic('fir', 30, { x, y: y + 2, rot: (t < .5 ? 1 : -1) * 6 }) : '') + '<b class="bd-bulb" style="left:' + x + ';top:' + px(y + 1) + ';--b:' + ['#ffb347', '#ff5a5a', '#ffd23c', '#59d67a', '#5aa0ff'][i % 5] + ';animation-delay:' + -(i % 5) * .7 + 's"></b>' + (kind === 'xmas' && i % 5 === 2 ? C.pic(i % 2 ? 'bauble_g' : 'bauble_r', 27, { x, y: y + 22 }) : '');
+      else if (kind === 'lamps') h += i % 3 === 1 ? '<u style="left:' + x + ';top:' + px(y) + ';height:' + (10 + 5 * (i % 2)) + 'px"></u><b class="bd-lampshade" style="left:' + x + ';top:' + px(y + 10 + 5 * (i % 2)) + ';animation-delay:' + -(i % 5) * .9 + 's"></b>' : '';
+      else if (kind === 'nodes') h += '<b class="bd-node" style="left:' + x + ';top:' + px(y) + ';--b:' + ['#22d3c5', '#f2b84b', '#5aa9ff'][i % 3] + ';animation-delay:' + -(i % 9) * .3 + 's"></b>';
       else if (kind === 'stars') h += i % 2 ? '' : '<u style="left:' + x + ';top:' + px(y) + ';height:' + (i % 4 ? 12 : 22) + 'px"></u>' + C.pic('star3d', i % 4 ? 20 : 26, { x, y: y + (i % 4 ? 20 : 32), cls: 'bd-float', delay: -i % 5 });
       else if (kind === 'hearts') h += i % 2 ? C.pic(i % 4 === 1 ? 'rose' : 'rose_p', 25, { x, y, rot: i * 50 }) : C.pic('bal_h', 21, { x, y: y + 9 });
       else { const c = kind === 'tricolour' ? ['#ff7a1f', '#ffffff', '#0d7a3e'][i % 3] : ['var(--bd)', '#f5c542', '#3aa0e8', '#58b368', '#f2f2f2'][i % 5]; h += '<b class="bd-flag3" style="left:' + x + ';top:' + px(y - 1) + ';--b:' + c + ';rotate:' + ((.5 - t) * 34).toFixed(1) + 'deg;animation-delay:' + -(i % 4) * .8 + 's"></b>'; }
     }
-    return '<div class="bd-gar3" aria-hidden="true">' + wire(kind === 'marigold' || kind === 'hearts' ? '#8a6a2a' : kind === 'lights' || kind === 'xmas' ? '#24402c' : kind === 'drones' ? '#6f86b8' : '#7d7466') + h + '</div>';
+    return '<div class="bd-gar3" aria-hidden="true">' + wire(kind === 'marigold' || kind === 'hearts' ? '#8a6a2a' : kind === 'lights' || kind === 'xmas' ? '#24402c' : kind === 'drones' ? '#6f86b8' : kind === 'lamps' ? '#4a5866' : kind === 'nodes' ? '#2b8f8a' : '#7d7466') + h + '</div>';
   };
-  const ICON = { balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
+  const ICON = { hangar: 'jet_q', range: 'missile', radar: 'arrayr', para: 'para2', valour: 'memorial', space: 'lv', lab: 'flask', aero: 'ucav', chip: 'chip', cosmos: 'obs', weather: 'wxbal', deepotsav: 'mandir', rath: 'rath1', success: 'trophy', balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
   C.ICON = ICON;
   C.icon = id => { const n = ICON[id]; if (!n) return ''; if (n === '*d') return dy(40, {}); const s = at(n).a.s[n], h = Math.min(56, 62 * s[3] / s[2]); return C.pic(n, h, { cls: n === 'crescent' ? 'bd-au' : '' }); };
 })();

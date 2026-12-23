@@ -71,6 +71,8 @@
   /* with “Keep celebrating”, the same programme again when it has run */
   const programme = (s, L, len) => { let i = 0, base = 0; s.act.push((dt, t) => { while (i < L.length && t - base >= L[i][0]) { L[i][1](t); i++; } if (i >= L.length) { if (!s.o.loop) return false; if (t - base > len) { base = t; i = 0; } } }); };
 
+  C.force = { SAF, WHI, GRN, TRI, dim, pt, spot, pic, trail, flag, wide, burner, formation, V, VT, helis, flares, climb, programme };      // for js/defence.js, js/science.js and js/occasions.js
+
   /* ---------------- Republic Day, Independence Day… ---------------- */
   C.scenes.tricolour = s => {
     s.dur = 21; day(s, .8); clouds(s, 7, .05, .5, '255,255,255', .7);

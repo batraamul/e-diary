@@ -15,7 +15,7 @@
      • A project's goal (Purpose → Goals) is set on its tasks, so the goal's progress counts them; research topics
        show their saved papers here and open Research papers / Science bits with the project's words.
    Deleting a project, a step, a milestone or an item takes its tasks, calendar event, bill and record with it.
-   Data: ED.store.data.projects = { list: [{ id, name, code, kind, status, start, end, lead, team, agency, budget,
+   Data: ED.store.data.projects = { list: [{ id, name, code, kind, status, start, end, lead, team, agency, budget, trl,
           desc, objectives, keywords, color, goalId, topics: [researchTopicId], steps: [{ id, title, detail, tools,
           status, start, due, plan, doneOn }], milestones: [{ id, title, due, notes, done, doneOn, inTask: ''|'due'|
           'before'|'both', days, cal, eventId }], buys: [{ id, item, spec, qty, unit, vendor, mode, need, status, paid,
@@ -34,7 +34,20 @@
   const r2 = v => Math.round(v * 100) / 100;
   const money = v => ED.finance ? ED.finance.money(v) : '₹' + Math.round(v).toLocaleString('en-IN');
 
-  const KINDS = [['research', 'Research project'], ['development', 'Development / engineering'], ['paper', 'Paper / thesis'], ['office', 'Office project'], ['personal', 'Personal project']];
+  const KINDS = [['research', 'Research project'], ['development', 'Development / engineering'], ['paper', 'Paper / thesis'], ['office', 'Office project'], ['personal', 'Personal project'], ['defence', 'Defence R&D project']];
+  /* 1.26.17.20: technology readiness (optional), and ready-made stages for a new project — [name, [step, what is done]…, milestones…] */
+  const TRL = [['', '— Not set —'], ['1', 'TRL 1 — basic principles observed'], ['2', 'TRL 2 — concept formulated'], ['3', 'TRL 3 — proof of concept'], ['4', 'TRL 4 — validated in the laboratory'], ['5', 'TRL 5 — validated in a relevant environment'], ['6', 'TRL 6 — demonstrated in a relevant environment'], ['7', 'TRL 7 — prototype demonstrated in service conditions'], ['8', 'TRL 8 — system complete and qualified'], ['9', 'TRL 9 — proven in operation']];
+  PR.STAGES = {
+    defence: ['Defence R&D — requirement to induction', [['Requirement study and feasibility', 'User requirement, threat and use, existing systems, feasibility report'], ['System architecture and specifications', 'Block diagram, interfaces, budgets for weight, power and error'], ['Preliminary design', 'Trade studies, first analysis, make-or-buy list, risk list'], ['Detailed design and simulation', 'Drawings, circuits, software design, simulation results'], ['Prototype fabrication and integration', 'Parts, assembly, wiring, software build, bench check'], ['Laboratory and environmental tests', 'Function, vibration, temperature, humidity, EMI/EMC to the standards called up'], ['Developmental field trials', 'Trial directive, range and safety clearance, data recording, analysis'], ['User evaluation trials', 'Trials with the user, observations, points to be closed'], ['Quality assurance and documentation', 'QA plan, inspection reports, manuals, drawings under configuration control'], ['Transfer of technology and production support', 'ToT documents, industry partner, first production check']],
+      ['Project sanctioned', 'System requirements review (SRR)', 'Preliminary design review (PDR)', 'Critical design review (CDR)', 'Prototype ready', 'Qualification tests complete', 'Developmental trials complete', 'User trials complete', 'Handing over / induction']],
+    uav: ['UAV / airborne system — design to flight test', [['Mission and requirements', 'Payload, range, endurance, height, launch and recovery'], ['Aerodynamic design', 'Aerofoil, wing and tail sizing, stability, CFD'], ['Structure and weight', 'Materials, centre of gravity, load tests'], ['Propulsion and power', 'Motor or engine, propeller, battery, endurance estimate'], ['Avionics and autopilot', 'Sensors, telemetry, control laws, fail-safe'], ['Hardware-in-the-loop simulation', 'Autopilot with simulated flight, faults injected'], ['Ground tests', 'Vibration, range check, taxi or launcher test'], ['Flight tests', 'Permissions, test cards, first flight, envelope expansion'], ['Data analysis and report', 'Flight logs against the prediction']],
+      ['Design frozen', 'Airframe ready', 'Avionics integrated', 'Ground tests passed', 'Permission for flight', 'First flight', 'Flight tests complete']],
+    instrument: ['Instrument / sensor — laboratory to field trial', [['Need and specifications', 'Range, accuracy, response time, environment, power'], ['Sensor selection and circuit design', 'Sensor study, schematic, error budget'], ['PCB and firmware', 'Layout, assembly, firmware, data format'], ['Calibration in the laboratory', 'Against a traceable reference; uncertainty worked out'], ['Environmental tests', 'Temperature, pressure, humidity, vibration'], ['Field comparison', 'Side by side with the reference instrument'], ['Analysis and report', 'Bias, RMSE, data availability, recommendation'], ['Procurement / production documents', 'Specifications, test procedure, acceptance plan']],
+      ['Specifications approved', 'First prototype working', 'Calibration complete', 'Field comparison starts', 'Field comparison complete', 'Report submitted']],
+    paper: ['Research paper — idea to publication', [['Literature survey and gap', 'What is known, what is missing'], ['Method and experiments planned', 'Data, baselines, metrics'], ['Experiments', 'Runs, seeds, tables'], ['Figures and tables', 'Final figures'], ['Writing', 'Methods, results, introduction, abstract'], ['Internal review', 'Supervisor and co-authors'], ['Submission', 'Cover letter, format, similarity check'], ['Revision', 'Point-by-point reply to reviewers']],
+      ['Results frozen', 'Draft complete', 'Submitted', 'Revision submitted', 'Accepted']],
+  };
+  const addStages = (p, k) => { const t = PR.STAGES[k]; if (!t) return; t[1].forEach(s => p.steps.push({ id: U.uid('ps'), title: s[0], detail: s[1], tools: '', status: 'todo', start: '', due: '', plan: false })); t[2].forEach(m => p.milestones.push({ id: U.uid('pm'), title: m, due: '', notes: '', done: false, doneOn: null, inTask: 'both', days: 8, cal: true })); };
   const STATUS = [['idea', 'Idea'], ['planning', 'Planning'], ['active', 'Active'], ['hold', 'On hold'], ['done', 'Completed'], ['dropped', 'Dropped']];
   const SSTEP = [['todo', 'To do'], ['doing', 'In progress'], ['done', 'Done']];
   const BSTAT = [['list', 'Listed (not yet buying)'], ['buy', 'Buy — in planner & Bills'], ['ordered', 'Ordered'], ['received', 'Received']];
@@ -213,11 +226,13 @@
     FX().form({
       title: x ? 'Project' : 'New project', wide: true,
       intro: x ? '' : 'Start with the name and a line on what it is for — steps, milestones, things to buy and tools are added on the project page.',
-      data: x ? Object.assign({}, x, { goalId: x.goalId || '' }) : { name: '', code: '', kind: 'research', status: 'planning', start: U.today(), end: '', lead: '', team: '', agency: '', budget: null, desc: '', objectives: '', keywords: '', goalId: '' },
+      data: x ? Object.assign({}, x, { goalId: x.goalId || '', trl: x.trl || '', stages: '' }) : { trl: '', stages: '', name: '', code: '', kind: 'research', status: 'planning', start: U.today(), end: '', lead: '', team: '', agency: '', budget: null, desc: '', objectives: '', keywords: '', goalId: '' },
       fields: [
         { k: 'name', label: 'Project name', req: true, ph: 'GlideSonde — balloon-deployed glider' },
         { k: 'code', label: 'Short code / file no.', ph: 'UAID/R&D/2026-03' },
         { k: 'kind', label: 'Kind', type: 'select', options: KINDS }, { k: 'status', label: 'Status', type: 'select', options: STATUS },
+        ...(!x || !(x.steps.length + x.milestones.length) ? [{ k: 'stages', label: 'Start with ready-made stages', type: 'select', options: [['', '— None, I will add my own —']].concat(Object.keys(PR.STAGES).map(k => [k, PR.STAGES[k][0]])), hint: 'Fills in the work plan and the milestones; change, delete or date each one afterwards.' }] : []),
+        { k: 'trl', label: 'Technology readiness (TRL)', type: 'select', options: TRL },
         { k: 'start', label: 'Start', type: 'date' }, { k: 'end', label: 'Target end', type: 'date' },
         { k: 'lead', label: 'Lead / PI' }, { k: 'team', label: 'Team', ph: 'Names, one after another' },
         { k: 'agency', label: 'Funding / sanction', ph: 'MoES, DST, in-house…' }, { k: 'budget', label: 'Sanctioned budget (₹)', type: 'number', min: 0 },
@@ -239,9 +254,9 @@
       } : null,
       save(v, api) {
         ED.store.checkpoint('Project');
-        v.goalId = v.goalId || null;
-        if (x) { Object.assign(x, v); touch(x); if (x.status === 'dropped' || x.status === 'done') x.milestones.forEach(m => PR.calSync(x, m)); }
-        else { const p = norm(Object.assign({ id: U.uid('pj'), color: COLORS[P().list.length % COLORS.length], createdAt: Date.now(), updatedAt: Date.now() }, v)); P().list.push(p); st().sel = p.id; }
+        v.goalId = v.goalId || null; const stages = v.stages; delete v.stages;
+        if (x) { Object.assign(x, v); addStages(x, stages); touch(x); if (x.status === 'dropped' || x.status === 'done') x.milestones.forEach(m => PR.calSync(x, m)); }
+        else { const p = norm(Object.assign({ id: U.uid('pj'), color: COLORS[P().list.length % COLORS.length], createdAt: Date.now(), updatedAt: Date.now() }, v)); addStages(p, stages); P().list.push(p); st().sel = p.id; }
         ED.store.commit(); api.close();
       },
     });
@@ -364,7 +379,7 @@
       const t = PR.stats(x);
       return '<button type="button" class="pr-card' + (p && x.id === p.id ? ' on' : '') + '" data-act="pr-sel" data-id="' + e(x.id) + '" style="--pc:' + e(x.color || '#4f46e5') + '">' +
         '<span class="pr-cn">' + e(x.name) + '</span>' + pill(lab(STATUS, x.status), 'st-' + x.status) + bar(t.pct) +
-        '<span class="hint pr-cs">' + t.pct + '% · ' + (t.next ? '🎯 ' + e(t.next.title) + ' ' + e(whenTxt(t.next.due)) : t.m ? 'all milestones reached' : 'no milestones yet') + (t.toBuy ? ' · 🛒 ' + t.toBuy : '') + '</span></button>';
+        '<span class="hint pr-cs">' + t.pct + '% · ' + (t.next ? '🎯 ' + e(t.next.title) + ' ' + e(whenTxt(t.next.due)) : t.m ? (t.md === t.m ? 'all milestones reached' : 'milestones without a date') : 'no milestones yet') + (t.toBuy ? ' · 🛒 ' + t.toBuy : '') + '</span></button>';
     }).join('');
     const nDone = list.filter(x => x.status === 'done' || x.status === 'dropped').length;
     const switcher = '<div class="pr-cards">' + cards + '<button type="button" class="pr-card add" data-act="pr-new">' + ED.icon('plus') + '<span>New project</span></button></div>' +
@@ -377,7 +392,7 @@
     const meta = [lab(KINDS, p.kind), p.code, p.start ? U.fmtShort(p.start) + (p.end ? ' → ' + U.fmtShort(p.end) : '') : p.end ? 'by ' + U.fmtShort(p.end) : ''].filter(Boolean).map(e).join(' · ');
     const people = [p.lead ? '<b>Lead:</b> ' + e(p.lead) : '', p.team ? '<b>Team:</b> ' + e(p.team) : '', p.agency ? '<b>Funding:</b> ' + e(p.agency) + (num(p.budget) ? ' · ' + e(money(num(p.budget))) : '') : num(p.budget) ? '<b>Budget:</b> ' + e(money(num(p.budget))) : ''].filter(Boolean).join('<br>');
     const goal = p.goalId && M.goal(p.goalId);
-    const hero = '<section class="pr-hero" style="--pc:' + e(p.color || '#4f46e5') + '"><div class="pr-hrow"><div class="grow"><h3 class="pr-name">' + e(p.name) + '</h3><div class="hint">' + meta + '</div></div>' + pill(lab(STATUS, p.status), 'st-' + p.status) +
+    const hero = '<section class="pr-hero" style="--pc:' + e(p.color || '#4f46e5') + '"><div class="pr-hrow"><div class="grow"><h3 class="pr-name">' + e(p.name) + '</h3><div class="hint">' + meta + '</div></div>' + (p.trl ? pill('TRL ' + p.trl, 'st-planning" title="' + e(lab(TRL, p.trl))) : '') + pill(lab(STATUS, p.status), 'st-' + p.status) +
       '<button type="button" class="icon-btn sm" data-act="pr-edit" data-id="' + e(p.id) + '" title="Change or delete the project" aria-label="Change the project">' + ED.icon('pencil') + '</button></div>' +
       '<div class="pr-prog">' + bar(t.pct) + '<span class="num"><b>' + t.pct + '%</b></span></div>' +
       (p.desc ? '<p class="pr-desc">' + e(p.desc) + '</p>' : '') +
@@ -405,7 +420,7 @@
     const t = PR.stats(p), tab = TABS.some(x => x[0] === s.tab) ? s.tab : 'ms';
     const left = p.end ? daysTo(p.end) : null;
     const tiles = '<div class="tiles pr-tiles">' + FX().tile('Progress', t.pct + '%', t.sd + '/' + t.s + ' steps · ' + t.md + '/' + t.m + ' milestones') +
-      FX().tile('Next milestone', t.next ? e(whenTxt(t.next.due)) : '—', t.next ? e(t.next.title) : t.m ? 'all reached' : 'none set') +
+      FX().tile('Next milestone', t.next ? e(whenTxt(t.next.due)) : '—', t.next ? e(t.next.title) : t.m ? (t.md === t.m ? 'all reached' : 'give them a date') : 'none set') +
       FX().tile('Procurement', e(money(t.spent)), 'spent of ' + e(money(t.planned)) + ' listed' + (num(p.budget) ? ' · budget ' + e(money(num(p.budget))) : '')) +
       FX().tile(left == null ? 'Target end' : left >= 0 ? 'Days left' : 'Past the end', left == null ? '—' : String(Math.abs(left)), p.end ? e(U.fmtShort(p.end)) : 'no end date') + '</div>';
     const seg = '<div class="seg st-seg pr-seg" role="group" aria-label="Show">' + TABS.map(x => '<button type="button" data-act="pr-tab" data-k="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + e(x[1]) + (x[0] === 'buy' && t.toBuy ? ' <span class="num pr-n">' + t.toBuy + '</span>' : '') + '</button>').join('') + '</div>';

@@ -1209,6 +1209,19 @@ tr.st-clash::after { display: none; }
 
 /* 1.26.17.18 — the drone show: pictures of the machines, the string of lights that light drones carry, “Try it” in Settings */
 .bd-sp.four { background-image: var(--fx4); }
+.bd-sp.five { background-image: var(--fx5); }
+/* 1.26.17.20: a string of hangar lamps, a string of circuit lights; the gallery of shows in Settings → Special days */
+.bd-gar3 .bd-lampshade { position: absolute; width: 22px; height: 9px; margin-left: -11px; border-radius: 11px 11px 2px 2px; background: linear-gradient(#5d6c7a, #2c3843); box-shadow: 0 5px 9px 2px rgba(255, 206, 120, .75), 0 13px 22px 7px rgba(255, 206, 120, .26); animation: bd-glowlamp 5s ease-in-out infinite; }
+.bd-gar3 .bd-node { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--b); box-shadow: 0 0 7px 2px var(--b); animation: bd-glowlamp 2.7s ease-in-out infinite; }
+@keyframes bd-glowlamp { 50% { opacity: .55; } }
+.bd-still .bd-lampshade, .bd-still .bd-node { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bd-lampshade, .bd-node { animation: none !important; } }
+.bd-shows { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.bd-shows button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 6px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card-bg, transparent); color: inherit; font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+.bd-shows button:hover { border-color: var(--accent); }
+.bd-form[data-sky="1"] .bd-try { display: none; }
+.bd-shows .bd-sh-i { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 58px; flex: none; zoom: .62; font-size: 34px; }
+
 .bd-led { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 24%, var(--b) 62%); box-shadow: 0 0 7px 2px color-mix(in srgb, var(--b) 60%, transparent); animation: bdLed 3.2s ease-in-out infinite; }
 @keyframes bdLed { 50% { opacity: .45; } }
 .spread.bd-still .bd-led { animation: none; }

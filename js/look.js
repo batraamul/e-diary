@@ -35,20 +35,47 @@
     ['cyber', 'Cyber Security', { cover: '#06222e', texture: 'circuit', paper: 'grid', accent: '#00838f', rings: 'silver', foil: 'silver' }],
     ['hacker', 'Hacking', { cover: '#0a120c', texture: 'matrix', paper: 'grid', accent: '#1b7f3a', rings: 'black', foil: 'silver' }],
     ['aviation', 'Aviation', { cover: '#3a4652', texture: 'aero', paper: 'white', accent: '#c25100', rings: 'silver', foil: 'silver' }],
+    // 1.26.17.20: armed forces and defence research, science and engineering, festive (again no emblems or insignia)
+    ['hangar', 'Aircraft hangar', { cover: '#3d4852', texture: 'hangar', paper: 'engineer', accent: '#c25100', rings: 'black', foil: 'silver' }],
+    ['range', 'Missile range', { cover: '#4a3524', texture: 'ballistic', paper: 'engineer', accent: '#a8430c', rings: 'black', foil: 'gold' }],
+    ['radarroom', 'Radar room', { cover: '#0b2620', texture: 'radar', paper: 'grid', accent: '#0f766e', rings: 'black', foil: 'silver' }],
+    ['parareg', 'Airborne maroon', { cover: '#5b1022', texture: 'canvas', paper: 'cream', accent: '#9f1239', rings: 'silver', foil: 'silver' }],
+    ['desert', 'Desert camouflage', { cover: '#cdb88f', texture: 'desertcamo', paper: 'field', accent: '#8a5a12', rings: 'black', foil: 'gold' }],
+    ['glacier', 'Snow camouflage', { cover: '#d3dadf', texture: 'snowcamo', paper: 'white', accent: '#2f6690', rings: 'silver', foil: 'silver' }],
+    ['digital', 'Digital camouflage', { cover: '#4a5338', texture: 'digital', paper: 'field', accent: '#556b2f', rings: 'black', foil: 'gold' }],
+    ['deck', 'Naval deck', { cover: '#34424f', texture: 'deck', paper: 'log', accent: '#1f4e8c', rings: 'silver', foil: 'gold' }],
+    ['stealth', 'Stealth', { cover: '#15181c', texture: 'stealth', paper: 'grid', accent: '#455a64', rings: 'black', foil: 'silver' }],
+    ['armour', 'Armour plate', { cover: '#3b4230', texture: 'armour', paper: 'log', accent: '#6b5b1e', rings: 'black', foil: 'gold' }],
+    ['defrd', 'Defence R&D', { cover: '#17324d', texture: 'blueprint', paper: 'draft', accent: '#1f5fa8', rings: 'silver', foil: 'gold' }],
+    ['mission', 'Space mission', { cover: '#0d1026', texture: 'space', paper: 'white', accent: '#4338ca', rings: 'silver', foil: 'silver' }],
+    ['labnote', 'Laboratory notebook', { cover: '#0b4a5c', texture: 'molecule', paper: 'engineer', accent: '#0e7490', rings: 'silver', foil: 'silver' }],
+    ['tunnel', 'Wind tunnel', { cover: '#24455e', texture: 'airflow', paper: 'draft', accent: '#0369a1', rings: 'silver', foil: 'silver' }],
+    ['signal', 'Signals & electronics', { cover: '#1d2b2a', texture: 'signal', paper: 'grid', accent: '#00796b', rings: 'black', foil: 'silver' }],
+    ['metoffice', 'Met office', { cover: '#1f4d74', texture: 'windbarb', paper: 'iso', accent: '#0277a8', rings: 'silver', foil: 'silver' }],
+    ['quantum', 'Quantum', { cover: '#2a1a4a', texture: 'atom', paper: 'hex', accent: '#6d28d9', rings: 'silver', foil: 'silver' }],
+    ['brocade', 'Banarasi brocade', { cover: '#7a1230', texture: 'brocade', paper: 'cream', accent: '#ad1457', rings: 'gold', foil: 'gold' }],
+    ['mandala', 'Mandala', { cover: '#8a3b12', texture: 'mandala', paper: 'cream', accent: '#b4460c', rings: 'gold', foil: 'gold' }],
+    ['jaali', 'Marble jaali', { cover: '#e2dccf', texture: 'jaali', paper: 'white', accent: '#00796b', rings: 'gold', foil: 'gold' }],
+    ['midnight', 'Festival night', { cover: '#23103f', texture: 'bokeh', paper: 'cream', accent: '#8a6512', rings: 'gold', foil: 'gold' }],
   ];
+  const PGROUPS = [['Classic', 'classic executive navy oxblood forest royal denim sky teal rose walnut kraft carbon ivory'], ['Armed forces & defence', 'army airforce navy-in aviation intel hangar range radarroom parareg desert glacier digital deck stealth armour'], ['Defence research, science & engineering', 'defrd mission labnote tunnel signal metoffice quantum cyber hacker'], ['Festive', 'brocade mandala jaali midnight']].map(g => [g[0], g[1].split(' ').map(id => PRESETS.find(p => p[0] === id))]);
   const COVERS = [['#5c2618', 'Brown leather'], ['#7a4a2a', 'Tan'], ['#4a0e1a', 'Oxblood'], ['#8f1d35', 'Maroon'], ['#9a5562', 'Dusty rose'], ['#9c7650', 'Kraft'],
     ['#1e3b2a', 'Forest green'], ['#0f4f54', 'Teal'], ['#2a4a63', 'Denim blue'], ['#2f6db5', 'Sky blue'], ['#1b2a4a', 'Navy'], ['#36204f', 'Purple'],
-    ['#1d1d20', 'Black'], ['#25282c', 'Graphite'], ['#5f6670', 'Slate grey'], ['#e6dfd0', 'Ivory'], ['#4b5320', 'Army olive'], ['#2c4f7c', 'Air force blue'], ['#0b1f3a', 'Naval blue']];
+    ['#1d1d20', 'Black'], ['#25282c', 'Graphite'], ['#5f6670', 'Slate grey'], ['#e6dfd0', 'Ivory'], ['#4b5320', 'Army olive'], ['#2c4f7c', 'Air force blue'], ['#0b1f3a', 'Naval blue'],
+    ['#5b1022', 'Airborne maroon'], ['#cdb88f', 'Desert sand'], ['#d3dadf', 'Snow grey'], ['#3d4852', 'Hangar grey'], ['#17324d', 'Blueprint blue'], ['#0d1026', 'Space'], ['#7a1230', 'Festive red'], ['#8a3b12', 'Terracotta']];
   const TEXTURES = [['leather', 'Leather'], ['pebble', 'Pebbled leather'], ['suede', 'Suede'], ['linen', 'Linen cloth'], ['canvas', 'Canvas'], ['denim', 'Denim'],
     ['wood', 'Wood'], ['kraft', 'Kraft paper'], ['carbon', 'Carbon fibre'], ['smooth', 'Smooth matte'],
-    ['camo', 'Camouflage'], ['sky', 'Sky & clouds'], ['waves', 'Sea waves'], ['contour', 'Map contours'], ['circuit', 'Circuit board'], ['matrix', 'Code (0 1)'], ['aero', 'Aircraft']];
-  const PAPERS = [['plain', 'Plain'], ['white', 'Bright white'], ['cream', 'Cream'], ['ruled', 'Ruled lines'], ['dotted', 'Dotted'], ['grid', 'Squared'], ['aged', 'Vintage']];
+    ['camo', 'Camouflage'], ['sky', 'Sky & clouds'], ['waves', 'Sea waves'], ['contour', 'Map contours'], ['circuit', 'Circuit board'], ['matrix', 'Code (0 1)'], ['aero', 'Aircraft'],
+    ['digital', 'Digital camouflage'], ['desertcamo', 'Desert camouflage'], ['snowcamo', 'Snow camouflage'], ['hangar', 'Hangar metal'], ['armour', 'Armour plate'], ['deck', 'Naval deck'], ['stealth', 'Stealth facets'], ['radar', 'Radar scope'], ['ballistic', 'Trajectories'], ['blueprint', 'Blueprint'],
+    ['space', 'Stars & orbits'], ['molecule', 'Molecules'], ['airflow', 'Airflow'], ['signal', 'Signals'], ['windbarb', 'Wind barbs'], ['atom', 'Atoms'], ['brocade', 'Brocade'], ['mandala', 'Mandala'], ['jaali', 'Jaali'], ['bokeh', 'Festival lights']];
+  const PAPERS = [['plain', 'Plain'], ['white', 'Bright white'], ['cream', 'Cream'], ['ruled', 'Ruled lines'], ['dotted', 'Dotted'], ['grid', 'Squared'], ['aged', 'Vintage'],
+    ['engineer', 'Engineering pad'], ['draft', 'Drafting sheet'], ['iso', 'Isometric'], ['hex', 'Hexagons'], ['log', 'Log book'], ['field', 'Field note']];
   const ACCENTS = [['#1f6fe0', 'Blue'], ['#3949ab', 'Indigo'], ['#6a3fb0', 'Purple'], ['#ad1457', 'Rose'], ['#c62828', 'Red'], ['#c25100', 'Orange'],
     ['#8a6512', 'Gold'], ['#2e7d32', 'Green'], ['#556b2f', 'Olive'], ['#00796b', 'Teal'], ['#455a64', 'Graphite']];
   const RINGS = [['silver', 'Silver'], ['gold', 'Gold'], ['rose', 'Rose gold'], ['black', 'Black']];
   const FOILS = [['gold', 'Gold'], ['silver', 'Silver']];
   const FONTS = [['sans', 'Modern'], ['serif', 'Classic (book type)']];
-  LK.PRESETS = PRESETS; LK.TEXTURES = TEXTURES; LK.PAPERS = PAPERS;
+  LK.PRESETS = PRESETS; LK.GROUPS = PGROUPS; LK.TEXTURES = TEXTURES; LK.PAPERS = PAPERS;
 
   /* ---------------- colour arithmetic ---------------- */
   const hex2rgb = h => {
@@ -90,6 +117,33 @@
   const CIRCUIT = svg("width='96' height='96'><g fill='none' stroke='rgba(90,220,255,.17)' stroke-width='1.3'><path d='M0 22h28l10 10v22h58M44 0v16l9 9h43M12 96V70l10-10h18M66 96V76l-9-9H40M80 40v14'/></g><g fill='rgba(90,220,255,.28)'><circle cx='28' cy='22' r='2.4'/><circle cx='53' cy='25' r='2.4'/><circle cx='40' cy='60' r='2.4'/><circle cx='57' cy='67' r='2.4'/><circle cx='80' cy='40' r='2.4'/></g>");
   const MATRIX = svg("width='132' height='132'><g font-family='monospace' font-size='10' fill='rgba(70,255,130,.15)'>" + ['1 0 1 1 0 0 1 0 1 1 0', '0 1 1 0 1 0 0 1 1 0 1', '1 1 0 0 1 1 0 1 0 0 1', '0 0 1 0 1 1 1 0 0 1 0', '1 0 0 1 0 1 0 1 1 1 0', '0 1 0 1 1 0 1 0 0 1 1', '1 1 1 0 0 1 0 0 1 0 1', '0 1 0 0 1 0 1 1 0 1 0', '1 0 1 1 1 0 0 1 0 0 1', '0 0 1 1 0 1 1 0 1 0 0', '1 1 0 1 0 0 1 1 0 1 1'].map((t, i) => "<text x='2' y='" + (11 + i * 12) + "'>" + t + '</text>').join('') + '</g>');
   const AERO = svg("width='110' height='110'><g fill='rgba(255,255,255,.085)' transform='rotate(-35 55 55)'><path d='M55 26l3 15 17 9v5l-17-5-1 12 5 4v4l-7-2-7 2v-4l5-4-1-12-17 5v-5l17-9z'/></g><path d='M0 100h110' stroke='rgba(255,255,255,.05)' stroke-dasharray='6 6'/>");
+  /* 1.26.17.20 — all drawn as small SVG tiles: nothing to fetch */
+  const W = a => 'rgba(255,255,255,' + a + ')', B = a => 'rgba(0,0,0,' + a + ')', dot = (x, y, r, c) => "<circle cx='" + x + "' cy='" + y + "' r='" + r + "' fill='" + c + "'/>";
+  const seeded = n => () => (n = (n * 16807) % 2147483647) / 2147483647;
+  const camo3 = (a, b, c) => svg("width='260' height='260'>" + blob(3, a, 0.8) + blob(8, b, 0.75) + blob(13, c, 0.7));
+  const lines = (d, c, w, x) => "<path d='" + d + "' fill='none' stroke='" + c + "' stroke-width='" + (w || 1) + "' " + (x || '') + '/>';
+  const N1 = {
+    digital: () => { const r = seeded(7), n = 24, z = 8, C = ['rgba(28,34,18,.62)', 'rgba(150,146,104,.5)', 'rgba(86,72,44,.5)'], G = {}; let h = ''; C.forEach((c, k) => { for (let i = 0; i < 9; i++) { let x = r() * n | 0, y = r() * n | 0; for (let j = 0; j < 17; j++) { G[((x + n) % n) + ',' + ((y + n) % n)] = k; if (r() < .62) x += r() < .5 ? -1 : 1; else y += r() < .5 ? -1 : 1; } } }); Object.keys(G).forEach(k => { const p = k.split(','); h += "<rect x='" + p[0] * z + "' y='" + p[1] * z + "' width='" + z + "' height='" + z + "' fill='" + C[G[k]] + "'/>"; }); return svg("width='" + n * z + "' height='" + n * z + "' shape-rendering='crispEdges'>" + h); },
+    hangar: () => { let h = ''; for (let i = 0; i < 8; i++) h += "<rect x='" + i * 20 + "' width='10' height='160' fill='" + B(.13) + "'/>" + lines('M' + (i * 20 + 11) + ' 0v160', W(.09)); return svg("width='160' height='160'>" + h + "<rect y='74' width='160' height='12' fill='" + B(.16) + "'/>" + lines('M0 74.5h160', W(.14)) + [10, 30, 50, 70, 90, 110, 130, 150].map(x => dot(x, 80, 2.1, W(.2)) + dot(x + .5, 80.6, 1.2, B(.3))).join('')); },
+    armour: () => svg("width='220' height='150'>" + lines('M0 75H220M70 0V75M160 75V150', B(.38), 2.4) + lines('M0 77H220M72 0V75M162 77V150', W(.1)) + [[10, 10], [60, 10], [10, 65], [60, 65], [82, 10], [210, 10], [82, 65], [210, 65], [10, 88], [150, 88], [10, 140], [150, 140], [172, 88], [210, 88], [172, 140], [210, 140]].map(p => dot(p[0], p[1], 3.2, B(.34)) + dot(p[0] - .6, p[1] - .7, 2.3, W(.17))).join('')),
+    deck: () => svg("width='240' height='120'>" + [0, 24, 48, 72, 96].map((y, i) => lines('M0 ' + (y + .5) + 'H240', B(.3), 1.6) + lines('M0 ' + (y + 2) + 'H240', W(.07)) + lines('M' + (40 + i * 47) + ' ' + y + 'v24', B(.24), 1.4)).join('') + lines('M0 60H240', 'rgba(255,214,92,.13)', 5, "stroke-dasharray='34 26'")),
+    stealth: () => { const r = seeded(11), n = 5, z = 56, P = {}, pt = (i, j) => { const k = i % n + ',' + j % n; P[k] = P[k] || [(r() - .5) * 30, (r() - .5) * 30]; return [i * z + P[k][0], j * z + P[k][1]].map(v => v.toFixed(1)).join(' '); }; let h = ''; for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) { const a = pt(i + n, j + n), b = pt(i + 1 + n, j + n), c = pt(i + 1 + n, j + 1 + n), d = pt(i + n, j + 1 + n), s0 = ((i + n) % n) * 7 + ((j + n) % n) * 13, f = q => { const v = ((s0 * 9301 + q * 4973) % 233) / 233; return v > .5 ? W((v - .5) * .17) : B((.5 - v) * .6); }; h += "<path d='M" + a + 'L' + b + 'L' + c + "Z' fill='" + f(1) + "' stroke='" + W(.05) + "'/><path d='M" + a + 'L' + c + 'L' + d + "Z' fill='" + f(2) + "' stroke='" + W(.05) + "'/>"; } return svg("width='" + n * z + "' height='" + n * z + "' viewBox='" + [n * z, n * z, n * z, n * z].join(' ') + "'>" + h); },
+    radar: () => { const c = 'rgba(110,255,190,.15)'; let t = ''; for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18, r0 = i % 3 ? 112 : 106; t += 'M' + (130 + Math.cos(a) * r0).toFixed(1) + ' ' + (130 + Math.sin(a) * r0).toFixed(1) + 'L' + (130 + Math.cos(a) * 118).toFixed(1) + ' ' + (130 + Math.sin(a) * 118).toFixed(1); } return svg("width='260' height='260'><g fill='none' stroke='" + c + "'>" + [30, 60, 90, 118].map(r => "<circle cx='130' cy='130' r='" + r + "'/>").join('') + "<path d='M12 130H248M130 12V248M47 47L213 213M213 47L47 213' stroke-opacity='.6'/><path d='" + t + "'/></g><path d='M130 130L130 12A118 118 0 0 1 213 47Z' fill='rgba(110,255,190,.09)'/>" + [[168, 74], [88, 160], [192, 150], [104, 92]].map(p => dot(p[0], p[1], 2.6, 'rgba(150,255,205,.5)')).join('')); },
+    ballistic: () => svg("width='300' height='190'>" + lines('M10 170Q110 -60 230 170M10 170Q150 -110 290 170M10 170Q70 40 140 170', W(.14), 1.3, "stroke-dasharray='7 5'") + lines('M0 170H300', W(.16)) + lines([20, 50, 80, 110, 140, 170, 200, 230, 260, 290].map(x => 'M' + x + ' 170v6').join(''), W(.16)) + "<g fill='" + W(.24) + "'><path transform='translate(88 58) rotate(38)' d='M0 -13Q4 -7 4 0V11L8 17H-8L-4 11V0Q-4 -7 0 -13Z'/></g>" + [[230, 170], [290, 170], [140, 170]].map(p => "<g fill='none' stroke='" + W(.2) + "'><circle cx='" + p[0] + "' cy='" + p[1] + "' r='5'/></g>").join('')),
+    blueprint: () => svg("width='240' height='240'>" + lines([0, 24, 48, 72, 96, 120, 144, 168, 192, 216].map(v => 'M' + v + ' 0V240M0 ' + v + 'H240').join(''), 'rgba(170,215,255,.09)') + lines('M0 0H240M0 120H240M0 0V240M120 0V240', 'rgba(170,215,255,.17)') + "<g fill='none' stroke='rgba(205,232,255,.3)' stroke-width='1.2'><path d='M120 38L127 66L131 96L188 142V152L131 138L128 170L148 188V195L120 188L92 195V188L112 170L109 138L52 152V142L109 96L113 66Z'/><path d='M52 208H188M52 203v10M188 203v10M206 38V195M201 38h10M201 195h10' stroke-opacity='.75'/><path d='M120 24V212' stroke-dasharray='12 4 2 4' stroke-opacity='.6'/></g>"),
+    space: () => { const r = seeded(5); let h = ''; for (let i = 0; i < 90; i++) h += dot((r() * 280).toFixed(1), (r() * 280).toFixed(1), (.4 + r() * r() * 1.5).toFixed(2), W((.25 + r() * .6).toFixed(2))); return svg("width='280' height='280'>" + h + "<g fill='none' stroke='" + W(.11) + "'><ellipse cx='150' cy='150' rx='112' ry='42' transform='rotate(-22 150 150)'/><ellipse cx='150' cy='150' rx='74' ry='26' transform='rotate(-22 150 150)'/></g><circle cx='150' cy='150' r='15' fill='" + W(.1) + "'/>" + dot(247, 98, 4, W(.3)) + dot(88, 160, 2.8, W(.34))); },
+    molecule: () => { const hx = (x, y, r) => { let d = ''; for (let i = 0; i < 6; i++) d += (i ? 'L' : 'M') + (x + r * Math.sin(i * Math.PI / 3)).toFixed(1) + ' ' + (y - r * Math.cos(i * Math.PI / 3)).toFixed(1); return d + 'Z'; }; return svg("width='208' height='180'>" + lines(hx(52, 60, 30) + hx(104, 60, 30) + hx(78, 105, 30) + 'M52 30V8M130 45L156 30M104 150V135M156 30L182 45', W(.19), 1.5) + lines(hx(52, 60, 23) + hx(78, 105, 23), W(.1)) + [[52, 8], [156, 30], [182, 45], [78, 157]].map(p => dot(p[0], p[1], 4.4, W(.24))).join('') + lines('M78 135V157', W(.19), 1.5)); },
+    airflow: () => { let h = ''; for (let i = 0; i < 9; i++) { const y = 8 + i * 18, d = (y - 80) / 80, k = y < 80 ? -14 * Math.exp(-Math.abs(d) * 1.6) : 9 * Math.exp(-Math.abs(d) * 1.8); h += lines('M0 ' + y + 'C60 ' + y + ' 70 ' + (y + k * 1.7).toFixed(1) + ' 130 ' + (y + k).toFixed(1) + 'S200 ' + y + ' 260 ' + y, W(.15), 1.2); } return svg("width='260' height='160'>" + h + "<path d='M72 84Q80 68 120 72Q160 76 192 90Q130 94 88 92Q72 91 72 84Z' fill='" + W(.22) + "'/>"); },
+    signal: () => { const p = (y, a, f, c) => { let d = 'M0 ' + y; for (let x = 0; x <= 240; x += 4) d += 'L' + x + ' ' + (y + a * Math.sin(x / 240 * 2 * Math.PI * f) * Math.sin(x / 240 * Math.PI)).toFixed(1); return lines(d, c, 1.4); }; return svg("width='240' height='150'>" + lines([0, 30, 60, 90, 120].map(v => 'M0 ' + v + 'H240').join('') + [0, 40, 80, 120, 160, 200].map(v => 'M' + v + ' 0V150').join(''), W(.05)) + p(40, 24, 9, 'rgba(120,255,205,.26)') + p(82, 14, 3, 'rgba(255,214,120,.24)') + lines('M0 132H22V112H44V132H60V112H104V132H128V112H140V132H176V112H214V132H240', 'rgba(140,205,255,.25)', 1.4)); },
+    windbarb: () => { const b = (x, y, a, n) => { let h = 'M0 0V-34'; for (let i = 0; i < n; i++) h += 'M0 ' + (-34 + i * 6) + 'l12 -5'; return "<g transform='translate(" + x + ' ' + y + ') rotate(' + a + ")'><path d='" + h + "' fill='none' stroke='" + W(.24) + "' stroke-width='1.5'/>" + dot(0, 0, 2.4, W(.3)) + '</g>'; }; return svg("width='220' height='190'>" + lines('M0 40Q60 8 110 40T220 40M0 104Q60 72 110 104T220 104M0 168Q60 136 110 168T220 168', W(.12), 1.2) + b(38, 62, -40, 3) + b(96, 84, -22, 2) + b(158, 60, -58, 4) + b(46, 150, -30, 1) + b(124, 160, -48, 3) + b(190, 142, -20, 2)); },
+    atom: () => svg("width='190' height='190'><g fill='none' stroke='" + W(.18) + "' stroke-width='1.3'>" + [0, 60, 120].map(a => "<ellipse cx='95' cy='95' rx='68' ry='24' transform='rotate(" + a + " 95 95)'/>").join('') + '</g>' + dot(95, 95, 7, W(.26)) + dot(163, 95, 3.4, W(.4)) + dot(61, 36, 3.4, W(.4)) + dot(61, 154, 3.4, W(.4)) + lines('M0 0h9M0 0v9M190 190h-9M190 190v-9', W(.16))),
+    brocade: () => { const g = 'rgba(255,214,120,', bt = (x, y, k) => "<g transform='translate(" + x + ' ' + y + ') scale(' + k + ")'><path d='M0 -26Q15 -8 9 7Q4 16 0 18Q-4 16 -9 7Q-15 -8 0 -26Z' fill='" + g + ".2)' stroke='" + g + ".42)'/><path d='M0 -15Q6 -4 0 8Q-6 -4 0 -15Z' fill='" + g + ".36)'/><path d='M0 18V28M0 24Q-10 22 -13 13M0 24Q10 22 13 13' fill='none' stroke='" + g + ".38)' stroke-width='1.4'/></g>"; return svg("width='96' height='116'>" + bt(24, 32, .82) + bt(72, 90, .82) + dot(72, 30, 2.2, g + '.34)') + dot(24, 88, 2.2, g + '.34)') + lines('M48 0L96 58L48 116L0 58Z', g + '.13)', 1.1)); },
+    mandala: () => { const g = 'rgba(255,220,150,'; let h = ''; [[24, 12, 20, 7], [54, 12, 28, 11], [90, 24, 26, 9]].forEach((q, k) => { for (let i = 0; i < q[1]; i++) h += "<path transform='rotate(" + (i * 360 / q[1] + (k % 2 ? 15 : 0)) + ' 130 130) translate(130 ' + (130 - q[0]) + ")' d='M0 0Q" + q[3] + ' ' + -q[2] * .5 + ' 0 ' + -q[2] + 'Q' + -q[3] + ' ' + -q[2] * .5 + " 0 0Z'/>"; }); return svg("width='260' height='260'><g fill='" + g + ".07)' stroke='" + g + ".25)'>" + h + "<circle cx='130' cy='130' r='22'/><circle cx='130' cy='130' r='52'/><circle cx='130' cy='130' r='86'/><circle cx='130' cy='130' r='120'/></g>" + dot(130, 130, 6, g + '.3)')); },
+    jaali: () => svg("width='72' height='72'><g fill='" + B(.09) + "' stroke='" + B(.15) + "'><path d='M36 6L43 21L58 14L51 29L66 36L51 43L58 58L43 51L36 66L29 51L14 58L21 43L6 36L21 29L14 14L29 21Z'/><path d='M0 -12L5 0L0 12L-5 0Z M72 -12L77 0L72 12L67 0Z M0 60L5 72L0 84L-5 72Z M72 60L77 72L72 84L67 72Z'/></g>"),
+    bokeh: () => { const r = seeded(21), C = ['255,196,92', '255,140,80', '255,226,160', '236,120,190']; let h = ''; for (let i = 0; i < 26; i++) { const z = 4 + r() * r() * 24, c = C[i % 4], a = .06 + r() * .1; h += "<circle cx='" + (30 + r() * 240).toFixed(1) + "' cy='" + (30 + r() * 240).toFixed(1) + "' r='" + z.toFixed(1) + "' fill='rgba(" + c + ',' + a.toFixed(3) + ")' stroke='rgba(" + c + ',' + (a + .08).toFixed(3) + ")'/>"; } return svg("width='300' height='300'>" + h); },
+    desertcamo: () => camo3([0.7, 0.57, 0.39], [0.92, 0.85, 0.7], [0.62, 0.56, 0.4]), snowcamo: () => camo3([0.97, 0.98, 1], [0.62, 0.67, 0.72], [0.74, 0.79, 0.83]),
+  };
+  const n1 = {}, one = k => n1[k] || (n1[k] = N1[k]());              // each is drawn once, when it is first shown
   const TEX = {
     camo: () => [CAMO],
     sky: () => [noise('.011', 4, 0.3, 300, 300, 6, true), 'linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.08))'],
@@ -109,6 +163,7 @@
     carbon: () => [CARBON],
     smooth: () => [noise('.9', 1, 0.05, 200)],
   };
+  Object.keys(N1).forEach(k => { TEX[k] = () => /camo|digital/.test(k) ? [one(k)] : [one(k), noise('.9', 1, 0.05, 200)]; });
   const PAPER_NOISE = noise('1.2', 2, 0.09, 180);
   const PAGE = {
     plain: () => [], white: () => [], cream: () => [],
@@ -116,11 +171,21 @@
     dotted: () => ['radial-gradient(circle at 1.5px 1.5px, var(--look-dot) 1.2px, transparent 1.6px)'],
     grid: () => ['linear-gradient(var(--look-line) 1px, transparent 1px)', 'linear-gradient(90deg, var(--look-line) 1px, transparent 1px)'],
     aged: () => ['radial-gradient(140% 110% at 50% 45%, transparent 55%, rgba(120, 78, 20, .17) 100%)', noise('.55', 3, 0.07, 260, 260, 5)],
+    engineer: () => ['linear-gradient(rgba(46,120,72,.2) 1px, transparent 1px)', 'linear-gradient(90deg, rgba(46,120,72,.2) 1px, transparent 1px)', 'linear-gradient(rgba(46,120,72,.08) 1px, transparent 1px)', 'linear-gradient(90deg, rgba(46,120,72,.08) 1px, transparent 1px)'],
+    draft: () => ['linear-gradient(rgba(40,100,180,.2) 1px, transparent 1px)', 'linear-gradient(90deg, rgba(40,100,180,.2) 1px, transparent 1px)', 'linear-gradient(rgba(40,100,180,.08) 1px, transparent 1px)', 'linear-gradient(90deg, rgba(40,100,180,.08) 1px, transparent 1px)'],
+    iso: () => [svg("width='28' height='48'><path d='M0 0L28 16.17M0 16L28 32.17M0 32L28 48.17M28 0L0 16.17M28 16L0 32.17M28 32L0 48.17M0 0V48M14 0V48' fill='none' stroke='rgba(60,120,170,.15)'/>")],
+    hex: () => [svg("width='42' height='24.25'><path d='M0 12.12H7L14 0H28L35 12.12H42M7 12.12L14 24.25H28L35 12.12' fill='none' stroke='rgba(96,80,170,.17)'/>")],
+    log: () => ['linear-gradient(90deg, transparent 33px, rgba(200,50,50,.3) 33px 34px, transparent 34px 36px, rgba(200,50,50,.3) 36px 37px, transparent 37px)', 'repeating-linear-gradient(180deg, transparent 0 31px, var(--look-line) 31px 32px)'],
+    field: () => ['repeating-linear-gradient(180deg, transparent 0 31px, rgba(80,96,40,.2) 31px 32px)'],
   };
-  const PAGE_SIZE = { dotted: '18px 18px', grid: '22px 22px' };
+  const PAGE_SIZE = { dotted: '18px 18px', grid: '22px 22px', engineer: ['80px 80px', '80px 80px', '16px 16px', '16px 16px'], draft: ['100px 100px', '100px 100px', '20px 20px', '20px 20px'] };
+  const pageSize = (k, i) => { const z = PAGE_SIZE[k]; return Array.isArray(z) ? z[i] : z || 'auto'; };
   const RING = { silver: null, gold: ['#fff4cf', '#c9a24a', '#6b4f14'], rose: ['#ffe4dc', '#c98b7a', '#6e3a2e'], black: ['#7c8188', '#2c2f34', '#0c0d0f'] };
   const FOIL = { gold: ['#e8c58c', '#ffd98f', '#3b1d10', '#7a5518'], silver: ['#dfe4ea', '#f4f7fa', '#1d2229', '#454e5c'] };
   LK.textureCss = (k, color) => { const l = (TEX[k] || TEX.leather)(); return 'background-color:' + color + ';background-image:' + l.join(',') + ';'; };
+
+  // the small pictures in the lists: the new patterns reduced, so the whole motif is seen
+  const thumb = (k, color, w) => LK.textureCss(k, color) + (N1[k] ? 'background-size:' + w + 'px auto,auto;' : '');
 
   /* ---------------- the look ---------------- */
   LK.get = () => {
@@ -169,6 +234,8 @@
         '--rule': '#dccdae', '--rule-strong': '#c6b48f', '--hours-shade': '#ebe0c6', '--card-bg': 'rgba(255, 252, 242, .6)', '--card-border': '#d6c8a8' });
       Object.assign(dk, { '--paper': '#25221d', '--paper-2': '#2e2a23', '--paper-3': '#322e27', '--rule': '#4a4439', '--rule-strong': '#5b5446', '--hours-shade': '#2b2721' });
     }
+    const TINT = { engineer: ['#f1f5ec', '#e0e8d9', '#fafcf7', '#c3d0ba', '#cfdac7', '#b2c2a8'], draft: ['#edf3f9', '#dbe5f0', '#f9fbfe', '#bccbdd', '#c9d6e5', '#abbdd2'], field: ['#eeeddc', '#dfddc5', '#f9f8ee', '#c6c3a2', '#d2cfb3', '#b7b391'] }[P];
+    if (TINT) Object.assign(v, { '--paper': TINT[0], '--paper-2': TINT[1], '--paper-3': TINT[2], '--paper-edge': TINT[3], '--rule': TINT[4], '--rule-strong': TINT[5], '--hours-shade': TINT[1] });
     v['--look-line'] = 'rgba(66, 104, 160, .16)'; v['--look-dot'] = 'rgba(40, 50, 70, .26)';
     dk['--look-line'] = 'rgba(150, 175, 220, .1)'; dk['--look-dot'] = 'rgba(200, 210, 230, .2)';
     // rings
@@ -180,7 +247,7 @@
     const tex = (TEX[L.texture] || TEX.leather)();
     const body = tex.concat(['radial-gradient(120% 90% at 20% 0%, var(--leather-2) 0%, transparent 60%)', 'radial-gradient(120% 120% at 100% 100%, var(--leather-3) 0%, transparent 55%)']);
     const pg = [PAPER_NOISE].concat((PAGE[P] || PAGE.plain)());
-    const pgSize = ['auto'].concat((PAGE[P] || PAGE.plain)().map(() => PAGE_SIZE[P] || 'auto'));
+    const pgSize = ['auto'].concat((PAGE[P] || PAGE.plain)().map((_, i) => pageSize(P, i)));
     return ':root{' + block(v) + '}' +
       '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-ed-theme="light"]){' + block(dk) + '}}' +
       ':root[data-theme="dark"]:not([data-ed-theme="light"]),:root[data-ed-theme="dark"]{' + block(dk) + '}' +
@@ -240,21 +307,21 @@
   };
   const tile = (k, val, name, cur, style) => '<button type="button" class="lk-tile' + (cur === val ? ' on' : '') + '" data-lk-tile="' + k + '" data-v="' + e(val) + '" aria-pressed="' + (cur === val) + '"><i class="lk-prev" style="' + e(style) + '"></i><span>' + e(name) + '</span></button>';
   const paperStyle = (k, dark) => {
-    const base = k === 'white' ? '#fdfdfb' : k === 'cream' ? '#f6efdf' : k === 'aged' ? '#f1e6cc' : '#f2f2ef';
+    const base = k === 'white' ? '#fdfdfb' : k === 'cream' ? '#f6efdf' : k === 'aged' ? '#f1e6cc' : k === 'engineer' ? '#f1f5ec' : k === 'draft' ? '#edf3f9' : k === 'field' ? '#eeeddc' : '#f2f2ef';
     const layers = (PAGE[k] || PAGE.plain)().map(x => x.replace(/var\(--look-line\)/g, 'rgba(66,104,160,.22)').replace(/var\(--look-dot\)/g, 'rgba(40,50,70,.35)'));
-    return 'background-color:' + base + ';' + (layers.length ? 'background-image:' + layers.join(',') + ';background-size:' + layers.map(() => (PAGE_SIZE[k] || 'auto').replace(/\d+/g, n => Math.round(n * 0.6))).join(',') + ';' : '');
+    return 'background-color:' + base + ';' + (layers.length ? 'background-image:' + layers.join(',') + ';background-size:' + layers.map((_, i) => pageSize(k, i).replace(/\d+/g, n => Math.round(n * 0.6))).join(',') + ';' : '');
   };
   LK.picker = () => {
     const L = LK.get();
     const preset = p => {
       const x = Object.assign({}, DEF, p[2]);
       return '<button type="button" class="lk-preset' + (L.preset === p[0] ? ' on' : '') + '" data-lk-preset="' + p[0] + '" aria-pressed="' + (L.preset === p[0]) + '">' +
-        '<i class="lk-book" style="' + e(LK.textureCss(x.texture, x.cover)) + '"><i class="lk-paper" style="' + e(paperStyle(x.paper)) + '"></i><i class="lk-dot" style="background:' + e(x.accent) + '"></i></i><span>' + e(p[1]) + '</span></button>';
+        '<i class="lk-book" style="' + e(thumb(x.texture, x.cover, 58)) + '"><i class="lk-paper" style="' + e(paperStyle(x.paper)) + '"></i><i class="lk-dot" style="background:' + e(x.accent) + '"></i></i><span>' + e(p[1]) + '</span></button>';
     };
     return '<div class="lk">' +
-      '<h3 class="set-h">Ready-made looks</h3><div class="lk-presets">' + PRESETS.map(preset).join('') + '</div>' +
+      '<h3 class="set-h">Ready-made looks</h3>' + PGROUPS.map(g => '<h4 class="lk-gh">' + e(g[0]) + '</h4><div class="lk-presets">' + g[1].map(preset).join('') + '</div>').join('') +
       '<h3 class="set-h">Cover colour</h3><div class="swatches lk-row">' + COVERS.map(x => swatch('cover', x[0], x[1], L.cover)).join('') + custom('cover', L.cover, COVERS) + '</div>' +
-      '<h3 class="set-h">Cover texture</h3><div class="lk-tiles">' + TEXTURES.map(x => tile('texture', x[0], x[1], L.texture, LK.textureCss(x[0], L.cover))).join('') + '</div>' +
+      '<h3 class="set-h">Cover texture</h3><div class="lk-tiles">' + TEXTURES.map(x => tile('texture', x[0], x[1], L.texture, thumb(x[0], L.cover, 74))).join('') + '</div>' +
       '<h3 class="set-h">Pages</h3><div class="lk-tiles">' + PAPERS.map(x => tile('paper', x[0], x[1], L.paper, paperStyle(x[0]))).join('') + '</div>' +
       '<h3 class="set-h">Accent colour <span class="hint">buttons, links, today, the weather banner</span></h3><div class="swatches lk-row">' + ACCENTS.map(x => swatch('accent', x[0], x[1], L.accent)).join('') + custom('accent', L.accent, ACCENTS) + '</div>' +
       '<div class="lk-split"><div><h3 class="set-h">Rings</h3><div class="seg lk-seg" role="group" aria-label="Rings">' + RINGS.map(x => '<button type="button" data-lk-tile="rings" data-v="' + x[0] + '" aria-pressed="' + (L.rings === x[0]) + '">' + e(x[1]) + '</button>').join('') + '</div></div>' +
@@ -290,7 +357,7 @@
   /* the palette button in the top bar: quick looks */
   (ED.actions = ED.actions || {}).look = el => {
     const L = LK.get();
-    ED.ui.popover(el, '<div class="lk-pop"><b class="lk-pop-h">Diary look</b><div class="lk-mini">' + PRESETS.map(p => { const x = Object.assign({}, DEF, p[2]); return '<button type="button" class="lk-m' + (L.preset === p[0] ? ' on' : '') + '" data-lk-preset="' + p[0] + '" title="' + e(p[1]) + '" aria-label="' + e(p[1]) + '"><i style="' + e(LK.textureCss(x.texture, x.cover)) + '"><b style="background:' + e(x.accent) + '"></b></i></button>'; }).join('') + '</div>' +
+    ED.ui.popover(el, '<div class="lk-pop"><b class="lk-pop-h">Diary look</b>' + PGROUPS.map(g => '<span class="lk-pg">' + e(g[0]) + '</span><div class="lk-mini">' + g[1].map(p => { const x = Object.assign({}, DEF, p[2]); return '<button type="button" class="lk-m' + (L.preset === p[0] ? ' on' : '') + '" data-lk-preset="' + p[0] + '" title="' + e(p[1]) + '" aria-label="' + e(p[1]) + '"><i style="' + e(thumb(x.texture, x.cover, 40)) + '"><b style="background:' + e(x.accent) + '"></b></i></button>'; }).join('') + '</div>').join('') +
       '<button type="button" class="btn small" data-lk-more>' + ED.icon('palette') + 'Colours, textures and pages…</button></div>', {
       onMount(box, pop) {
         box.addEventListener('click', ev => {
