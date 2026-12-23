@@ -202,6 +202,17 @@
      order of B.on leads as before (anniversary, religious, festival, national, then birthday and other) */
   const togetherKey = l => l.map(x => x.id).sort().join('+');
   B.leader = l => { const c = l.length > 1 && (OPT().lead || {})[togetherKey(l)]; return l.find(x => x.id === c) || l[0]; };
+  /* 1.26.17.19: how they share it, kept in opt.leadHow as { 'id+id': how } — 'one': only the chosen one is shown; 'turn': one by one,
+     the chosen one first; 'both': all the names in the banner with the show of the chosen one. A choice made before this version
+     had no `how` and means 'one'; without any choice it is 'both', as always */
+  B.how = l => { const o = OPT(), key = togetherKey(l), h = (o.leadHow || {})[key]; return /^(one|turn|both)$/.test(h) ? h : l.some(x => x.id === (o.lead || {})[key]) ? 'one' : 'both'; };
+  let turn = null;                                                       // one by one: { key, i (whose turn), at, played, round }
+  const share = (k, l) => {                                              // what a day shows: { k, who, all, how, i }
+    const all = leadFirst(l); if (all.length < 2) return { k, who: all };
+    const how = B.how(all); if (how === 'both') return { k, who: all }; if (how === 'one') return { k, who: [all[0]] };
+    const key = k + '|' + all.map(x => x.id).join(','); if (!turn || turn.key !== key) turn = { key, i: 0, at: 0, played: false, round: 0 };
+    return { k, who: [all[turn.i % all.length]], all, i: turn.i % all.length };
+  };
   const leadFirst = l => { const a = B.leader(l); return l.length < 2 || a === l[0] ? l : [a].concat(l.filter(x => x !== a)); };
   let clashC = null;
   B.clashes = () => {                                                    // [{ key, days, who }] in the next 12 months
@@ -253,13 +264,22 @@
   const side = (t, right, k) => { const nd = t.id === 'navratri' ? navDay(k) : 0; return ED.celebrate.side(t.id, right, nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : ''); };
 
   /* ---------------- painting the pages ---------------- */
-  B.preview = null;                                                    // Settings → Preview: show one special day now
+  /* Settings → Preview: one special day now (its id), or '*' = the day in previewOn exactly as it will be. 1.26.17.19: it belongs to
+     the one date it was opened on; going to another date ends it (before, it covered every date until “End preview”) */
+  B.preview = null; B.previewOn = ''; let previewBack = '';
+  const endPreview = () => { B.preview = null; B.previewOn = ''; previewBack = ''; };
   B.today = viewId => {
-    const o = OPT(); if (!B.preview && !o.on) return null;
-    const k = viewId === 'daily' && U.isKey(ED.state.date) ? ED.state.date : U.today();
-    if (B.preview) { const x = RD().list.find(p => p.id === B.preview); return x ? { k, who: [x], preview: true } : null; }
+    const o = OPT(), k = viewId === 'daily' && U.isKey(ED.state.date) ? ED.state.date : U.today();
+    if (turn && viewId === 'daily' && turn.key.slice(0, 10) !== k) turn = null;      // opened again later: the chosen one is first again
+    if (B.preview && viewId === 'daily') { if (!B.previewOn) B.previewOn = k; else if (B.previewOn !== k) endPreview(); }
+    if (B.preview && (viewId === 'daily' || (o.where === 'all' && B.preview !== '*'))) {
+      if (B.preview === '*') { const l = B.on(k); if (l.length) return Object.assign(share(k, l), { preview: true }); }
+      else { const x = RD().list.find(p => p.id === B.preview); if (x) return { k, who: [x], preview: true }; }
+      endPreview();
+    }
+    if (!o.on) return null;
     if (viewId !== 'daily' && o.where !== 'all') return null;
-    const who = leadFirst(B.on(k)); return who.length ? { k, who } : null;
+    const l = B.on(k); return l.length ? share(k, l) : null;
   };
   const colorOf = x => /^#[0-9a-f]{6}$/i.test(x.color || '') ? x.color : TH(lookOf(x)).color;
   const bannerHtml = (t, o) => {
@@ -269,9 +289,9 @@
     return '<div class="bd-banner" style="--bd:' + e(c) + '" role="note">' +
       '<div class="bd-b-emo" aria-hidden="true">' + (ED.celebrate.icon(TH(lookOf(first)).id) || e(TH(lookOf(first)).emo)) + '</div>' +
       '<div class="bd-b-txt">' + heads.map((h, i) => '<div class="bd-b-h' + (i ? ' more' : '') + '">' + e(h) + '</div>').join('') +
-      '<div class="bd-b-sub">' + (t.preview ? 'Preview of the decorations · ' : isToday ? 'Today · ' : e(U.fmtShort(t.k)) + ' · ') + t.who.map(x => (t.who.length > 1 ? e(x.name) + ': ' : '') + e(subLine(x, t.k))).join(' · ') + '</div>' +
+      '<div class="bd-b-sub">' + (t.all ? (t.i + 1) + ' of ' + t.all.length + ' · ' : '') + (t.preview ? 'Preview of the decorations · ' : isToday ? 'Today · ' : e(U.fmtShort(t.k)) + ' · ') + t.who.map(x => (t.who.length > 1 ? e(x.name) + ': ' : '') + e(subLine(x, t.k))).join(' · ') + '</div>' +
       (msg ? '<div class="bd-b-msg">' + e(msg) + '</div>' : '') + '</div>' +
-      '<div class="bd-b-acts"><button type="button" class="btn small" data-act="bd-burst">🎉 Celebrate</button>' +
+      '<div class="bd-b-acts">' + (t.all ? '<button type="button" class="btn small ghost bd-next" data-act="bd-next" title="' + e(t.all.length + ' special days on this day, shown one by one') + '">Next: ' + e(t.all[(t.i + 1) % t.all.length].name) + ' ▸</button>' : '') + '<button type="button" class="btn small" data-act="bd-burst">🎉 Celebrate</button>' +
       '<button type="button" class="btn small ghost bd-loop' + (o.loop ? ' on' : '') + '" data-act="bd-loop" title="Celebrate again and again while this page is open">' + (o.loop ? '⏸ Stop celebrating' : '🔁 Keep celebrating') + '</button>' +
       '<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(wish) + '">Send wishes</a>' +
       (t.preview ? '<button type="button" class="btn small ghost" data-act="bd-stop">End preview</button>' : '') + '</div></div>';
@@ -299,10 +319,10 @@
       if (L && !L.querySelector(':scope > .bd-banner')) L.insertAdjacentHTML('afterbegin', bannerHtml(t, o));
     }
     B.loop(!!o.loop);
-    if (o.confetti && !o.loop) {                                       // once a day on this device (and once per preview)
-      const mark = 'ed-bd-burst', want = t.preview ? 'p:' + first.id + ':' + B.previewAt : t.k + ':' + t.who.map(x => x.id).join(',');
+    if ((o.confetti || t.all) && !o.loop) {                                       // once a day on this device (and once per preview)
+      const mark = 'ed-bd-burst', want = t.preview ? 'p:' + (B.preview === '*' ? t.k : first.id) + ':' + B.previewAt : t.k + ':' + (t.all || t.who).map(x => x.id).join(',');
       let seen = ''; try { seen = localStorage.getItem(mark) || ''; } catch (err) { /* ignore */ }
-      if (seen !== want) { try { localStorage.setItem(mark, want); } catch (err) { /* ignore */ } setTimeout(() => B.burst(c, fallOf(first), t.k, first), 350); }
+      if (seen !== want) { try { localStorage.setItem(mark, want); } catch (err) { /* ignore */ } if (t.all) startRound(!!o.confetti); else setTimeout(() => B.burst(c, fallOf(first), t.k, first), 350); }
     }
   };
   /* ---------------- celebrate: the live show for the day (js/celebrate.js) ---------------- */
@@ -320,17 +340,44 @@
   B.burst = (c, fall, k, x) => {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const nd = k ? navDay(k) : 0;
-    ED.celebrate.start(FALLID(fall || 'confetti'), { color: c, k, theme: x ? lookOf(x) : '', name: x ? x.name + ' ' + (x.fest || '') : '', label: nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : '', loop: !!OPT().loop, text: x ? B.skyText(x) : '', sign: x ? B.skySign(x) : '' });
+    ED.celebrate.start(FALLID(fall || 'confetti'), { color: c, k, theme: x ? lookOf(x) : '', name: x ? x.name + ' ' + (x.fest || '') : '', label: nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : '', loop: !!OPT().loop && !turns(), cycle: !!OPT().loop && turns(), text: x ? B.skyText(x) : '', sign: x ? B.skySign(x) : '' });
   };
   const fallOf = x => FALLID((!forcesOf(x) && x.fall) || TH(lookOf(x)).fall);
-  const celebrateNow = () => { const t = B.today(ED.state.tab); if (t) B.burst(colorOf(t.who[0]), fallOf(t.who[0]), t.k, t.who[0]); else B.burst(); };
+  /* one by one: the next of the day's special days takes over the banner, colours, garland and sides (only those; the page stays) */
+  const turns = () => !!(B.today(ED.state.tab) || {}).all;
+  const still = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const nextTurn = () => {
+    const t = B.today(ED.state.tab); if (!t || !t.all) return null;
+    turn.i = (t.i + 1) % t.all.length; turn.at = Date.now(); turn.played = false;
+    U.$$('#pg-left > .bd-banner').forEach(x => x.remove()); B.paint(ED.state.tab); return B.today(ED.state.tab);
+  };
+  // when the page opens: every one of them once, each after the show of the one before, then back to the first
+  let roundT = null;
+  const endRound = () => { clearInterval(roundT); roundT = null; };
+  const startRound = shows => {
+    endRound(); const key = turn.key, n = turn.key.split(',').length, from = Date.now(); let seen = 0, on = false; turn.at = from;
+    const play = () => { if (shows && turn && turn.key === key && ED.state.tab === 'daily') celebrateNow(); };
+    setTimeout(play, 350);
+    roundT = setInterval(() => {
+      if (!turn || turn.key !== key || !document.querySelector('.bd-banner .bd-next') || OPT().loop || (ED.celebrate.stopped || 0) > from) return endRound();
+      if (ED.celebrate.active) { on = true; return; }
+      if (document.visibilityState !== 'visible' || Date.now() - ED.celebrate.touched < 4000 || document.querySelector('.mlayer .mframe')) return;
+      if (Date.now() - turn.at < (on ? 1500 : 20000)) return;            // no show (switched off, or less motion asked for): 20 seconds each
+      on = false; seen++; nextTurn(); if (seen >= n) return endRound(); play();
+    }, 1000);
+  };
+  ED.actions['bd-next'] = () => { endRound(); if (!nextTurn()) return; if (OPT().confetti || OPT().loop) celebrateNow(); };
+  const celebrateNow = () => { const t = B.today(ED.state.tab); if (t && t.all) { turn.played = true; turn.at = Date.now(); } if (t) B.burst(colorOf(t.who[0]), fallOf(t.who[0]), t.k, t.who[0]); else B.burst(); };
   ED.actions['bd-burst'] = () => celebrateNow();
   // keep celebrating: again every few seconds while a decorated page is open and on the screen
   let loop = null;
   const loopTick = () => {
     if (!document.querySelector('.bd-banner')) { clearInterval(loop); loop = null; ED.celebrate.stop(); return; }
     // it goes on, pale, while you write (js/celebrate.js); a new one starts after a few quiet seconds
-    if (document.visibilityState === 'visible' && !ED.celebrate.active && Date.now() - ED.celebrate.touched > 4000 && !document.querySelector('.mlayer .mframe')) celebrateNow();
+    if (document.visibilityState === 'visible' && !ED.celebrate.active && Date.now() - ED.celebrate.touched > 4000 && !document.querySelector('.mlayer .mframe')) {
+      if (turns() && turn.played) { if (Date.now() - turn.at < (still() ? 20000 : 6000)) return; nextTurn(); }      // one by one, round and round
+      celebrateNow();
+    }
   };
   B.loop = on => { if (on && !loop) { loop = setInterval(loopTick, 1500); } if (!on && loop) { clearInterval(loop); loop = null; ED.celebrate.stop(); } };
   ED.actions['bd-loop'] = () => {
@@ -338,7 +385,7 @@
     B.loop(b.opt.loop); if (b.opt.loop) celebrateNow();
     U.$$('[data-act="bd-loop"]').forEach(x => { x.classList.toggle('on', !!b.opt.loop); x.textContent = b.opt.loop ? '⏸ Stop celebrating' : '🔁 Keep celebrating'; });
   };
-  ED.actions['bd-stop'] = () => { B.preview = null; ED.app.render(); };
+  ED.actions['bd-stop'] = () => { const b = previewBack; endPreview(); ED.celebrate.stop(); if (b && ED.state.tab === 'daily' && b !== ED.state.date) ED.go.date(b); else ED.app.render(); };
 
   /* ---------------- Settings → Special days ---------------- */
   let editId = null, draft = null;
@@ -348,13 +395,14 @@
   const showLabel = x => (B.FALLS.find(f => f[0] === fallOf(x)) || [0, ''])[1];
   const clashHtml = () => {                                              // whose show plays when special days fall together (1.26.17.17)
     const l = B.clashes(); if (RD().list.length < 2) return '';
-    return '<h3 class="set-h" id="bd-clash-h">Two special days on the same day — whose animation?</h3>' + (l.length ?
-      '<p class="hint">The banner always names them all. The one you choose here gives the animation, garland, side pictures and colour — every year these fall together.</p><ul class="bd-list bd-clash">' + l.map(g => {
+    return '<h3 class="set-h" id="bd-clash-h">Two special days on the same day — what to show?</h3>' + (l.length ?
+      '<p class="hint">Choose a special day, then how it is shown: only that one, one by one, or all the names together. It applies only to the dates listed here, every year these fall together; the other days keep their own decorations.</p><ul class="bd-list bd-clash">' + l.map(g => {
         const w = B.leader(g.who), n = g.days.length, d = U.diffDays(U.today(), g.days[0]);
         return '<li style="--bd:' + e(colorOf(w)) + '"><span class="bd-dot">' + e(TH(lookOf(w)).emo) + '</span><div><b>' + e(U.fmtShort(g.days[0])) + '</b> <span class="hint">' + (d ? 'in ' + U.plural(d, 'day') : 'Today!') + (n > 1 ? ' · and ' + U.plural(n - 1, 'more day') : '') + '</span><div class="hint">' + e(g.who.map(x => x.name).join(' + ')) + '</div>' +
-          '<select class="field" data-bdlead="' + e(g.key) + '" aria-label="Animation on ' + e(U.fmtShort(g.days[0])) + '">' + g.who.map(x => opt(x.id, x.name + ' — ' + showLabel(x), x === w)).join('') + '</select></div>' +
-          '<div class="bd-li-acts"><button type="button" class="btn small ghost" data-bdx="preview" data-id="' + e(w.id) + '">Preview</button></div></li>';
-      }).join('') + '</ul>' : '<p class="hint">No two of your special days fall on the same date in the next 12 months. When they do, you can choose here whose animation plays.</p>');
+          '<select class="field" data-bdlead="' + e(g.key) + '" aria-label="Animation on ' + e(U.fmtShort(g.days[0])) + '">' + g.who.map(x => opt(x.id, x.name + ' — ' + showLabel(x), x === w)).join('') + '</select>' +
+          '<select class="field" data-bdhow="' + e(g.key) + '" aria-label="How to show ' + e(U.fmtShort(g.days[0])) + '">' + [['one', 'Only ' + w.name], ['turn', 'One by one — ' + w.name + ' first'], ['both', 'All the names, animation of ' + w.name]].map(v => opt(v[0], v[1], B.how(g.who) === v[0])).join('') + '</select></div>' +
+          '<div class="bd-li-acts"><button type="button" class="btn small ghost" data-bdx="preview-day" data-k="' + e(g.days[0]) + '">Preview</button></div></li>';
+      }).join('') + '</ul>' : '<p class="hint">No two of your special days fall on the same date in the next 12 months. When they do, you can choose here what is shown.</p>');
   };
   const skyOn = (look, fall) => (fall || TH(look || 'balloons').fall) === 'drones';
   B.settingsHtml = () => {
@@ -419,6 +467,10 @@
       const t = ev.target;
       if (t.dataset && t.dataset.bdo) { const b = BD(); b.opt = Object.assign({}, OPT(), { [t.dataset.bdo]: t.checked, updatedAt: Date.now() }); ED.store.commit(); ED.app.render(); }
       if (t.dataset && t.dataset.bdlead) { const b = BD(), o = OPT(); b.opt = Object.assign({}, o, { lead: Object.assign({}, o.lead, { [t.dataset.bdlead]: t.value }), updatedAt: Date.now() }); ED.store.commit(); redo(); const f = q('[data-bdlead="' + t.dataset.bdlead + '"]'); if (f) f.focus(); }
+      if (t.dataset && t.dataset.bdhow) {                                  // the special day shown in the list is kept with it
+        const b = BD(), o = OPT(), key = t.dataset.bdhow, l = q('[data-bdlead="' + key + '"]');
+        b.opt = Object.assign({}, o, { lead: Object.assign({}, o.lead, l ? { [key]: l.value } : {}), leadHow: Object.assign({}, o.leadHow, { [key]: t.value }), updatedAt: Date.now() }); turn = null; ED.store.commit(); redo(); const f = q('[data-bdhow="' + key + '"]'); if (f) f.focus();
+      }
       if (t.name === 'bd-where') { const b = BD(); b.opt = Object.assign({}, OPT(), { where: t.value, updatedAt: Date.now() }); ED.store.commit(); ED.app.render(); }
       if (t.id === 'bd-theme' || t.id === 'bd-fall') q('.bd-form').dataset.sky = skyOn(q('#bd-theme').value, q('#bd-fall').value) ? 1 : 0;
       if (t.id === 'bd-rule') q('.bd-form').dataset.rule = t.value;
@@ -442,7 +494,11 @@
         ED.celebrate.start('drones', { color: v('#bd-colv') || TH(y.theme).color, text: B.skyText(y), sign: B.skySign(y), theme: 'drones' }).then(ok => { if (!ok) ED.ui.toast('The show could not start — try again when the diary has loaded fully', { kind: 'err' }); });
       }
       if (k === 'cancel') { editId = null; draft = null; redo(); }
-      if (k === 'preview') { B.preview = id; B.previewAt = Date.now(); nextCache.clear(); if (ED.settings.api) ED.settings.api.close(); if (ED.go && ED.go.tab) ED.go.tab('daily'); else ED.app.render(); }
+      if (k === 'preview') { endPreview(); B.preview = id; B.previewAt = Date.now(); nextCache.clear(); if (ED.settings.api) ED.settings.api.close(); if (ED.go && ED.go.tab) ED.go.tab('daily'); else ED.app.render(); }
+      if (k === 'preview-day') {                                         // that very date, as it will be; “End preview” comes back to the date before
+        const back = B.previewOn && previewBack ? previewBack : ED.state.date; endPreview(); turn = null; B.preview = '*'; B.previewOn = b.dataset.k; previewBack = back; B.previewAt = Date.now();
+        if (ED.settings.api) ED.settings.api.close(); ED.go.day(b.dataset.k);
+      }
       if (k === 'del') {
         const p = RD().list.find(x => x.id === id); if (!p) return;
         ED.store.checkpoint('Delete special day'); BD().list = BD().list.filter(x => x.id !== id); if (editId === id) editId = null;

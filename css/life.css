@@ -1205,6 +1205,7 @@ tr.st-clash::after { display: none; }
 /* 1.26.17.17 — Settings → Special days: whose animation when two fall together */
 .bd-clash .field { margin-top: 4px; width: 100%; max-width: 480px; }
 .bd-clash li { align-items: flex-start; }
+@media (max-width: 640px) { .bd-clash li { flex-wrap: wrap; } .bd-clash li > div:nth-child(2) { flex: 1 1 calc(100% - 44px); } .bd-clash .bd-li-acts { margin-left: 40px; } }      /* 1.26.17.19: the choices in full on a phone */
 
 /* 1.26.17.18 — the drone show: pictures of the machines, the string of lights that light drones carry, “Try it” in Settings */
 .bd-sp.four { background-image: var(--fx4); }

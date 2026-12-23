@@ -54,10 +54,10 @@
   const busy = ev => {
     C.touched = Date.now(); if (!S) return;
     if (ev.type === 'keydown') { if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(ev.key)) return; if (ev.key === 'Escape') { if (!windowOpen() && !document.querySelector('.popover, .menu')) finish(); return; } }
-    if (ev.target && ev.target.closest && ev.target.closest('.bd-stop, [data-act="bd-burst"], [data-act="bd-loop"]')) return;      // its own buttons are not work
+    if (ev.target && ev.target.closest && ev.target.closest('.bd-stop, [data-act="bd-burst"], [data-act="bd-loop"], [data-act="bd-next"]')) return;      // its own buttons are not work
     S.work = performance.now();
   };
-  const finish = () => { if (S && S.o.loop && ED.actions && ED.actions['bd-loop']) ED.actions['bd-loop'](); C.stop(); };      // “Stop” also ends Keep celebrating
+  const finish = () => { C.stopped = Date.now(); if (S && (S.o.loop || S.o.cycle) && ED.actions && ED.actions['bd-loop']) ED.actions['bd-loop'](); C.stop(); };      // “Stop” also ends Keep celebrating
   const calmDown = (s, dt) => {
     const now = performance.now(), w = writing(), on = s.work && now - s.work < (w || windowOpen() ? 12000 : 4000); s.calm = clamp(s.calm + dt * (on ? 4 : -.8), 0, 1);
     if (now - s.seen > 200 || s.calm !== s.calm0) {

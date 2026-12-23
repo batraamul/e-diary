@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.18';   // 1.26.17.18: the drone show, a look for any special day: every kind of drone in 3D, and a swarm that writes your words
+const VERSION = 'e-diary-1.26.17.19';   // 1.26.17.19: a preview keeps to its own date; two special days on one day: only one, one by one, or together
 const ASSETS = [
   './',
   './index.html',
