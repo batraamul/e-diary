@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.22';   // 1.26.17.22: the weather look and days are gone; quantum computer, AI data centre, AI model, collider, fusion, operations centre and submarine shows
+const VERSION = 'e-diary-1.26.17.23';   // 1.26.17.23: study, deep study, exam, interview, deep research, success, new job and new post looks and shows
 const ASSETS = [
   './',
   './index.html',
@@ -114,6 +114,14 @@ const ASSETS = [
   './js/science.js',
   './js/occasions.js',
   './js/advanced.js',
+  './js/fxatlas3.js',
+  './js/education.js',
+  './icons/study.webp',
+  './icons/study-desk.webp',
+  './icons/library.webp',
+  './icons/boardroom.webp',
+  './icons/office.webp',
+  './icons/stairs.webp',
   './icons/datacentre.webp',
   './icons/fusion.webp',
   './icons/defence.webp',

@@ -88,13 +88,23 @@
     { id: 'collider', label: '💥 Particle collider — tracks and a new peak', emo: '💫', garland: 'stars', fall: 'collider', color: '#b91c1c' },
     { id: 'fusion', label: '☀️ Fusion reactor — a star on Earth', emo: '☀️', garland: 'nodes', fall: 'fusion', color: '#be185d' },
     { id: 'command', label: '🛰️ Joint operations centre — satellites and stations', emo: '🛰️', garland: 'nodes', fall: 'command', color: '#0f766e' },
+    // 1.26.17.23: study, exams and career (shows in js/education.js)
+    { id: 'education', label: '🧑‍🏫 Education — the blackboard fills with chalk', emo: '📚', garland: 'pencils', fall: 'education', color: '#2f6b4f' },
+    { id: 'study', label: '📖 Study — a desk at night, notes and the plan', emo: '📖', garland: 'pencils', fall: 'study', color: '#1f6b8f' },
+    { id: 'deepstudy', label: '🕯️ Deep study — the great library, one hour of focus', emo: '🕯️', garland: 'lamps', fall: 'deepstudy', color: '#92591c' },
+    { id: 'exam', label: '📝 Exam preparation — countdown, syllabus, answer sheet', emo: '📝', garland: 'pencils', fall: 'exam', color: '#b3245c' },
+    { id: 'interview', label: '👔 Interview preparation — the board, three questions', emo: '👔', garland: 'nodes', fall: 'interview', color: '#1e4d8c' },
+    { id: 'research', label: '🔎 Deep research — a field of papers and yours in it', emo: '🔎', garland: 'nodes', fall: 'research', color: '#4338ca' },
+    { id: 'summit', label: '🏔️ Success — the climb to the summit', emo: '🏔️', garland: 'stars', fall: 'summit', color: '#b45309' },
+    { id: 'newjob', label: '💼 New job — morning in the new office, your name on the desk', emo: '💼', garland: 'bunting', fall: 'newjob', color: '#c2410c' },
+    { id: 'newpost', label: '⭐ New post / promotion — up the steps to the open door', emo: '⭐', garland: 'stars', fall: 'newpost', color: '#a16207' },
     { id: 'deepsea', label: '🌊 Submarine on patrol — deep sea and sonar', emo: '🌊', garland: 'tricolour', fall: 'deepsea', color: '#1e40af' },
     { id: 'deepotsav', label: '🪔 Deepotsav — a river ghat with thousands of diyas', emo: '🪔', garland: 'lights', fall: 'deepotsav', color: '#d97706' },
     { id: 'rath', label: '🛕 Rath Yatra — the three chariots', emo: '🛕', garland: 'marigold', fall: 'rath', color: '#dc2626' },
     { id: 'success', label: '🏆 Achievement — award, degree, promotion', emo: '🏆', garland: 'stars', fall: 'success', color: '#b8860b' },
   ];
   // the looks in groups, for the lists in Settings
-  B.GROUPS = [['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'command', 'deepsea', 'para', 'valour', 'drones']], ['Advanced AI & computing', ['quantum', 'datacentre', 'mind', 'chip']], ['Advanced science & research', ['collider', 'fusion', 'space', 'lab', 'aero', 'cosmos']], ['Grand occasions', ['deepotsav', 'rath', 'success']]];
+  B.GROUPS = [['Study, exams & career', ['education', 'study', 'deepstudy', 'exam', 'interview', 'research', 'success', 'summit', 'newjob', 'newpost']], ['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'command', 'deepsea', 'para', 'valour', 'drones']], ['Advanced AI & computing', ['quantum', 'datacentre', 'mind', 'chip']], ['Advanced science & research', ['collider', 'fusion', 'space', 'lab', 'aero', 'cosmos']], ['Grand occasions', ['deepotsav', 'rath']]];
   const TH = id => B.THEMES.find(t => t.id === (id === 'weather' ? 'quantum' : id)) || B.THEMES[0];      // “weather” was a look of 1.26.17.20 only
   /* 1.26.17.14: Air Force Day, Navy Day and Army Day saved before they had a look of their own (tricolour, with doves,
      butterflies… chosen in its place) take the new one; whatever is chosen after this version stays as chosen */
@@ -116,6 +126,8 @@
     ['drones', '🛸 Drone show: every kind of drone, and a swarm that writes your words in the sky'],
     ['hangar', '🛩️ Hangar: doors open, a fighter rolls out and takes off'], ['range', '🚀 Missile test range: countdown, launch and tracking'], ['radar', '📡 Radar and air defence control room'], ['para', '🪂 Paratroopers, air drop and helicopters'], ['valour', '🎖️ Valour: memorial, flame, flypast'],
     ['space', '🌕 Space mission: launch, orbit and Moon landing'], ['lab', '🔬 Laboratory: experiments, atoms and formulas'], ['aero', '🌬️ Wind tunnel and UAV flight test'], ['chip', '🧠 Chip, circuits and a neural network'], ['cosmos', '🔭 Observatory: galaxy, planets, meteors'],
+    ['education', '🧑‍🏫 Blackboard: geometry, waves, atom, planets in chalk'], ['study', '📖 Study desk: notes, plan and a focus timer'], ['deepstudy', '🕯️ Library: one hour of deep focus'], ['exam', '📝 Exam preparation: countdown, syllabus, answer sheet'], ['interview', '👔 Interview board: three questions, four-part answers'], ['research', '🔎 Deep research: a network of papers and yours'],
+    ['summit', '🏔️ Success: the climb to the summit'], ['newjob', '💼 New job: the office, the name plate, the letter'], ['newpost', '⭐ New post: up the steps, a star on each'],
     ['quantum', '⚛️ Quantum computer: qubits and Grover\'s search'], ['datacentre', '🖥️ AI data centre: servers and a training run'], ['mind', '🧠 AI model: attention and the next word'], ['collider', '💥 Particle collider: tracks and a new peak'], ['fusion', '☀️ Fusion reactor: the plasma lights'],
     ['command', '🛰️ Joint operations centre: satellites and stations'], ['deepsea', '🌊 Submarine on patrol, with sonar'],
     ['deepotsav', '🪔 Deepotsav: a river ghat with thousands of diyas'], ['rath', '🛕 Rath Yatra: the three chariots'], ['success', '🏆 Achievement: stage, trophy and caps in the air']];
@@ -205,6 +217,12 @@
       ['Dr. Vikram Sarabhai Jayanti', 'other', 'yearly', '08-12', 'space', 'Remembering Dr. Vikram Sarabhai'], ['Dr. A. P. J. Abdul Kalam Jayanti', 'other', 'yearly', '10-15', 'range', 'Remembering Dr. A. P. J. Abdul Kalam'], ['Dr. Homi J. Bhabha Jayanti', 'other', 'yearly', '10-30', 'fusion', 'Remembering Dr. Homi J. Bhabha'], ['Sir C. V. Raman Jayanti', 'other', 'yearly', '11-07', 'lab', 'Remembering Sir C. V. Raman'], ['World Science Day', 'other', 'yearly', '11-10', 'collider'],
       ['AI model released', 'other', 'once', '', 'mind', 'The model is live — well done!'], ['Server / GPU cluster ready', 'other', 'once', '', 'datacentre', 'Systems up — well done, team!'],
       ['Paper accepted', 'other', 'once', '', 'success', 'Paper accepted — congratulations!'], ['Thesis submission / viva', 'other', 'once', '', 'success', 'Thesis day — all the best!'],
+    ]],
+    ['Study, exams & career', [
+      ['National Youth Day', 'national', 'yearly', '01-12', 'summit', 'Arise, awake — Happy National Youth Day!'], ['International Day of Education', 'other', 'yearly', '01-24', 'education'], ['World Book Day', 'other', 'yearly', '04-23', 'deepstudy'], ['Teachers\' Day', 'national', 'yearly', '09-05', 'education', 'Happy Teachers\' Day — गुरु ब्रह्मा गुरु विष्णु'], ['National Education Day', 'national', 'yearly', '11-11', 'education'],
+      ['Study plan begins', 'other', 'once', '', 'study', 'Day one — start small, start now'], ['Deep study day', 'other', 'once', '', 'deepstudy', 'Deep study day — one thing, fully'], ['Exam month begins', 'other', 'once', '', 'exam', 'Exam preparation — one topic at a time'], ['Exam day', 'other', 'once', '', 'exam', 'Exam day — calm, clear, ready. All the best!'],
+      ['Interview day', 'other', 'once', '', 'interview', 'Interview day — walk in prepared. All the best!'], ['Research milestone', 'other', 'once', '', 'research', 'Research milestone — well done!'], ['Selected / qualified', 'other', 'once', '', 'summit', 'Selected — congratulations!'],
+      ['New job', 'other', 'once', '', 'newjob', 'Congratulations on the new job!'], ['First day at work', 'other', 'once', '', 'newjob', 'First day — a new beginning!'], ['New post', 'other', 'once', '', 'newpost', 'Congratulations on the new post!'], ['Work anniversary', 'other', 'yearly', '', 'newpost', 'Happy work anniversary!'],
     ]],
     ['Grand occasions & achievements', [
       ['Deepotsav (eve of Diwali)', 'festival', 'hindu', 'Narak Chaturdashi', 'deepotsav', 'दीपोत्सव की शुभकामनाएँ — Happy Deepotsav!'], ['Rath Yatra — the three chariots', 'festival', 'hindu', 'Jagannath Rath Yatra', 'rath', 'जय जगन्नाथ — Happy Rath Yatra!'],
@@ -388,7 +406,7 @@
   B.skySign = x => {
     const n = String(x.name || '').toLowerCase(), own = [].concat(...B.PRESETS.map(g => g[1])).find(p => p[0].toLowerCase() === n || (x.fest && p[3] === x.fest)), kd = kindOf(x), id = own ? own[4] : x.theme !== 'drones' ? lookOf(x) : '';
     if (kd === 'birthday') return 'cake'; if (kd === 'anniversary') return 'heart'; if (kd === 'national' || /^(tricolour|airforce|navy|army)$/.test(id)) return 'flag';
-    const p = ED.celebrate.ICON[id] || 'star3d'; return p === '*d' ? 'diya' : p === 'ekonkar' ? 'ੴ' : p === 'bal_h' ? 'heart' : p === 'd_hepta' || ED.FXE.s[p] ? 'star3d' : p;
+    const p = ED.celebrate.ICON[id] || 'star3d'; return p === '*d' ? 'diya' : p === 'ekonkar' ? 'ੴ' : p === 'bal_h' ? 'heart' : p === 'd_hepta' || ED.FXE.s[p] || ED.FXF.s[p] ? 'star3d' : p;
   };
   B.burst = (c, fall, k, x) => {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -578,9 +596,9 @@
         const grp = B.PRESETS[+b.dataset.g]; if (!grp) return;
         const items = k === 'preset' ? [grp[1][+b.dataset.i]] : grp[1];
         const have = new Set(RD().list.map(p => p.name.toLowerCase())), add = items.filter(it => it && !have.has(it[0].toLowerCase()));
-        const needDate = add.filter(it => it[2] === 'once');
+        const ask = it => it[2] === 'once' || (it[2] === 'yearly' && !it[3]), needDate = add.filter(ask);
         if (k === 'preset' && needDate.length) { editId = null; draft = presetRec(add[0]); redo(); ED.ui.toast('Type this year\'s date for ' + add[0][0] + ', then Add'); const f = q('#bd-date'); if (f) f.focus(); return; }
-        const fixed = add.filter(it => it[2] !== 'once');
+        const fixed = add.filter(it => !ask(it));
         if (!fixed.length) { ED.ui.toast(needDate.length ? 'These need a date each year — add them one by one' : 'All of these are already added'); return; }
         ED.store.checkpoint('Add festivals');
         fixed.forEach(it => BD().list.push(Object.assign({ id: U.uid('bd'), updatedAt: Date.now() }, presetRec(it))));

@@ -31,12 +31,12 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
 });
 
 // the shows that the diary fetches only when they play (js/celebrate.js PART) go in with the rest, in order
-const later = ['forces', 'basant', 'drone3d', 'swarm', 'drones', 'defence', 'science', 'occasions', 'advanced'];
+const later = ['forces', 'basant', 'drone3d', 'swarm', 'drones', 'defence', 'science', 'occasions', 'advanced', 'education'];
 html = html.replace(/(<script>\n\/\* js\/celebrate\.js \*\/[\s\S]*?<\/script>)/, (_, x) => x + later.map(n => '\n<script>\n/* js/' + n + '.js */\n' + fs.readFileSync(path.join(root, 'js', n + '.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>').join(''));
-for (const f of ['hangar', 'hangar2', 'peaks', 'earth', 'datacentre', 'fusion']) html = html.replace("'icons/" + f + ".webp'", "'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
+for (const f of ['hangar', 'hangar2', 'peaks', 'earth', 'datacentre', 'fusion', 'study-desk', 'library', 'boardroom', 'office', 'stairs']) html = html.replace("'icons/" + f + ".webp'", "'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
 
 // the pictures of the celebrations travel inside the page
-for (const f of ['fx', 'forces', 'basant', 'drones', 'defence']) html = html.replace("src: 'icons/" + f + ".webp'", "src: 'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
+for (const f of ['fx', 'forces', 'basant', 'drones', 'defence', 'study']) html = html.replace("src: 'icons/" + f + ".webp'", "src: 'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
 
 // icons as data: URIs; drop files that will not travel with a single page
 const svg = fs.readFileSync(path.join(root, 'icons/icon.svg'), 'utf8');
