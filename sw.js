@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.20';   // 1.26.17.20: 14 new looks and shows (defence, science, grand occasions), 21 new diary looks, defence R&D options; shows are fetched only when they play
+const VERSION = 'e-diary-1.26.17.21';   // 1.26.17.21: Financial Plan moves on with the years, counts only the rest of this year, every payment of a goal, and your savings
 const ASSETS = [
   './',
   './index.html',

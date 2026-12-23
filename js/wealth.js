@@ -115,13 +115,16 @@
   const gauss = r => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
 
   /* ---------------- the portfolio year by year ---------------- */
-  WL.start = () => {
-    const p = P(), w = W();
-    const S0 = w.amount != null && w.amount !== '' ? Math.max(0, +w.amount || 0) : Math.max(0, p.savings || 0);
-    const E0 = Math.max(0, Math.min(S0, (p.expenses || 0) * (p.emergencyMonths || 0)));
+  /* the plan run from the amount invested: your own figure with its day, or the plan's savings */
+  const hasAmt = () => { const a = W().amount; return a != null && a !== ''; };
+  WL.run = () => hasAmt() ? ED.finplan.run({ savings: Math.max(0, +W().amount || 0), on: U.isKey(W().amountOn) && W().amountOn <= U.today() ? W().amountOn : '2026-12-23' <= U.today() ? '2026-12-23' : U.today() }) : ED.finplan.run();
+  WL.start = R => {
+    const S0 = Math.max(0, R.first.open);
+    const E0 = Math.max(0, Math.min(S0, ED.finplan.val('expenses') * (P().emergencyMonths || 0)));
     return { S0, E0 };
   };
-  /* one path through the plan. retFn(i) = growth of the long-term portfolio in year i.
+  /* one path through the plan. retFn(i, fr) = growth of the long-term portfolio in year i, of which the part fr is counted
+     (the first year counts from the day of the savings figure).
      Money saved in a year (+) goes in through the year; money drawn for goals (−) comes out of the parked part.
      At the start of each year, what the next three years will draw is parked in debt; the emergency fund sits in
      liquid funds and is topped up with inflation. Tax on growth as in the plan. */
@@ -131,7 +134,7 @@
     const rt = (p.retTax || 0) / 100, rd = am.debt.ret / 100, rc = am.cash.ret / 100, inf = (p.inflation || 0) / 100;
     const f = R.rows.map(x => o.noFlows ? 0 : x.surplus);
     const need = f.map(v => Math.max(0, -v));
-    const { S0, E0 } = WL.start();
+    const { S0, E0 } = WL.start(R), T = R.first.fr;
     let Em = o.noEmergency ? 0 : E0, L = S0 - Em, Pk = 0, broke = -1;
     const rows = [];
     for (let i = 0; i < f.length; i++) {
@@ -140,17 +143,17 @@
       const tot = L + Pk;
       if (tot > 0) { Pk = Math.min(target, tot); L = tot - Pk; } else { Pk = 0; L = tot; }
       const parked = Pk;
-      const rL = retFn(i);
+      const fr = R.rows[i].fr, rL = retFn(i, fr), rD = fr < 1 ? Math.pow(1 + rd, fr) - 1 : rd, rC = fr < 1 ? Math.pow(1 + rc, fr) - 1 : rc;
       const inflow = Math.max(0, f[i]), draw = need[i];
       const bL = L + inflow / 2, gL = bL > 0 ? bL * rL : 0;
-      const bP = Pk - draw / 2, gP = bP > 0 ? bP * rd : 0;
-      const gE = Em > 0 ? Em * rc : 0;
+      const bP = Pk - draw / 2, gP = bP > 0 ? bP * rD : 0;
+      const gE = Em > 0 ? Em * rC : 0;
       const tax = (Math.max(0, gL) + Math.max(0, gP) + Math.max(0, gE)) * rt;
       L += inflow + gL - Math.max(0, gL) * rt;
       Pk += gP - Math.max(0, gP) * rt - draw;
       if (Pk < 0) { L += Pk; Pk = 0; }
       Em += gE - Math.max(0, gE) * rt;
-      const eT = o.noEmergency ? 0 : E0 * Math.pow(1 + inf, i + 1);
+      const eT = o.noEmergency ? 0 : E0 * Math.pow(1 + inf, i + T);
       if (Em < eT && L > 0) { const d = Math.min(eT - Em, L); Em += d; L -= d; }
       const close = L + Pk + Em;
       if (close < 0 && broke < 0) broke = i;
@@ -160,10 +163,11 @@
   };
 
   /* Monte Carlo over the whole plan: many possible market paths for the long-term portfolio */
+  const evenly = g => (i, fr) => fr < 1 ? Math.pow(1 + g, fr) - 1 : g;
   let memo = { key: '', val: null };
   WL.simulate = (R, S, n) => {
     n = n || 1000;
-    const key = JSON.stringify([P(), R.y0, S.mu, S.s, n]);
+    const key = JSON.stringify([P(), R.y0, R.on, S.mu, S.s, n]);
     if (memo.key === key) return memo.val;
     const H = R.rows.length, r = rng(20260930);
     const cols = Array.from({ length: H }, () => new Float64Array(n));
@@ -171,7 +175,7 @@
     const z = new Float64Array(H);
     for (let k = 0; k < n; k++) {
       for (let i = 0; i < H; i++) z[i] = gauss(r);
-      const res = WL.path(R, i => Math.exp(S.mu + S.s * z[i]) - 1);
+      const res = WL.path(R, (i, fr) => Math.exp(S.mu * fr + S.s * Math.sqrt(fr) * z[i]) - 1);
       res.rows.forEach((x, i) => { cols[i][k] = x.close; });
       if (res.broke < 0) ok++;
     }
@@ -193,7 +197,7 @@
   const pv = (v, n) => v / Math.pow(1 + (W().discount != null ? W().discount : 9) / 100, n);
 
   /* the monthly amount the SIP illustration uses: your own figure, or what the plan saves a month now */
-  WL.sipAmount = R => { const w = W(); return w.sip != null && w.sip !== '' ? Math.max(0, +w.sip || 0) : Math.max(0, Math.round((R.first.surplus / 12) / 500) * 500); };
+  WL.sipAmount = R => { const w = W(); return w.sip != null && w.sip !== '' ? Math.max(0, +w.sip || 0) : Math.max(0, Math.round(R.now.save / 500) * 500); };
 
   /* ---------------- left page: portfolio & risk ---------------- */
   const bar = ws => '<span class="wl-bar" aria-hidden="true">' + ASSETS.map((a, i) => ws[i] > 0.0005 ? '<i style="flex:' + ws[i] + ';background:' + a.color + '"></i>' : '').join('') + '</span>';
@@ -201,18 +205,18 @@
 
   WL.left = () => {
     const p = P(), w = W();
-    const R = ED.finplan.run();
-    const { S0, E0 } = WL.start();
+    const R = WL.run();
+    const { S0, E0 } = WL.start(R);
     const k = w.approach || 'balanced';
     const S = WL.statsOf(k);
-    const monthly = R.first.surplus / 12;
-    const goalsToday = (p.goals || []).reduce((a, g) => a + (g.cost || 0), 0);
+    const monthly = R.now.save;
+    const goalsToday = R.goals.reduce((a, x) => a + (x.done ? 0 : x.cost), 0);
     const facts = '<div class="wl-facts">' +
-      fact('💰', 'Investment amount', C$(S0), w.amount != null && w.amount !== '' ? 'your figure' : 'savings today') +
+      fact('💰', 'Investment amount', C$(S0), (hasAmt() ? 'your figure' : 'savings') + (R.est ? ' raised to April ' + R.y0 : ' as on ' + U.fmtDM(R.on))) +
       fact('⏳', 'Investment period', U.plural(R.H, 'year'), 'FY ' + ED.finplan.fyLabel(R.y0) + ' to ' + ED.finplan.fyLabel(R.y0 + R.H - 1)) +
       fact('🧭', 'Approach', e(WL.label(k)), pc(S.g * 100) + ' a year expected') +
       fact('↗️', 'Saved each month', C$(Math.max(0, monthly)), monthly < 0 ? '<span class="fin-bad">short ' + C$(-monthly) + '</span>' : 'this year, from income') +
-      fact('🎯', 'Goals', String((p.goals || []).length), goalsToday ? C$(goalsToday) + ' in today’s money' : 'add goals on the other page') +
+      fact('🎯', 'Goals', String(R.goals.filter(x => !x.done).length), goalsToday ? C$(goalsToday) + ' in today’s money' : 'add goals on the other page') +
       fact('🛟', 'Emergency fund', C$(E0), (p.emergencyMonths || 0) + ' months of costs') + '</div>';
 
     const cmp = w.compare || '';
@@ -270,49 +274,50 @@
   /* money the plan draws from savings in each of the next three years (goals the year's income cannot cover) */
   WL.nearNeed = R => [0, 1, 2].reduce((a, i) => a + (R.rows[i] ? Math.max(0, -R.rows[i].surplus) : 0), 0);
   WL.buckets = R => {
-    const { E0 } = WL.start();
+    const { E0 } = WL.start(R);
     const yr = i => R.rows[i] || { surplus: 0, goals: 0, evOut: 0, goalNames: [] };
     const fund = ['an arbitrage fund', 'a short-term debt fund', 'a conservative hybrid or income-plus-arbitrage fund'];
-    const lab = ['0–12', '12–24', '24–36'];
+    const lab = [0, 1, 2].map(i => 'FY ' + ED.finplan.fyLabel(R.y0 + i));
     const out = [{ icon: '🛟', amount: E0, text: 'kept in liquid funds or a sweep-in FD as your emergency corpus', sub: '' }];
     [0, 1, 2].forEach(i => {
       const x = yr(i), need = Math.max(0, -x.surplus), paid = x.goals + x.evOut;
-      out.push({ icon: ['⏱️', '📆', '🗓️'][i], amount: need, text: 'set aside for months ' + lab[i] + ', kept in ' + fund[i],
+      out.push({ icon: ['⏱️', '📆', '🗓️'][i], amount: need, text: 'set aside for ' + (i ? '' : 'this year, ') + lab[i] + ', kept in ' + fund[i],
         sub: paid ? 'Payments due then: ' + C$(paid) + (x.goalNames.length ? ' (' + e(x.goalNames.filter(n => !/^EMI/.test(n)).map(n => n.replace(/^\S+\s/, '')).join(', ') || 'EMIs') + ')' : '') + (need < paid ? '; ' + (need ? 'the rest' : 'all of it') + ' comes from that year’s income' : '') : 'nothing planned' });
     });
     return out;
   };
 
   /* ---------------- right page: the wealth report ---------------- */
-  WL.right = R => {
+  WL.right = () => {
+    const R = WL.run();
     const p = P(), w = W();
     const k = w.approach || 'balanced', cmp = w.compare && w.compare !== k ? w.compare : '';
     const S = WL.statsOf(k), S2 = cmp ? WL.statsOf(cmp) : null;
-    const { S0 } = WL.start();
-    const rows = R.rows, H = rows.length;
+    const { S0 } = WL.start(R);
+    const rows = R.rows, H = rows.length, T = R.first.fr, yrs = i => i + T;      // years from now to the end of row i
     const labels = rows.map(x => "'" + String(x.fy + 1).slice(2));
     const long = rows.map(x => 'End of FY ' + ED.finplan.fyLabel(x.fy) + (x.age ? ' · age ' + (x.age + 1) : ''));
-    const ri = p.age && p.retireAge > p.age ? p.retireAge - p.age - 1 : -1;
+    const ri = R.retireIn > 0 ? R.retireIn - 1 : -1;
     const disc = w.discount != null ? w.discount : 9;
-    const emptyNote = !S0 && !(R.first.surplus > 0) ? '<div class="fp-start"><p>Put in what you have invested today (under “Your numbers” on the Goals page, or “Amount invested today” below the approaches) and your income and costs, and this report fills in.</p></div>' : '';
+    const emptyNote = !S0 && !(R.now.save > 0) ? '<div class="fp-start"><p>Put in what you have invested today (under “Your numbers” on the Goals page, or “Amount invested today” below the approaches) and your income and costs, and this report fills in.</p></div>' : '';
 
     // 1. the chance the plan works, from the simulation
     const MC = WL.simulate(R, S);
     const end = H - 1;
     const sum = '<div class="fp-sum wl-sum">' +
       '<div class="wl-big ' + (MC.success >= 0.8 ? 'ok' : MC.success >= 0.6 ? 'mid' : 'bad') + '"><span class="hint">Chance the money lasts</span><b>' + pc(MC.success * 100, 0) + '</b><span class="hint">' + word(MC.success) + ' · every goal paid in ' + pc(MC.success * 100, 0) + ' of ' + MC.n.toLocaleString('en-IN') + ' simulated markets</span></div>' +
-      '<div><span class="hint">Likely by FY ' + ED.finplan.fyLabel(rows[end].fy) + '</span><b>' + C$(MC.p50[end]) + '</b><span class="hint">' + C$(pv(MC.p50[end], H)) + ' today · middle outcome</span></div>' +
-      '<div><span class="hint">Bad case (1 in 10)</span><b class="' + (MC.p10[end] < 0 ? 'fin-bad' : '') + '">' + C$(MC.p10[end]) + '</b><span class="hint">' + C$(pv(MC.p10[end], H)) + ' today</span></div>' +
-      '<div><span class="hint">Good case (1 in 10)</span><b>' + C$(MC.p90[end]) + '</b><span class="hint">' + C$(pv(MC.p90[end], H)) + ' today</span></div></div>';
+      '<div><span class="hint">Likely by FY ' + ED.finplan.fyLabel(rows[end].fy) + '</span><b>' + C$(MC.p50[end]) + '</b><span class="hint">' + C$(pv(MC.p50[end], yrs(end))) + ' today · middle outcome</span></div>' +
+      '<div><span class="hint">Bad case (1 in 10)</span><b class="' + (MC.p10[end] < 0 ? 'fin-bad' : '') + '">' + C$(MC.p10[end]) + '</b><span class="hint">' + C$(pv(MC.p10[end], yrs(end))) + ' today</span></div>' +
+      '<div><span class="hint">Good case (1 in 10)</span><b>' + C$(MC.p90[end]) + '</b><span class="hint">' + C$(pv(MC.p90[end], yrs(end))) + ' today</span></div></div>';
 
     // 2. compounding at the expected growth and ±2%
     const mode = st().wx || 'flows';
-    const run = d => WL.path(R, () => S.g + d).rows.map(x => x.close);
-    const lump = d => rows.map((x, i) => S0 * Math.pow(1 + S.g + d, i + 1));
+    const run = d => WL.path(R, evenly(S.g + d)).rows.map(x => x.close);
+    const lump = d => rows.map((x, i) => S0 * Math.pow(1 + S.g + d, yrs(i)));
     const f = mode === 'lump' ? lump : run;
     const base = f(0), up = f(0.02), dn = f(-0.02);
-    const other = S2 ? (mode === 'lump' ? rows.map((x, i) => S0 * Math.pow(1 + S2.g, i + 1)) : WL.path(R, () => S2.g).rows.map(x => x.close)) : null;
-    const chip = (lb, v, c) => '<div class="wl-cv"><i style="background:' + c + '"></i><span class="hint">' + e(lb) + '</span><b>' + C$(v) + '</b><span class="hint">' + C$(pv(v, H)) + ' today</span></div>';
+    const other = S2 ? (mode === 'lump' ? rows.map((x, i) => S0 * Math.pow(1 + S2.g, yrs(i))) : WL.path(R, evenly(S2.g)).rows.map(x => x.close)) : null;
+    const chip = (lb, v, c) => '<div class="wl-cv"><i style="background:' + c + '"></i><span class="hint">' + e(lb) + '</span><b>' + C$(v) + '</b><span class="hint">' + C$(pv(v, yrs(end))) + ' today</span></div>';
     const series = [{ name: WL.label(k) + ' ' + pc(S.g * 100), color: 'var(--s1)', points: base.map(Math.round), area: true },
       { name: '+2% (' + pc((S.g + 0.02) * 100) + ')', color: 'var(--s3)', points: up.map(Math.round), dash: true },
       { name: '−2% (' + pc((S.g - 0.02) * 100) + ')', color: 'var(--s2)', points: dn.map(Math.round), dash: true }];
@@ -340,9 +345,9 @@
     });
 
     // 4. growth with cash flows
-    const pr = WL.path(R, () => S.g).rows;
+    const pr = WL.path(R, evenly(S.g)).rows;
     const tb = '<div class="fp-tablew"><table class="st-table fp-table"><thead><tr><th>Year</th><th class="num">Starting value</th><th class="num">Growth</th><th class="num">Saved in</th><th class="num">Paid out</th><th class="num">Parked for goals</th><th class="num">Ending value</th><th class="num">Today’s value</th></tr></thead><tbody>' +
-      pr.map((x, i) => '<tr class="' + (x.close < 0 ? 'neg' : '') + (x.draw ? ' has-goal' : '') + '"><th>' + ED.finplan.fyLabel(x.fy) + '</th><td class="num">' + C$(x.open) + '</td><td class="num">' + C$(x.growth - x.tax) + '</td><td class="num">' + (x.inflow ? C$(x.inflow) : '—') + '</td><td class="num"' + (x.names.length ? ' title="' + e(x.names.join(' · ')) + '"' : '') + '>' + (x.draw ? '<span class="fin-bad">−' + C$(x.draw) + '</span>' : '—') + '</td><td class="num">' + (x.parked ? C$(x.parked) : '—') + '</td><td class="num"><b class="' + (x.close < 0 ? 'fin-bad' : '') + '">' + C$(x.close) + '</b></td><td class="num">' + C$(pv(x.close, i + 1)) + '</td></tr>').join('') +
+      pr.map((x, i) => '<tr class="' + (x.close < 0 ? 'neg' : '') + (x.draw ? ' has-goal' : '') + '"><th>' + ED.finplan.fyLabel(x.fy) + (R.rows[i].fr < 1 ? '<span class="hint fp-from">from ' + e(U.fmtDM(R.on)) + '</span>' : '') + '</th><td class="num">' + C$(x.open) + '</td><td class="num">' + C$(x.growth - x.tax) + '</td><td class="num">' + (x.inflow ? C$(x.inflow) : '—') + '</td><td class="num"' + (x.names.length ? ' title="' + e(x.names.join(' · ')) + '"' : '') + '>' + (x.draw ? '<span class="fin-bad">−' + C$(x.draw) + '</span>' : '—') + '</td><td class="num">' + (x.parked ? C$(x.parked) : '—') + '</td><td class="num"><b class="' + (x.close < 0 ? 'fin-bad' : '') + '">' + C$(x.close) + '</b></td><td class="num">' + C$(pv(x.close, yrs(i))) + '</td></tr>').join('') +
       '</tbody></table></div>';
     const flows = '<figure class="chart"><figcaption><span class="gh">Portfolio growth with cash flows</span></figcaption><p class="chart-sub hint">At the expected ' + pc(S.g * 100) + ' a year. “Saved in” is what is left from income after tax, costs and goals; “Paid out” is what goals take from savings when that year’s income is not enough. About two years before a payment its money is “parked” in debt (' + pc(amap().debt.ret) + '). Growth is after tax.</p>' + tb + '</figure>';
 
@@ -412,6 +417,6 @@
     if (!Object.keys(a).length) delete w.assets[el.dataset.k];
     ED.store.commit();
   };
-  CHG['wl-num'] = el => { const w = WW(); const k = el.dataset.k; if (el.value.trim() === '') w[k] = k === 'discount' ? 9 : k === 'sipStep' ? 10 : null; else w[k] = /amount|sip$/.test(k) ? ED.finance.amt(el.value) : +el.value || 0; ED.store.commit(); };
+  CHG['wl-num'] = el => { const w = WW(); const k = el.dataset.k; if (el.value.trim() === '') w[k] = k === 'discount' ? 9 : k === 'sipStep' ? 10 : null; else w[k] = /amount|sip$/.test(k) ? ED.finance.amt(el.value) : +el.value || 0; if (k === 'amount') w.amountOn = U.today(); ED.store.commit(); };
   CHG['wl-planret'] = el => { P().retFrom = el.checked ? 'portfolio' : 'own'; ED.store.commit(); ED.ui.toast(el.checked ? 'The goal plan now grows savings at ' + pc(WL.expected()) + ' a year' : 'The goal plan uses your own expected return again'); };
 })();
