@@ -12,14 +12,14 @@
    It draws less by itself on a slow computer. Also here: the decorations of the page (C.side, C.garland, C.icon). */
 (function () {
   'use strict';
-  const ED = window.ED, U = ED.util, C = (ED.celebrate = { active: false, touched: 0 }), A = ED.FXA, B2 = ED.FXB, B3 = ED.FXC, B4 = ED.FXD, B5 = ED.FXE, B6 = ED.FXF;       // sheets of pictures: everything · aircraft, ships and guns · Basant · drones · defence and science (all but the first are fetched only where they are used)
+  const ED = window.ED, U = ED.util, C = (ED.celebrate = { active: false, touched: 0 }), A = ED.FXA, B2 = ED.FXB, B3 = ED.FXC, B4 = ED.FXD, B5 = ED.FXE, B6 = ED.FXF, B7 = ED.FXG;       // sheets of pictures: everything · aircraft, ships and guns · Basant · drones · defence and science (all but the first are fetched only where they are used)
   const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, rnd = Math.random, min = Math.min, max = Math.max;
   const R = (a, b) => a + rnd() * (b - a), pick = l => l[(rnd() * l.length) | 0], clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = t => t * t * (3 - 2 * t);
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, w | 0); c.height = max(1, h | 0); return c; };
 
   /* ---------------- pictures ---------------- */
-  const dark = 'dark', soft = 'soft', SH = [A, B2, B3, B4, B5, B6].map(a => ({ a, img: null, dark: null, soft: null, wait: null })), at = n => SH.find(h => h.a.s[n]) || null;
-  SH.forEach((h, i) => i === 2 || document.documentElement.style.setProperty(['--fx', '--fx2', '', '--fx4', '--fx5', '--fx6'][i], 'url("' + new URL(h.a.src, document.baseURI).href + '")'));
+  const dark = 'dark', soft = 'soft', SH = [A, B2, B3, B4, B5, B6, B7].map(a => ({ a, img: null, dark: null, soft: null, wait: null })), at = n => SH.find(h => h.a.s[n]) || null;
+  SH.forEach((h, i) => i === 2 || document.documentElement.style.setProperty(['--fx', '--fx2', '', '--fx4', '--fx5', '--fx6', '--fx7'][i], 'url("' + new URL(h.a.src, document.baseURI).href + '")'));
   const get = q => q.wait || (q.wait = new Promise(ok => {
     const i = new Image(); i.onerror = () => { q.wait = null; ok(false); };
     i.onload = () => {
@@ -32,14 +32,18 @@
   C.load = more => Promise.all([get(SH[0])].concat((Array.isArray(more) ? more : more ? [more] : []).map(i => get(SH[i])))).then(l => l.every(Boolean));
   /* 1.26.17.20: what a show needs beyond this file — its scripts, sheets of pictures and large pictures — is fetched when that show is
      about to play, not when the diary opens (the offline copy, sw.js, keeps them all). fall: [scripts in order, sheets, pictures, what else must be there] */
-  const FO = ['forces'], DE = ['forces', 'defence'], SI = ['forces', 'science'], AD = ['forces', 'defence', 'advanced'], ES = ['forces', 'education'], OC = ['forces', 'occasions'], PART = {
+  const FO = ['forces'], DE = ['forces', 'defence'], SI = ['forces', 'science'], AD = ['forces', 'defence', 'advanced'], ES = ['forces', 'education'], SV = ['forces', 'shivdata', 'shiv'], KN = 'icons/kailash-night.webp', KD = 'icons/kailash-dawn.webp', CAVE = 'icons/tapasya-cave.webp', HALL = 'icons/trinetra-hall.webp', EARTH = 'icons/earth.webp', OC = ['forces', 'occasions'], PART = {
     tricolour: [FO, [1]], airforce: [FO, [1]], navy: [FO, [1]], army: [FO, [1]], basant: [['basant'], [2]], drones: [['drone3d', 'swarm', 'drones'], []],
     hangar: [DE, [1, 4], { night: 'icons/hangar.webp', day: 'icons/hangar2.webp' }], range: [DE, [1, 4]], radar: [DE, [1, 4]], para: [DE, [1, 4]], valour: [DE, [1, 4], { peaks: 'icons/peaks.webp' }],
-    space: [SI, [1, 4], { earth: 'icons/earth.webp' }], lab: [SI, [1, 4]], aero: [SI, [1, 4]], chip: [SI, [1, 4]], cosmos: [SI, [1, 4]],
+    space: [SI, [1, 4], { earth: EARTH }], lab: [SI, [1, 4]], aero: [SI, [1, 4]], chip: [SI, [1, 4]], cosmos: [SI, [1, 4]],
     // 1.26.17.23: study, exams and career (js/education.js)
     education: [ES, [5]], study: [ES, [5], { desk: 'icons/study-desk.webp' }], deepstudy: [ES, [5], { library: 'icons/library.webp' }], exam: [ES, [5]], interview: [ES, [5], { board: 'icons/boardroom.webp' }], research: [ES, [5]],
     summit: [ES, [5], { peaks: 'icons/peaks.webp' }], newjob: [ES, [5], { office: 'icons/office.webp' }], newpost: [ES, [5], { stairs: 'icons/stairs.webp' }],
-    quantum: [AD, [1, 4]], datacentre: [AD, [1, 4], { dc: 'icons/datacentre.webp' }], mind: [AD, [1, 4]], collider: [AD, [1, 4]], fusion: [AD, [1, 4], { tok: 'icons/fusion.webp' }], command: [['forces', 'defence', 'science', 'advanced'], [1, 4], { earth: 'icons/earth.webp' }, () => C.force && C.force.globe], deepsea: [AD, [1, 4]],
+    // 1.26.17.24: defence, intelligence and study under the signs of Mahadev (js/shiv.js)
+    sankalp: [SV, [1, 4, 6], { kn: KN, kd: KD, cave: CAVE, hall: HALL, fileshut: 'icons/sealed-file.webp', fileopen: 'icons/open-file.webp' }], kailash: [SV, [1, 4, 6], { kn: KN, kd: KD }], trinetra: [SV, [1, 4, 6], { kd: KD, hall: HALL }],
+    damrucode: [SV, [6]], tapasya: [SV, [6], { kn: KN, kd: KD, cave: CAVE }], neelkanth: [SV, [6]], trishakti: [SV, [1, 6], { kn: KN, kd: KD }], ghanta: [SV, [4, 6], { kn: KN, kd: KD }],
+    tandav: [['forces', 'science', 'shivdata', 'shiv'], [4, 6], { earth: EARTH }, () => C.force && C.force.globe],
+    quantum: [AD, [1, 4]], datacentre: [AD, [1, 4], { dc: 'icons/datacentre.webp' }], mind: [AD, [1, 4]], collider: [AD, [1, 4]], fusion: [AD, [1, 4], { tok: 'icons/fusion.webp' }], command: [['forces', 'defence', 'science', 'advanced'], [1, 4], { earth: EARTH }, () => C.force && C.force.globe], deepsea: [AD, [1, 4]],
     deepotsav: [OC, [1, 4]], rath: [OC, [1, 4]], success: [OC, [1, 4]],
   };
   C.PART = PART; C.pics = {};
@@ -485,7 +489,7 @@
   /* ---------------- the page's own decorations (behind the writing; js/birthdays.js paints them) ---------------- */
   const px = v => (Math.round(v * 10) / 10) + 'px';
   /* one picture, h pixels high, as HTML. o: { x, y (px or %), rot, cls, delay, flip } — its middle at x, y */
-  C.pic = (n, h, o) => { const q = at(n); if (!q) return ''; const s = q.a.s[n]; o = o || {}; const k = h / s[3], w = s[2] * k, pos = v => typeof v === 'number' ? px(v) : v; return '<i class="bd-sp ' + (o.cls || '') + (q === SH[1] ? ' two' : q === SH[3] ? ' four' : q === SH[4] ? ' five' : q === SH[5] ? ' six' : '') + '" style="width:' + px(w) + ';height:' + px(h) + ';background-size:' + px(q.a.w * k) + ' ' + px(q.a.h * k) + ';background-position:' + px(-s[0] * k) + ' ' + px(-s[1] * k) + ';' + (o.x != null ? 'left:' + pos(o.x) + ';top:' + pos(o.y) + ';margin:' + px(-h / 2) + ' 0 0 ' + px(-w / 2) + ';' : '') + (o.rot || o.flip ? 'rotate:' + (o.rot || 0) + 'deg;' + (o.flip ? 'scale:-1 1;' : '') : '') + (o.delay ? 'animation-delay:' + o.delay + 's;' : '') + '">' + (o.in || '') + '</i>'; };
+  C.pic = (n, h, o) => { const q = at(n); if (!q) return ''; const s = q.a.s[n]; o = o || {}; const k = h / s[3], w = s[2] * k, pos = v => typeof v === 'number' ? px(v) : v; return '<i class="bd-sp ' + (o.cls || '') + (q === SH[1] ? ' two' : q === SH[3] ? ' four' : q === SH[4] ? ' five' : q === SH[5] ? ' six' : q === SH[6] ? ' seven' : '') + '" style="width:' + px(w) + ';height:' + px(h) + ';background-size:' + px(q.a.w * k) + ' ' + px(q.a.h * k) + ';background-position:' + px(-s[0] * k) + ' ' + px(-s[1] * k) + ';' + (o.x != null ? 'left:' + pos(o.x) + ';top:' + pos(o.y) + ';margin:' + px(-h / 2) + ' 0 0 ' + px(-w / 2) + ';' : '') + (o.rot || o.flip ? 'rotate:' + (o.rot || 0) + 'deg;' + (o.flip ? 'scale:-1 1;' : '') : '') + (o.delay ? 'animation-delay:' + o.delay + 's;' : '') + '">' + (o.in || '') + '</i>'; };
   const fire = (l, t, h, d) => '<b class="bd-fire" style="left:' + l + '%;top:' + t + '%;height:' + px(h) + ';width:' + px(h * .46) + ';margin:' + px(-h) + ' 0 0 ' + px(-h * .23) + ';animation-delay:' + (d || 0) + 's"></b>';
   const dy = (h, o) => C.pic('diya', h, Object.assign({ in: fire(85.4, 51, h * .66, (o.x || 0) % 7 * -.13) }, o));
   /* what stands at each side: [picture, x, y, height, turn, floats?] in a space 124 × 190 */
@@ -539,6 +543,15 @@
     aero: [['ucav', 62, 40, 70, -8, f], ['uav', 62, 104, 60, -6, f], ['jet_tejas', 62, 160, 40, -10, f]],
     chip: [['chip', 62, 52, 78, 0, f], ['scope', 62, 146, 62]],
     cosmos: [['moon', 90, 34, 40, 0, f], ['star3d', 30, 30, 20, 0, f], ['star3d', 50, 66, 14, 0, f], ['obs', 62, 134, 100]],
+    sankalp: [['trishul3', 40, 88, 172, 0], ['file', 88, 132, 92], ['l_bel', 98, 58, 32, 20, f]],
+    kailash: [['crescent', 84, 26, 34, 28], ['kail', 62, 92, 72], ['jawan', 34, 142, 84], ['*d', 90, 168, 30]],
+    trinetra: [['eye', 62, 44, 64, 0, f], ['sat', 36, 104, 30, -8, f], ['uav', 90, 124, 34, 0, f], ['arrayr', 58, 162, 52]],
+    damrucode: [['damru', 62, 46, 56, -14, f], ['bead', 30, 104, 22, 0, f], ['bead', 62, 112, 22, 0, f], ['bead', 94, 104, 22, 0, f], ['book', 62, 158, 48]],
+    tapasya: [['trishul3', 26, 88, 168, 0], ['ling', 80, 118, 76], ['*d', 56, 172, 26], ['*d', 100, 172, 26]],
+    neelkanth: [['kanth', 62, 62, 92, 0, f], ['trishul', 62, 74, 136, 0], ['l_bel', 28, 158, 30, -20, f], ['l_bel', 96, 158, 30, 20, f]],
+    trishakti: [['trishul3', 62, 88, 176, 0], ['jawan', 26, 140, 84], ['jawan', 100, 140, 84]],
+    tandav: [['om', 62, 50, 62, 0], ['damru', 30, 116, 34, -12, f], ['bead', 62, 104, 24, 0, f], ['crescent', 96, 114, 34, 28, f], ['*d', 62, 164, 42]],
+    ghanta: [['ghanta', 58, 64, 116, 0], ['l_bel', 100, 110, 30, 20, f], ['dish', 34, 160, 56], ['*d', 92, 168, 30]],
     education: [['globe', 62, 56, 88], ['books', 62, 146, 84]],
     study: [['lamp', 62, 60, 92], ['pens', 34, 148, 66], ['books', 88, 150, 64]],
     deepstudy: [['glass', 62, 56, 96], ['books', 62, 148, 80]],
@@ -581,14 +594,15 @@
       else if (kind === 'lights' || kind === 'xmas') h += (kind === 'xmas' && i % 2 === 0 ? C.pic('fir', 30, { x, y: y + 2, rot: (t < .5 ? 1 : -1) * 6 }) : '') + '<b class="bd-bulb" style="left:' + x + ';top:' + px(y + 1) + ';--b:' + ['#ffb347', '#ff5a5a', '#ffd23c', '#59d67a', '#5aa0ff'][i % 5] + ';animation-delay:' + -(i % 5) * .7 + 's"></b>' + (kind === 'xmas' && i % 5 === 2 ? C.pic(i % 2 ? 'bauble_g' : 'bauble_r', 27, { x, y: y + 22 }) : '');
       else if (kind === 'lamps') h += i % 3 === 1 ? '<u style="left:' + x + ';top:' + px(y) + ';height:' + (10 + 5 * (i % 2)) + 'px"></u><b class="bd-lampshade" style="left:' + x + ';top:' + px(y + 10 + 5 * (i % 2)) + ';animation-delay:' + -(i % 5) * .9 + 's"></b>' : '';
       else if (kind === 'nodes') h += '<b class="bd-node" style="left:' + x + ';top:' + px(y) + ';--b:' + ['#22d3c5', '#f2b84b', '#5aa9ff'][i % 3] + ';animation-delay:' + -(i % 9) * .3 + 's"></b>';
+      else if (kind === 'rudraksh') h += C.pic('bead', 13, { x, y: y + 1, rot: (i * 53) % 90 }) + C.pic('bead', 13, { x: ((i + 1) / n * 100).toFixed(2) + '%', y: sag((i + 1) / n) + 1, rot: (i * 31) % 90 }) + (i % 6 === 3 ? C.pic('l_bel', 30, { x, y: y + 20, rot: 180 + (i % 5 - 2) * 9 }) : i % 6 === 0 ? C.pic('mari_o', 22, { x, y: y + 2 }) : '');
       else if (kind === 'pencils') h += '<b class="bd-pencil" style="left:' + x + ';top:' + px(y + 3) + ';--b:' + ['#e8493a', '#f2b41f', '#2f9e5a', '#2f78d6', '#8a4fc7'][i % 5] + ';height:' + (22 + 5 * (i % 3)) + 'px;transform:rotate(' + ((i * 37) % 13 - 6) + 'deg)"></b>';
       else if (kind === 'stars') h += i % 2 ? '' : '<u style="left:' + x + ';top:' + px(y) + ';height:' + (i % 4 ? 12 : 22) + 'px"></u>' + C.pic('star3d', i % 4 ? 20 : 26, { x, y: y + (i % 4 ? 20 : 32), cls: 'bd-float', delay: -i % 5 });
       else if (kind === 'hearts') h += i % 2 ? C.pic(i % 4 === 1 ? 'rose' : 'rose_p', 25, { x, y, rot: i * 50 }) : C.pic('bal_h', 21, { x, y: y + 9 });
       else { const c = kind === 'tricolour' ? ['#ff7a1f', '#ffffff', '#0d7a3e'][i % 3] : ['var(--bd)', '#f5c542', '#3aa0e8', '#58b368', '#f2f2f2'][i % 5]; h += '<b class="bd-flag3" style="left:' + x + ';top:' + px(y - 1) + ';--b:' + c + ';rotate:' + ((.5 - t) * 34).toFixed(1) + 'deg;animation-delay:' + -(i % 4) * .8 + 's"></b>'; }
     }
-    return '<div class="bd-gar3" aria-hidden="true">' + wire(kind === 'marigold' || kind === 'hearts' ? '#8a6a2a' : kind === 'lights' || kind === 'xmas' ? '#24402c' : kind === 'drones' ? '#6f86b8' : kind === 'lamps' ? '#4a5866' : kind === 'nodes' ? '#2b8f8a' : kind === 'pencils' ? '#8a6a3a' : '#7d7466') + h + '</div>';
+    return '<div class="bd-gar3" aria-hidden="true">' + wire(kind === 'marigold' || kind === 'hearts' ? '#8a6a2a' : kind === 'lights' || kind === 'xmas' ? '#24402c' : kind === 'drones' ? '#6f86b8' : kind === 'lamps' ? '#4a5866' : kind === 'nodes' ? '#2b8f8a' : kind === 'pencils' ? '#8a6a3a' : kind === 'rudraksh' ? '#a5281f' : '#7d7466') + h + '</div>';
   };
-  const ICON = { hangar: 'jet_q', range: 'missile', radar: 'arrayr', para: 'para2', valour: 'memorial', space: 'lv', lab: 'flask', aero: 'ucav', chip: 'chip', cosmos: 'obs', education: 'globe', study: 'lamp', deepstudy: 'glass', exam: 'pens', interview: 'brief', research: 'books', summit: 'star3d', newjob: 'idcard', newpost: 'medal', quantum: 'qfridge', datacentre: 'rack', mind: 'neural', collider: 'detector', fusion: 'torus', command: 'sat', deepsea: 'sub', deepotsav: 'mandir', rath: 'rath1', success: 'trophy', balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
+  const ICON = { hangar: 'jet_q', range: 'missile', radar: 'arrayr', para: 'para2', valour: 'memorial', space: 'lv', lab: 'flask', aero: 'ucav', chip: 'chip', cosmos: 'obs', sankalp: 'file', kailash: 'kail', trinetra: 'eye', damrucode: 'damru', tapasya: 'ling', neelkanth: 'kanth', trishakti: 'trishul', tandav: 'om', ghanta: 'ghanta', education: 'globe', study: 'lamp', deepstudy: 'glass', exam: 'pens', interview: 'brief', research: 'books', summit: 'star3d', newjob: 'idcard', newpost: 'medal', quantum: 'qfridge', datacentre: 'rack', mind: 'neural', collider: 'detector', fusion: 'torus', command: 'sat', deepsea: 'sub', deepotsav: 'mandir', rath: 'rath1', success: 'trophy', balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
   C.ICON = ICON;
   C.icon = id => { const n = ICON[id]; if (!n) return ''; if (n === '*d') return dy(40, {}); const s = at(n).a.s[n], h = Math.min(56, 62 * s[3] / s[2]); return C.pic(n, h, { cls: n === 'crescent' ? 'bd-au' : '' }); };
 })();

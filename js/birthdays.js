@@ -89,6 +89,16 @@
     { id: 'fusion', label: '☀️ Fusion reactor — a star on Earth', emo: '☀️', garland: 'nodes', fall: 'fusion', color: '#be185d' },
     { id: 'command', label: '🛰️ Joint operations centre — satellites and stations', emo: '🛰️', garland: 'nodes', fall: 'command', color: '#0f766e' },
     // 1.26.17.23: study, exams and career (shows in js/education.js)
+    // 1.26.17.24: defence, intelligence, study and career under the signs of Mahadev — signs only, no figure (js/shiv.js)
+    { id: 'sankalp', label: '🔱 Sankalp film — your own wish, from Kailash to the sealed file (1½ minutes)', emo: '🔱', garland: 'rudraksh', fall: 'sankalp', color: '#b45309' },
+    { id: 'kailash', label: '🏔️ Kailash vigil — the border watch, and the signs in the stars', emo: '🏔️', garland: 'rudraksh', fall: 'kailash', color: '#1e4fa3' },
+    { id: 'trinetra', label: '🔥 Trinetra — the third eye of intelligence, noise becomes sight', emo: '🔥', garland: 'rudraksh', fall: 'trinetra', color: '#c2410c' },
+    { id: 'damrucode', label: '🥁 Damru cipher — the fourteen sutras, the first code', emo: '🥁', garland: 'rudraksh', fall: 'damrucode', color: '#6d28d9' },
+    { id: 'tapasya', label: '🪔 Tapasya — the cave of preparation, 108 beads of focus', emo: '🪔', garland: 'rudraksh', fall: 'tapasya', color: '#0f6c8f' },
+    { id: 'neelkanth', label: '🛡️ Neelkanth — the cyber shield that holds the poison', emo: '🛡️', garland: 'rudraksh', fall: 'neelkanth', color: '#1d4ed8' },
+    { id: 'trishakti', label: '⚜️ Trishul — will, knowledge, action on land, sky and sea', emo: '⚜️', garland: 'rudraksh', fall: 'trishakti', color: '#a16207' },
+    { id: 'tandav', label: '☄️ Tandav — the ring of fire, the satellites and the five acts', emo: '☄️', garland: 'rudraksh', fall: 'tandav', color: '#b91c1c' },
+    { id: 'ghanta', label: '🔔 Ghanta — the listening post, your wish rings the temple bell', emo: '🔔', garland: 'rudraksh', fall: 'ghanta', color: '#92610f' },
     { id: 'education', label: '🧑‍🏫 Education — the blackboard fills with chalk', emo: '📚', garland: 'pencils', fall: 'education', color: '#2f6b4f' },
     { id: 'study', label: '📖 Study — a desk at night, notes and the plan', emo: '📖', garland: 'pencils', fall: 'study', color: '#1f6b8f' },
     { id: 'deepstudy', label: '🕯️ Deep study — the great library, one hour of focus', emo: '🕯️', garland: 'lamps', fall: 'deepstudy', color: '#92591c' },
@@ -104,7 +114,7 @@
     { id: 'success', label: '🏆 Achievement — award, degree, promotion', emo: '🏆', garland: 'stars', fall: 'success', color: '#b8860b' },
   ];
   // the looks in groups, for the lists in Settings
-  B.GROUPS = [['Study, exams & career', ['education', 'study', 'deepstudy', 'exam', 'interview', 'research', 'success', 'summit', 'newjob', 'newpost']], ['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'command', 'deepsea', 'para', 'valour', 'drones']], ['Advanced AI & computing', ['quantum', 'datacentre', 'mind', 'chip']], ['Advanced science & research', ['collider', 'fusion', 'space', 'lab', 'aero', 'cosmos']], ['Grand occasions', ['deepotsav', 'rath']]];
+  B.GROUPS = [['Study, exams & career — Defence & Intelligence with Mahadev’s grace', ['sankalp', 'kailash', 'trinetra', 'damrucode', 'tapasya', 'neelkanth', 'trishakti', 'tandav', 'ghanta']], ['Study, exams & career', ['education', 'study', 'deepstudy', 'exam', 'interview', 'research', 'success', 'summit', 'newjob', 'newpost']], ['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'command', 'deepsea', 'para', 'valour', 'drones']], ['Advanced AI & computing', ['quantum', 'datacentre', 'mind', 'chip']], ['Advanced science & research', ['collider', 'fusion', 'space', 'lab', 'aero', 'cosmos']], ['Grand occasions', ['deepotsav', 'rath']]];
   const TH = id => B.THEMES.find(t => t.id === (id === 'weather' ? 'quantum' : id)) || B.THEMES[0];      // “weather” was a look of 1.26.17.20 only
   /* 1.26.17.14: Air Force Day, Navy Day and Army Day saved before they had a look of their own (tricolour, with doves,
      butterflies… chosen in its place) take the new one; whatever is chosen after this version stays as chosen */
@@ -126,6 +136,8 @@
     ['drones', '🛸 Drone show: every kind of drone, and a swarm that writes your words in the sky'],
     ['hangar', '🛩️ Hangar: doors open, a fighter rolls out and takes off'], ['range', '🚀 Missile test range: countdown, launch and tracking'], ['radar', '📡 Radar and air defence control room'], ['para', '🪂 Paratroopers, air drop and helicopters'], ['valour', '🎖️ Valour: memorial, flame, flypast'],
     ['space', '🌕 Space mission: launch, orbit and Moon landing'], ['lab', '🔬 Laboratory: experiments, atoms and formulas'], ['aero', '🌬️ Wind tunnel and UAV flight test'], ['chip', '🧠 Chip, circuits and a neural network'], ['cosmos', '🔭 Observatory: galaxy, planets, meteors'],
+    ['sankalp', '🔱 Sankalp: a film of your own wish in seven chapters'], ['kailash', '🏔️ Kailash: terrain scan, the signs in the stars, first light'], ['trinetra', '🔥 Trinetra: space, air and ground become one clear picture'], ['damrucode', '🥁 Damru: fourteen beats open a cipher'], ['tapasya', '🪔 Cave of tapasya: 108 beads, five steps of learning'],
+    ['neelkanth', '🛡️ Neelkanth: threats drawn into the blue ring'], ['trishakti', '⚜️ Trishul: will, knowledge, action'], ['tandav', '☄️ Ring of fire: create, protect, end, conceal, grace'], ['ghanta', '🔔 Temple bell: your wish is heard'],
     ['education', '🧑‍🏫 Blackboard: geometry, waves, atom, planets in chalk'], ['study', '📖 Study desk: notes, plan and a focus timer'], ['deepstudy', '🕯️ Library: one hour of deep focus'], ['exam', '📝 Exam preparation: countdown, syllabus, answer sheet'], ['interview', '👔 Interview board: three questions, four-part answers'], ['research', '🔎 Deep research: a network of papers and yours'],
     ['summit', '🏔️ Success: the climb to the summit'], ['newjob', '💼 New job: the office, the name plate, the letter'], ['newpost', '⭐ New post: up the steps, a star on each'],
     ['quantum', '⚛️ Quantum computer: qubits and Grover\'s search'], ['datacentre', '🖥️ AI data centre: servers and a training run'], ['mind', '🧠 AI model: attention and the next word'], ['collider', '💥 Particle collider: tracks and a new peak'], ['fusion', '☀️ Fusion reactor: the plasma lights'],
@@ -217,6 +229,11 @@
       ['Dr. Vikram Sarabhai Jayanti', 'other', 'yearly', '08-12', 'space', 'Remembering Dr. Vikram Sarabhai'], ['Dr. A. P. J. Abdul Kalam Jayanti', 'other', 'yearly', '10-15', 'range', 'Remembering Dr. A. P. J. Abdul Kalam'], ['Dr. Homi J. Bhabha Jayanti', 'other', 'yearly', '10-30', 'fusion', 'Remembering Dr. Homi J. Bhabha'], ['Sir C. V. Raman Jayanti', 'other', 'yearly', '11-07', 'lab', 'Remembering Sir C. V. Raman'], ['World Science Day', 'other', 'yearly', '11-10', 'collider'],
       ['AI model released', 'other', 'once', '', 'mind', 'The model is live — well done!'], ['Server / GPU cluster ready', 'other', 'once', '', 'datacentre', 'Systems up — well done, team!'],
       ['Paper accepted', 'other', 'once', '', 'success', 'Paper accepted — congratulations!'], ['Thesis submission / viva', 'other', 'once', '', 'success', 'Thesis day — all the best!'],
+    ]],
+    ['Study, exams & career — Defence & Intelligence with Mahadev’s grace', [
+      ['Sankalp day', 'other', 'yearly', '', 'sankalp', 'ॐ नमः शिवाय — my sankalp'], ['Defence course begins', 'other', 'once', '', 'tapasya', 'The work is mine, the grace is His'], ['Cyber & coding course begins', 'other', 'once', '', 'neelkanth', 'Learn to hold what harms'], ['Cipher day', 'other', 'once', '', 'damrucode', 'From sound to code, from code to knowledge'],
+      ['Defence application sent', 'other', 'once', '', 'ghanta', 'The bell is rung — हर हर महादेव'], ['Defence / Intelligence exam', 'other', 'once', '', 'tapasya', 'Calm, clear, ready — हर हर महादेव'], ['Defence / Intelligence interview', 'other', 'once', '', 'trinetra', 'See clearly, speak simply — हर हर महादेव'], ['Defence project milestone', 'other', 'once', '', 'tandav', 'Create · Protect · End · Conceal · Grace'],
+      ['Selected — Defence / Intelligence', 'other', 'once', '', 'trishakti', 'Selected — जय हिन्द, हर हर महादेव'], ['Joining Defence / Intelligence', 'other', 'once', '', 'sankalp', 'राष्ट्र सेवा ही शिव सेवा'], ['Oath day', 'other', 'once', '', 'kailash', 'We stay awake, so that the nation may sleep'],
     ]],
     ['Study, exams & career', [
       ['National Youth Day', 'national', 'yearly', '01-12', 'summit', 'Arise, awake — Happy National Youth Day!'], ['International Day of Education', 'other', 'yearly', '01-24', 'education'], ['World Book Day', 'other', 'yearly', '04-23', 'deepstudy'], ['Teachers\' Day', 'national', 'yearly', '09-05', 'education', 'Happy Teachers\' Day — गुरु ब्रह्मा गुरु विष्णु'], ['National Education Day', 'national', 'yearly', '11-11', 'education'],
@@ -406,12 +423,12 @@
   B.skySign = x => {
     const n = String(x.name || '').toLowerCase(), own = [].concat(...B.PRESETS.map(g => g[1])).find(p => p[0].toLowerCase() === n || (x.fest && p[3] === x.fest)), kd = kindOf(x), id = own ? own[4] : x.theme !== 'drones' ? lookOf(x) : '';
     if (kd === 'birthday') return 'cake'; if (kd === 'anniversary') return 'heart'; if (kd === 'national' || /^(tricolour|airforce|navy|army)$/.test(id)) return 'flag';
-    const p = ED.celebrate.ICON[id] || 'star3d'; return p === '*d' ? 'diya' : p === 'ekonkar' ? 'ੴ' : p === 'bal_h' ? 'heart' : p === 'd_hepta' || ED.FXE.s[p] || ED.FXF.s[p] ? 'star3d' : p;
+    const p = ED.celebrate.ICON[id] || 'star3d'; return p === '*d' ? 'diya' : p === 'ekonkar' ? 'ੴ' : p === 'bal_h' ? 'heart' : p === 'd_hepta' || ED.FXE.s[p] || ED.FXF.s[p] || ED.FXG.s[p] ? 'star3d' : p;
   };
   B.burst = (c, fall, k, x) => {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const nd = k ? navDay(k) : 0;
-    ED.celebrate.start(FALLID(fall || 'confetti'), { color: c, k, theme: x ? lookOf(x) : '', name: x ? x.name + ' ' + (x.fest || '') : '', label: nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : '', loop: !!OPT().loop && !turns(), cycle: !!OPT().loop && turns(), text: x ? B.skyText(x) : '', sign: x ? B.skySign(x) : '' });
+    ED.celebrate.start(FALLID(fall || 'confetti'), { color: c, k, theme: x ? lookOf(x) : '', name: x ? x.name + ' ' + (x.fest || '') : '', label: nd ? 'Maa ' + B.NAVDURGA[nd - 1][0] : '', loop: !!OPT().loop && !turns(), cycle: !!OPT().loop && turns(), text: x ? B.skyText(x) : '', sign: x ? B.skySign(x) : '', msg: x ? x.msg || '' : '' });
   };
   const fallOf = x => FALLID((!forcesOf(x) && x.fall) || TH(lookOf(x)).fall);
   /* one by one: the next of the day's special days takes over the banner, colours, garland and sides (only those; the page stays) */
@@ -579,7 +596,7 @@
       }
       if (k === 'show' || k === 'try') {                                 // a show now; nothing is saved
         const v = s => (q(s) || {}).value || '', th = TH(k === 'show' ? id : v('#bd-theme')), y = { name: k === 'try' ? v('#bd-name').trim() : '', kind: k === 'try' ? v('#bd-kind') : 'other', title: k === 'try' ? v('#bd-title').trim() : '', theme: th.id, fest: '', write: k === 'try' ? v('#bd-write').trim() : '' };
-        ED.celebrate.start(FALLID((k === 'try' && v('#bd-fall')) || th.fall), { color: (k === 'try' && v('#bd-colv')) || th.color, theme: th.id, name: y.name, text: y.name || y.write ? B.skyText(y) : 'Jai Hind / जय हिन्द', sign: y.name ? B.skySign(y) : 'flag' }).then(ok => { if (!ok) ED.ui.toast('The show could not be fetched — connect to the internet once, then try again', { kind: 'err' }); });
+        ED.celebrate.start(FALLID((k === 'try' && v('#bd-fall')) || th.fall), { color: (k === 'try' && v('#bd-colv')) || th.color, theme: th.id, name: y.name, msg: k === 'try' ? v('#bd-msg').trim() : '', text: y.name || y.write ? B.skyText(y) : 'Jai Hind / जय हिन्द', sign: y.name ? B.skySign(y) : 'flag' }).then(ok => { if (!ok) ED.ui.toast('The show could not be fetched — connect to the internet once, then try again', { kind: 'err' }); });
       }
       if (k === 'cancel') { editId = null; draft = null; redo(); }
       if (k === 'preview') { endPreview(); B.preview = id; B.previewAt = Date.now(); nextCache.clear(); if (ED.settings.api) ED.settings.api.close(); if (ED.go && ED.go.tab) ED.go.tab('daily'); else ED.app.render(); }

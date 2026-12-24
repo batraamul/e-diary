@@ -1183,6 +1183,8 @@ tr.st-clash::after { display: none; }
 .bd-show .bloom { opacity: .55; mix-blend-mode: screen; }
 .bd-stop { position: fixed; left: 10px; bottom: 10px; z-index: 9001; padding: 5px 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: rgba(15, 15, 25, .62); color: #fff; font: 600 12px/1.4 var(--font-ui, sans-serif); cursor: pointer; opacity: .8; }
 .bd-stop:hover, .bd-stop:focus-visible { opacity: 1; background: rgba(15, 15, 25, .85); }
+.bd-stop.bd-snd { left: 86px; }
+.bd-stop.bd-snd[aria-pressed="true"] { border-color: rgba(255, 214, 130, .8); color: #ffe2a0; }
 @media (max-width: 760px) { .bd-stop { bottom: 84px; } }
 .bd-sp { display: inline-block; background-image: var(--fx); background-repeat: no-repeat; font-style: normal; position: relative; flex: none; }
 .bd-sp.two { background-image: var(--fx2); }
@@ -1211,6 +1213,7 @@ tr.st-clash::after { display: none; }
 .bd-sp.four { background-image: var(--fx4); }
 .bd-sp.five { background-image: var(--fx5); }
 .bd-sp.six { background-image: var(--fx6); }
+.bd-sp.seven { background-image: var(--fx7); }
 .bd-gar3 .bd-pencil { position: absolute; width: 7px; margin-left: -3.5px; transform-origin: 50% 0; border-radius: 2px 2px 0 0; background: linear-gradient(#e59aa2 0 3px, #c6ccd1 3px 6px, transparent 6px), linear-gradient(90deg, rgba(255,255,255,.35) 0 2px, transparent 2px 5px, rgba(0,0,0,.22) 5px), var(--b); clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%); }
 /* 1.26.17.20: a string of hangar lamps, a string of circuit lights; the gallery of shows in Settings → Special days */
 .bd-gar3 .bd-lampshade { position: absolute; width: 22px; height: 9px; margin-left: -11px; border-radius: 11px 11px 2px 2px; background: linear-gradient(#5d6c7a, #2c3843); box-shadow: 0 5px 9px 2px rgba(255, 206, 120, .75), 0 13px 22px 7px rgba(255, 206, 120, .26); animation: bd-glowlamp 5s ease-in-out infinite; }
