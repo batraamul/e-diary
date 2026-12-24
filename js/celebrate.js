@@ -43,6 +43,8 @@
     sankalp: [SV, [1, 4, 6], { kn: KN, kd: KD, cave: CAVE, hall: HALL, fileshut: 'icons/sealed-file.webp', fileopen: 'icons/open-file.webp' }], kailash: [SV, [1, 4, 6], { kn: KN, kd: KD }], trinetra: [SV, [1, 4, 6], { kd: KD, hall: HALL }],
     damrucode: [SV, [6]], tapasya: [SV, [6], { kn: KN, kd: KD, cave: CAVE }], neelkanth: [SV, [6]], trishakti: [SV, [1, 6], { kn: KN, kd: KD }], ghanta: [SV, [4, 6], { kn: KN, kd: KD }],
     tandav: [['forces', 'science', 'shivdata', 'shiv'], [4, 6], { earth: EARTH }, () => C.force && C.force.globe],
+    // 1.26.17.25: small steps towards success (js/steps.js)
+    freshstart: [['steps'], [2]], target: [['steps'], []], streak: [['steps'], []], growth: [['steps'], []], published: [['steps'], []], prototype: [['steps'], []], presentation: [['steps'], []],
     quantum: [AD, [1, 4]], datacentre: [AD, [1, 4], { dc: 'icons/datacentre.webp' }], mind: [AD, [1, 4]], collider: [AD, [1, 4]], fusion: [AD, [1, 4], { tok: 'icons/fusion.webp' }], command: [['forces', 'defence', 'science', 'advanced'], [1, 4], { earth: EARTH }, () => C.force && C.force.globe], deepsea: [AD, [1, 4]],
     deepotsav: [OC, [1, 4]], rath: [OC, [1, 4]], success: [OC, [1, 4]],
   };
@@ -545,7 +547,7 @@
     cosmos: [['moon', 90, 34, 40, 0, f], ['star3d', 30, 30, 20, 0, f], ['star3d', 50, 66, 14, 0, f], ['obs', 62, 134, 100]],
     sankalp: [['trishul3', 40, 88, 172, 0], ['file', 88, 132, 92], ['l_bel', 98, 58, 32, 20, f]],
     kailash: [['crescent', 84, 26, 34, 28], ['kail', 62, 92, 72], ['jawan', 34, 142, 84], ['*d', 90, 168, 30]],
-    trinetra: [['eye', 62, 44, 64, 0, f], ['sat', 36, 104, 30, -8, f], ['uav', 90, 124, 34, 0, f], ['arrayr', 58, 162, 52]],
+    trinetra: [['eye', 62, 44, 64, 0, f], ['sat', 36, 104, 30, -8, f], ['dish2', 92, 122, 44, 0, f], ['arrayr', 50, 162, 52]],
     damrucode: [['damru', 62, 46, 56, -14, f], ['bead', 30, 104, 22, 0, f], ['bead', 62, 112, 22, 0, f], ['bead', 94, 104, 22, 0, f], ['book', 62, 158, 48]],
     tapasya: [['trishul3', 26, 88, 168, 0], ['ling', 80, 118, 76], ['*d', 56, 172, 26], ['*d', 100, 172, 26]],
     neelkanth: [['kanth', 62, 62, 92, 0, f], ['trishul', 62, 74, 136, 0], ['l_bel', 28, 158, 30, -20, f], ['l_bel', 96, 158, 30, 20, f]],
@@ -561,6 +563,14 @@
     summit: [['trophy', 62, 62, 100], ['star3d', 26, 128, 20, 0, f], ['star3d', 62, 142, 26, 0, f], ['star3d', 98, 128, 20, 0, f]],
     newjob: [['idcard', 62, 52, 96, 4, f], ['brief', 62, 150, 72]],
     newpost: [['star3d', 28, 34, 24, 0, f], ['star3d', 62, 24, 32, 0, f], ['star3d', 96, 34, 24, 0, f], ['medal', 62, 96, 88, 0, f], ['brief', 62, 166, 46]],
+    // 1.26.17.25: small steps towards success (js/steps.js)
+    freshstart: [['fly1', 92, 34, 34, 8, f], ['tulip', 44, 104, 104], ['tulip', 88, 122, 80, 8], ['mari_y', 28, 170, 30], ['mari_o', 62, 174, 28], ['mari_y', 96, 170, 30]],
+    target: [['bow', 66, 74, 118, 0], ['star3d', 34, 158, 24, 0, f], ['medal', 88, 158, 50, 0, f]],
+    streak: [['star3d', 62, 26, 26, 0, f], ['*d', 34, 74, 36], ['*d', 90, 88, 36], ['*d', 34, 130, 40], ['*d', 90, 146, 42]],
+    growth: [['l_peepal', 84, 30, 40, 24, f], ['l_peepal', 34, 58, 58, -20, f], ['l_peepal', 78, 112, 88, 14, f], ['mari_y', 28, 170, 28], ['mari_o', 62, 174, 28], ['mari_y', 96, 170, 28]],
+    published: [['scroll', 62, 34, 30, -8, f], ['pens', 34, 100, 72], ['star3d', 94, 92, 24, 0, f], ['books', 64, 158, 64]],
+    prototype: [['chip', 62, 48, 74, 0, f], ['scope', 62, 142, 64]],
+    presentation: [['cap', 66, 32, 38, -6, f], ['trophy', 62, 98, 72], ['brief', 62, 164, 46]],
     // 1.26.17.22: advanced computing, AI, science and defence (js/advanced.js)
     quantum: [['qfridge', 62, 98, 176]],
     datacentre: [['rack', 40, 108, 128], ['rack', 88, 116, 112]],
@@ -602,7 +612,7 @@
     }
     return '<div class="bd-gar3" aria-hidden="true">' + wire(kind === 'marigold' || kind === 'hearts' ? '#8a6a2a' : kind === 'lights' || kind === 'xmas' ? '#24402c' : kind === 'drones' ? '#6f86b8' : kind === 'lamps' ? '#4a5866' : kind === 'nodes' ? '#2b8f8a' : kind === 'pencils' ? '#8a6a3a' : kind === 'rudraksh' ? '#a5281f' : '#7d7466') + h + '</div>';
   };
-  const ICON = { hangar: 'jet_q', range: 'missile', radar: 'arrayr', para: 'para2', valour: 'memorial', space: 'lv', lab: 'flask', aero: 'ucav', chip: 'chip', cosmos: 'obs', sankalp: 'file', kailash: 'kail', trinetra: 'eye', damrucode: 'damru', tapasya: 'ling', neelkanth: 'kanth', trishakti: 'trishul', tandav: 'om', ghanta: 'ghanta', education: 'globe', study: 'lamp', deepstudy: 'glass', exam: 'pens', interview: 'brief', research: 'books', summit: 'star3d', newjob: 'idcard', newpost: 'medal', quantum: 'qfridge', datacentre: 'rack', mind: 'neural', collider: 'detector', fusion: 'torus', command: 'sat', deepsea: 'sub', deepotsav: 'mandir', rath: 'rath1', success: 'trophy', balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
+  const ICON = { hangar: 'jet_q', range: 'missile', radar: 'arrayr', para: 'para2', valour: 'memorial', space: 'lv', lab: 'flask', aero: 'ucav', chip: 'chip', cosmos: 'obs', sankalp: 'file', kailash: 'kail', trinetra: 'eye', damrucode: 'damru', tapasya: 'ling', neelkanth: 'kanth', trishakti: 'trishul', tandav: 'om', ghanta: 'ghanta', freshstart: 'tulip', target: 'bow', streak: '*d', growth: 'l_peepal', published: 'scroll', prototype: 'chip', presentation: 'cap', education: 'globe', study: 'lamp', deepstudy: 'glass', exam: 'pens', interview: 'brief', research: 'books', summit: 'star3d', newjob: 'idcard', newpost: 'medal', quantum: 'qfridge', datacentre: 'rack', mind: 'neural', collider: 'detector', fusion: 'torus', command: 'sat', deepsea: 'sub', deepotsav: 'mandir', rath: 'rath1', success: 'trophy', balloons: 'bal_p', cake: 'cake', flowers: 'mari_o', stars: 'star3d', anniv: 'bal_h', diyas: '*d', diwali: '*d', holi: 'matki', navratri: 'trishul', dussehra: 'bow', krishna: 'feather', ganesh: 'modak', shiva: 'trishul', ram: 'dhwaj', rakhi: 'rakhi1', teej: 'moon', karva: 'moon', basant: 'kite4', chhath: 'kalash', lohri: 'logs', gurpurab: 'ekonkar', christmas: 'tree', easter: 'egg1', eid: 'crescent', buddha: 'lotus', newyear: 'bal_y', tricolour: 'flag', airforce: 'jet_su30', navy: 'carrier', army: 'tank', shradh: '*d', lakshmi: 'coin', tulsi: 'l_tulsi', ganga: 'boat', purnima: 'moon', harvest: 'wheat', onam: 'mari_y', puja: 'kalash', party: 'gift1', drones: 'd_hepta' };
   C.ICON = ICON;
   C.icon = id => { const n = ICON[id]; if (!n) return ''; if (n === '*d') return dy(40, {}); const s = at(n).a.s[n], h = Math.min(56, 62 * s[3] / s[2]); return C.pic(n, h, { cls: n === 'crescent' ? 'bd-au' : '' }); };
 })();

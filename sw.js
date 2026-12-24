@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.24';   // 1.26.17.24: defence, intelligence, study and career under the signs of Mahadev: nine looks and shows, the Sankalp film, seven diary looks
+const VERSION = 'e-diary-1.26.17.25';   // 1.26.17.25: the sky over Kailash stays empty; seven looks and shows for everyday steps towards success
 const ASSETS = [
   './',
   './index.html',
@@ -119,6 +119,7 @@ const ASSETS = [
   './js/fxatlas4.js',
   './js/shivdata.js',
   './js/shiv.js',
+  './js/steps.js',
   './icons/shiv.webp',
   './icons/kailash-night.webp',
   './icons/kailash-dawn.webp',

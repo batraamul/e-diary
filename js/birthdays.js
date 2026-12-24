@@ -99,6 +99,14 @@
     { id: 'trishakti', label: '⚜️ Trishul — will, knowledge, action on land, sky and sea', emo: '⚜️', garland: 'rudraksh', fall: 'trishakti', color: '#a16207' },
     { id: 'tandav', label: '☄️ Tandav — the ring of fire, the satellites and the five acts', emo: '☄️', garland: 'rudraksh', fall: 'tandav', color: '#b91c1c' },
     { id: 'ghanta', label: '🔔 Ghanta — the listening post, your wish rings the temple bell', emo: '🔔', garland: 'rudraksh', fall: 'ghanta', color: '#92610f' },
+    // 1.26.17.25: the good days between the big ones — small steps towards success (shows in js/steps.js)
+    { id: 'freshstart', label: '🌅 Fresh start — a road at first light, milestone by milestone', emo: '🌅', garland: 'marigold', fall: 'freshstart', color: '#c2700c' },
+    { id: 'target', label: '🎯 Target met — three arrows, the third in the centre', emo: '🎯', garland: 'bunting', fall: 'target', color: '#c2312b' },
+    { id: 'streak', label: '🔥 Streak — a diya for each day of the habit (the number in the name)', emo: '🔥', garland: 'lights', fall: 'streak', color: '#c2570c' },
+    { id: 'growth', label: '🌱 Growth — a seed, a little every day, a great tree', emo: '🌱', garland: 'leaves', fall: 'growth', color: '#3f7d20' },
+    { id: 'published', label: '📄 Paper / patent — submitted, reviewed, accepted, published', emo: '📄', garland: 'pencils', fall: 'published', color: '#1f5fa8' },
+    { id: 'prototype', label: '🔧 Prototype works — one green light after another', emo: '🔧', garland: 'nodes', fall: 'prototype', color: '#0f7a4c' },
+    { id: 'presentation', label: '🎤 Presentation — the hall, your slides, the applause', emo: '🎤', garland: 'stars', fall: 'presentation', color: '#8b2f5e' },
     { id: 'education', label: '🧑‍🏫 Education — the blackboard fills with chalk', emo: '📚', garland: 'pencils', fall: 'education', color: '#2f6b4f' },
     { id: 'study', label: '📖 Study — a desk at night, notes and the plan', emo: '📖', garland: 'pencils', fall: 'study', color: '#1f6b8f' },
     { id: 'deepstudy', label: '🕯️ Deep study — the great library, one hour of focus', emo: '🕯️', garland: 'lamps', fall: 'deepstudy', color: '#92591c' },
@@ -114,7 +122,7 @@
     { id: 'success', label: '🏆 Achievement — award, degree, promotion', emo: '🏆', garland: 'stars', fall: 'success', color: '#b8860b' },
   ];
   // the looks in groups, for the lists in Settings
-  B.GROUPS = [['Study, exams & career — Defence & Intelligence with Mahadev’s grace', ['sankalp', 'kailash', 'trinetra', 'damrucode', 'tapasya', 'neelkanth', 'trishakti', 'tandav', 'ghanta']], ['Study, exams & career', ['education', 'study', 'deepstudy', 'exam', 'interview', 'research', 'success', 'summit', 'newjob', 'newpost']], ['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'command', 'deepsea', 'para', 'valour', 'drones']], ['Advanced AI & computing', ['quantum', 'datacentre', 'mind', 'chip']], ['Advanced science & research', ['collider', 'fusion', 'space', 'lab', 'aero', 'cosmos']], ['Grand occasions', ['deepotsav', 'rath']]];
+  B.GROUPS = [['Study, exams & career — Defence & Intelligence with Mahadev’s grace', ['sankalp', 'kailash', 'trinetra', 'damrucode', 'tapasya', 'neelkanth', 'trishakti', 'tandav', 'ghanta']], ['Everyday steps towards success', ['freshstart', 'target', 'streak', 'growth', 'published', 'prototype', 'presentation']], ['Study, exams & career', ['education', 'study', 'deepstudy', 'exam', 'interview', 'research', 'success', 'summit', 'newjob', 'newpost']], ['Armed forces & defence', ['tricolour', 'airforce', 'navy', 'army', 'hangar', 'range', 'radar', 'command', 'deepsea', 'para', 'valour', 'drones']], ['Advanced AI & computing', ['quantum', 'datacentre', 'mind', 'chip']], ['Advanced science & research', ['collider', 'fusion', 'space', 'lab', 'aero', 'cosmos']], ['Grand occasions', ['deepotsav', 'rath']]];
   const TH = id => B.THEMES.find(t => t.id === (id === 'weather' ? 'quantum' : id)) || B.THEMES[0];      // “weather” was a look of 1.26.17.20 only
   /* 1.26.17.14: Air Force Day, Navy Day and Army Day saved before they had a look of their own (tricolour, with doves,
      butterflies… chosen in its place) take the new one; whatever is chosen after this version stays as chosen */
@@ -136,8 +144,10 @@
     ['drones', '🛸 Drone show: every kind of drone, and a swarm that writes your words in the sky'],
     ['hangar', '🛩️ Hangar: doors open, a fighter rolls out and takes off'], ['range', '🚀 Missile test range: countdown, launch and tracking'], ['radar', '📡 Radar and air defence control room'], ['para', '🪂 Paratroopers, air drop and helicopters'], ['valour', '🎖️ Valour: memorial, flame, flypast'],
     ['space', '🌕 Space mission: launch, orbit and Moon landing'], ['lab', '🔬 Laboratory: experiments, atoms and formulas'], ['aero', '🌬️ Wind tunnel and UAV flight test'], ['chip', '🧠 Chip, circuits and a neural network'], ['cosmos', '🔭 Observatory: galaxy, planets, meteors'],
-    ['sankalp', '🔱 Sankalp: a film of your own wish in seven chapters'], ['kailash', '🏔️ Kailash: terrain scan, the signs in the stars, first light'], ['trinetra', '🔥 Trinetra: space, air and ground become one clear picture'], ['damrucode', '🥁 Damru: fourteen beats open a cipher'], ['tapasya', '🪔 Cave of tapasya: 108 beads, five steps of learning'],
+    ['sankalp', '🔱 Sankalp: a film of your own wish in seven chapters'], ['kailash', '🏔️ Kailash: terrain scan, the signs in the stars, first light'], ['trinetra', '🔥 Trinetra: space, signals and ground become one clear picture'], ['damrucode', '🥁 Damru: fourteen beats open a cipher'], ['tapasya', '🪔 Cave of tapasya: 108 beads, five steps of learning'],
     ['neelkanth', '🛡️ Neelkanth: threats drawn into the blue ring'], ['trishakti', '⚜️ Trishul: will, knowledge, action'], ['tandav', '☄️ Ring of fire: create, protect, end, conceal, grace'], ['ghanta', '🔔 Temple bell: your wish is heard'],
+    ['freshstart', '🌅 The road at first light: today, habit, skill, success'], ['target', '🎯 Three arrows: try, learn, hit'], ['streak', '🔥 A diya for each day of the streak'], ['growth', '🌱 From a seed to a great tree'],
+    ['published', '📄 The paper: desk, review, stamp'], ['prototype', '🔧 Circuit board: six tests turn green'], ['presentation', '🎤 A full hall, slides and applause'],
     ['education', '🧑‍🏫 Blackboard: geometry, waves, atom, planets in chalk'], ['study', '📖 Study desk: notes, plan and a focus timer'], ['deepstudy', '🕯️ Library: one hour of deep focus'], ['exam', '📝 Exam preparation: countdown, syllabus, answer sheet'], ['interview', '👔 Interview board: three questions, four-part answers'], ['research', '🔎 Deep research: a network of papers and yours'],
     ['summit', '🏔️ Success: the climb to the summit'], ['newjob', '💼 New job: the office, the name plate, the letter'], ['newpost', '⭐ New post: up the steps, a star on each'],
     ['quantum', '⚛️ Quantum computer: qubits and Grover\'s search'], ['datacentre', '🖥️ AI data centre: servers and a training run'], ['mind', '🧠 AI model: attention and the next word'], ['collider', '💥 Particle collider: tracks and a new peak'], ['fusion', '☀️ Fusion reactor: the plasma lights'],
@@ -234,6 +244,15 @@
       ['Sankalp day', 'other', 'yearly', '', 'sankalp', 'ॐ नमः शिवाय — my sankalp'], ['Defence course begins', 'other', 'once', '', 'tapasya', 'The work is mine, the grace is His'], ['Cyber & coding course begins', 'other', 'once', '', 'neelkanth', 'Learn to hold what harms'], ['Cipher day', 'other', 'once', '', 'damrucode', 'From sound to code, from code to knowledge'],
       ['Defence application sent', 'other', 'once', '', 'ghanta', 'The bell is rung — हर हर महादेव'], ['Defence / Intelligence exam', 'other', 'once', '', 'tapasya', 'Calm, clear, ready — हर हर महादेव'], ['Defence / Intelligence interview', 'other', 'once', '', 'trinetra', 'See clearly, speak simply — हर हर महादेव'], ['Defence project milestone', 'other', 'once', '', 'tandav', 'Create · Protect · End · Conceal · Grace'],
       ['Selected — Defence / Intelligence', 'other', 'once', '', 'trishakti', 'Selected — जय हिन्द, हर हर महादेव'], ['Joining Defence / Intelligence', 'other', 'once', '', 'sankalp', 'राष्ट्र सेवा ही शिव सेवा'], ['Oath day', 'other', 'once', '', 'kailash', 'We stay awake, so that the nation may sleep'],
+    ]],
+    ['Everyday steps towards success', [
+      ['Fresh start', 'other', 'once', 'today', 'freshstart', 'A fresh start — नई सुबह, नई शुरुआत'], ['New month, new plan', 'other', 'once', 'today', 'freshstart', 'New month, new plan'], ['Early morning won', 'other', 'once', 'today', 'freshstart', 'Up before the sun — well done!'],
+      ['Target met', 'other', 'once', 'today', 'target', 'Target met — लक्ष्य प्राप्त'], ['Toughest task finished', 'other', 'once', 'today', 'target', 'The frog is tamed — well done!'], ['Deadline met', 'other', 'once', 'today', 'target', 'Done, and on time!'], ['Best mock-test score', 'other', 'once', 'today', 'target', 'My best score so far!'], ['Savings goal reached', 'other', 'once', 'today', 'target', 'Savings goal reached!'],
+      ['7-day streak', 'other', 'once', 'today', 'streak', '7 days without a break!'], ['21-day streak', 'other', 'once', 'today', 'streak', '21 days — it is a habit now!'], ['50-day streak', 'other', 'once', 'today', 'streak', '50 days — steady and strong!'], ['100-day streak', 'other', 'once', 'today', 'streak', '100 days — अद्भुत!'],
+      ['Chapter finished', 'other', 'once', 'today', 'growth', 'One more chapter done!'], ['Course completed', 'other', 'once', 'today', 'growth', 'Course completed — congratulations!'], ['New skill learnt', 'other', 'once', 'today', 'growth', 'A new skill of my own!'],
+      ['Paper submitted', 'other', 'once', 'today', 'published', 'Paper submitted — well done!'], ['Journal paper accepted', 'other', 'once', 'today', 'published', 'Paper accepted — congratulations!'], ['Paper published', 'other', 'once', 'today', 'published', 'Paper published — congratulations!'], ['Patent filed', 'other', 'once', 'today', 'published', 'Patent filed — congratulations!'], ['Patent granted', 'other', 'once', 'today', 'published', 'Patent granted — congratulations!'],
+      ['Prototype works', 'other', 'once', 'today', 'prototype', 'It works! — सफल परीक्षण'], ['Project milestone reached', 'other', 'once', 'today', 'prototype', 'Milestone reached — next one!'],
+      ['Presentation given', 'other', 'once', 'today', 'presentation', 'Presentation given — शाबाश!'], ['Important meeting went well', 'other', 'once', 'today', 'presentation', 'It went well — well done!'],
     ]],
     ['Study, exams & career', [
       ['National Youth Day', 'national', 'yearly', '01-12', 'summit', 'Arise, awake — Happy National Youth Day!'], ['International Day of Education', 'other', 'yearly', '01-24', 'education'], ['World Book Day', 'other', 'yearly', '04-23', 'deepstudy'], ['Teachers\' Day', 'national', 'yearly', '09-05', 'education', 'Happy Teachers\' Day — गुरु ब्रह्मा गुरु विष्णु'], ['National Education Day', 'national', 'yearly', '11-11', 'education'],
@@ -514,7 +533,6 @@
     const dob = D().dreams && D().dreams.dob, hasSelf = RD().list.some(p => p.rel === 'Self' && kindOf(p) === 'birthday');
     const months = P() ? P().MONTHS : ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada', 'Ashwin', 'Kartik', 'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
     const ti = +x.tithi || 1, pk = ti > 15 ? 1 : 0, tn = (ti - 1) % 15 + 1;
-    const have = new Set(RD().list.map(p => p.name.toLowerCase()));
     return '<h3 class="set-h">Decorate the diary on special days</h3>' +
       '<div class="bd-opts">' + sw('on', o.on, 'Decorate the diary on the special days below') +
       '<div class="set-row bd-where"><span>Where</span><label><input type="radio" name="bd-where" value="daily"' + (o.where !== 'all' ? ' checked' : '') + '> Daily page (the day shown)</label><label><input type="radio" name="bd-where" value="all"' + (o.where === 'all' ? ' checked' : '') + '> Every page on the day</label></div>' +
@@ -522,9 +540,9 @@
       sw('confetti', o.confetti, 'Confetti, snow, petals or colours when the page opens (once a day)') + sw('motion', o.motion, 'Gentle movement (floating, twinkling lights, flickering candles)') + sw('loop', o.loop, 'Keep celebrating — again and again while the page is open (also the 🔁 button on the banner)') + '</div>' +
       clashHtml() + showsHtml() +
       '<h3 class="set-h">Festivals and special days — add with one click</h3>' +
-      '<div class="bd-presets">' + B.PRESETS.map(([grp, items], gi) => '<details class="bd-pgrp"><summary>' + e(grp) + ' <span class="hint">(' + items.filter(it => have.has(it[0].toLowerCase())).length + ' of ' + items.length + ' added)</span></summary><div class="bd-pchips">' +
-        items.map((it, ii) => '<button type="button" class="chip bd-pchip' + (have.has(it[0].toLowerCase()) ? ' on' : '') + '" data-bdx="preset" data-g="' + gi + '" data-i="' + ii + '"' + (have.has(it[0].toLowerCase()) ? ' disabled' : '') + '>' + e(TH(it[4]).emo + ' ' + it[0]) + '</button>').join('') +
-        '<button type="button" class="btn small ghost" data-bdx="preset-all" data-g="' + gi + '">Add all of these</button></div></details>').join('') + '</div>' +
+      '<div class="bd-presets">' + B.PRESETS.map(([grp, items], gi) => '<details class="bd-pgrp"><summary>' + e(grp) + ' <span class="hint">(' + (items.every(daily) ? 'press one on the day it happens' : items.filter(it => added(it, RD().list)).length + ' of ' + items.length + ' added') + ')</span></summary><div class="bd-pchips">' +
+        items.map((it, ii) => '<button type="button" class="chip bd-pchip' + (added(it, RD().list) ? ' on' : '') + '" data-bdx="preset" data-g="' + gi + '" data-i="' + ii + '"' + (added(it, RD().list) ? ' disabled' : '') + '>' + e(TH(it[4]).emo + ' ' + it[0]) + '</button>').join('') +
+        (items.every(daily) ? '' : '<button type="button" class="btn small ghost" data-bdx="preset-all" data-g="' + gi + '">Add all of these</button>') + '</div></details>').join('') + '</div>' +
       '<h3 class="set-h">Your special days</h3>' +
       (list.length ? '<ul class="bd-list">' + list.map(p => '<li style="--bd:' + e(colorOf(p)) + '"><span class="bd-dot">' + e(TH(lookOf(p)).emo) + '</span><div><b>' + e(p.name) + '</b> <span class="hint">' + e((B.KINDS.find(z => z[0] === kindOf(p)) || [0, ''])[1].replace(/^\S+\s/, '')) + (p.rel ? ' · ' + e(p.rel) : '') + '</span>' +
         '<div class="hint">' + e(whenText(p)) + ' · ' + nextLine(p) + '</div></div>' +
@@ -555,9 +573,11 @@
       '<div class="bd-wide"><button type="button" class="btn primary small" data-bdx="save">' + (editId ? 'Save changes' : 'Add') + '</button>' + (editId || draft ? ' <button type="button" class="btn small ghost" data-bdx="cancel">Cancel</button>' : '') + '</div></div>' +
       '<p class="hint">Hindu festivals and tithis follow the diary\'s own Panchang (for your city in Settings → Weather); your local almanac may differ by a day when a tithi changes near sunrise. Eid and other moon-sighted days: choose “Only once” and type this year\'s date. <b>Preview</b> shows a day\'s decorations now. Everything syncs to your other devices.</p>';
   };
+  /* the good days between the big ones (value 'today'): they can come again, so one is “added” only for today */
+  const daily = it => it[3] === 'today', added = (it, list) => list.some(p => String(p.name).toLowerCase() === it[0].toLowerCase() && (!daily(it) || p.date === U.today()));
   const presetRec = it => {
     const [name, kind, rule, val, theme, title] = it, rec = { name, kind, rule, theme, color: '', msg: '', title: title || '' };
-    if (rule === 'yearly') rec.date = '--' + val; else if (rule === 'hindu') rec.fest = val; else if (rule === 'tithi') { rec.am = val[0]; rec.tithi = val[1]; } else if (rule === 'easter') rec.off = val; else rec.date = '';
+    if (rule === 'yearly') rec.date = '--' + val; else if (rule === 'hindu') rec.fest = val; else if (rule === 'tithi') { rec.am = val[0]; rec.tithi = val[1]; } else if (rule === 'easter') rec.off = val; else rec.date = daily(it) ? U.today() : '';
     return rec;
   };
   B.bindSettings = body => {
@@ -612,9 +632,9 @@
       if (k === 'preset' || k === 'preset-all') {
         const grp = B.PRESETS[+b.dataset.g]; if (!grp) return;
         const items = k === 'preset' ? [grp[1][+b.dataset.i]] : grp[1];
-        const have = new Set(RD().list.map(p => p.name.toLowerCase())), add = items.filter(it => it && !have.has(it[0].toLowerCase()));
+        const add = items.filter(it => it && !added(it, RD().list));
         const ask = it => it[2] === 'once' || (it[2] === 'yearly' && !it[3]), needDate = add.filter(ask);
-        if (k === 'preset' && needDate.length) { editId = null; draft = presetRec(add[0]); redo(); ED.ui.toast('Type this year\'s date for ' + add[0][0] + ', then Add'); const f = q('#bd-date'); if (f) f.focus(); return; }
+        if (k === 'preset' && needDate.length) { editId = null; draft = presetRec(add[0]); redo(); ED.ui.toast(daily(add[0]) ? add[0][0] + ' — today\'s date is filled in; press Add' : 'Type this year\'s date for ' + add[0][0] + ', then Add'); const f = q('#bd-date'); if (f) f.focus(); return; }
         const fixed = add.filter(it => !ask(it));
         if (!fixed.length) { ED.ui.toast(needDate.length ? 'These need a date each year — add them one by one' : 'All of these are already added'); return; }
         ED.store.checkpoint('Add festivals');
