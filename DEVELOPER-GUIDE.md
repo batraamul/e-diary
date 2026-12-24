@@ -772,6 +772,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.25 (sw `e-diary-1.26.17.25`)** — `js/steps.js`: scenes freshstart, target, streak, growth, published, prototype, presentation; no pictures of its own (borrows tree1, sarson, l_peepal, diya). `run(s, P, sky, back, front)` gives every scene its own time and the dark between two rounds; `streak` reads its number, `published` its last stage, from the day's name. `B.PRESETS` value `'today'` = a day that can come again: the date is filled in, `added()` counts it only for today, no “Add all”. Rule in `js/shiv.js`: nothing is ever drawn flying over Kailash.
 
+**1.26.17.26 (sw `e-diary-1.26.17.26`)** — `js/lists.js`: `LI.tripHTML(t)` builds the printed packing list, `ls-print` prints it from a hidden frame (as Ideal Day does).
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.

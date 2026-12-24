@@ -104,7 +104,7 @@
     return '<div class="career ls"><div class="pg-head"><h2 class="pg-title">What to carry</h2><span class="hint num">' + done + '/' + t.items.length + ' packed</span></div>' + bar(done, t.items.length) +
       addForm('trip', tripCats(t)) +
       '<div class="ls-tools"><button type="button" class="btn small" data-act="ls-usual" data-kind="trip">' + ED.icon('checkSq') + 'Add the usual list (' + U.plural(days(t), 'day') + ')</button>' +
-      '<button type="button" class="btn small ghost" data-act="ls-uncheck" data-kind="trip">Untick all</button><button type="button" class="btn small ghost" data-act="ls-copy" data-kind="trip">' + ED.icon('copy') + 'Copy list</button></div>' +
+      '<button type="button" class="btn small ghost" data-act="ls-uncheck" data-kind="trip">Untick all</button><button type="button" class="btn small ghost" data-act="ls-copy" data-kind="trip">' + ED.icon('copy') + 'Copy list</button><button type="button" class="btn small ghost" data-act="ls-print">' + ED.icon('printer') + 'Print</button></div>' +
       '<div class="ls-scroll scroll" data-keep-scroll="ls-travel-r">' + (t.items.length ? groups(t.items, tripCats(t), 'trip') : '<p class="hint">Add items above, or start with the usual list — quantities follow the number of days. Everything can be changed or removed.</p>') + '</div></div>';
   };
   LI.editTrip = id => {
@@ -311,6 +311,25 @@
     const fresh = add.filter(x => !have.has(x.text.toLowerCase()));
     ED.store.checkpoint('Add usual list'); o.items = o.items.concat(fresh); touch(o); ED.store.commit();
     ED.ui.undoToast(fresh.length ? U.plural(fresh.length, 'item') + ' added — change or remove any of them' : 'They are all on the list already');
+  };
+  /* 1.26.17.26: What to carry — print / save as PDF: the whole list on plain A4, two columns, boxes to tick by hand */
+  LI.tripHTML = t => {
+    const grp = tripCats(t).map(c => {
+      const rows = t.items.filter(i => (i.cat || 'Other') === c); if (!rows.length) return '';
+      const li = rows.map(i => '<li' + (i.done ? ' class="d"' : '') + '><i>' + (i.done ? '✓' : '') + '</i><span>' + e(i.text) + '</span><b>' + e(i.qty == null ? '' : i.qty) + '</b></li>');
+      return '<ul><li class="g"><h2>' + e(c) + ' <small>' + rows.length + '</small></h2><ul>' + li[0] + '</ul></li>' + li.slice(1).join('') + '</ul>';
+    }).join('');
+    const when = t.from ? U.fmtLong(t.from) + (t.to && t.to !== t.from ? ' → ' + U.fmtLong(t.to) + ' (' + U.plural(days(t), 'day') + ')' : '') : '', done = t.items.filter(i => i.done).length;
+    const css = '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font:11pt/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c1917;margin:0}h1{font-size:18pt;margin:0 0 2px}header{border-bottom:1.5px solid #a8a29e;padding-bottom:8px;margin-bottom:10px}header p{margin:0;color:#57534e;font-size:10.5pt}' +
+      'main{columns:2;column-gap:10mm}ul{list-style:none;margin:0;padding:0}main>ul{margin-bottom:10px}li{display:flex;gap:9px;align-items:flex-start;padding:4px 0;border-bottom:1px dotted #a8a29e;break-inside:avoid}li.g{display:block;padding:0;border:0}h2{font-size:12pt;margin:0 0 2px}h2 small{font-weight:400;color:#78716c}' +
+      'i{flex:none;width:13px;height:13px;margin-top:3px;border:1.3px solid #44403c;border-radius:2px;font:700 11px/11px system-ui,sans-serif;text-align:center}span{flex:1;min-width:0;overflow-wrap:anywhere}b{font-weight:600;min-width:20px;text-align:right}.d span{color:#78716c}';
+    return '<!doctype html><html><head><meta charset="utf-8"><title>What to carry' + (t.name ? ' — ' + e(t.name) : '') + '</title><style>' + css + '</style></head><body><header><h1>What to carry' + (t.name || t.dest ? ' — ' + e(t.name || t.dest) : '') + '</h1><p>' + [t.name ? e(t.dest || '') : '', e(when), t.items.length + ' items' + (done ? ', ' + done + ' packed' : '')].filter(Boolean).join(' · ') + '</p></header><main>' + grp + '</main></body></html>';
+  };
+  A['ls-print'] = () => {
+    const t = trip(); if (!t || !t.items.length) { ED.ui.toast('Nothing in the list yet to print'); return; }
+    const html = LI.tripHTML(t), f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'; document.body.appendChild(f);
+    const w = f.contentWindow; w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch (_) { const x = window.open('', '_blank'); if (x) { x.document.write(html); x.document.close(); x.print(); } } setTimeout(() => f.remove(), 60000); }, 300);
   };
   A['ls-copy'] = async el => {
     const kind = el.dataset.kind, o = owner(kind); if (!o) return;
