@@ -160,15 +160,17 @@
     return t;
   };
   const parentOf = (tr, at, title) => { const p = ST.plan(); return (at.id && p.topics.find(x => x.id === at.id)) || ST.topicNode(tr, at.name || title); };
-  const findIn = (kids, x, all) => kids.find(k => k.url && x.url && AL().same(k.url, x.url)) || kids.find(k => bare(k.name) === low(x.title) && (numOf(k.name) ? numOf(k.name) === x.n : all.filter(y => low(y.title) === low(x.title)).length === 1));
+  const findIn = (kids, x, all) => kids.find(k => k.url && x.url && AL().same(k.url, x.url)) || kids.find(k => bare(ST.topicLabel(k)) === low(x.title) && (numOf(ST.topicLabel(k)) ? numOf(ST.topicLabel(k)) === x.n : all.filter(y => low(y.title) === low(x.title)).length === 1));
+  /* its name in the diary: plain when it is free, else with its course behind it (ST.newName); (2) when that level has it already */
+  const fresh = (tr, n, parent, have) => { if (!have.has(low(n))) { have.add(low(n)); return { name: n }; } let r = null; for (let i = 1; !r; i++) r = ST.newName(tr, i > 1 ? n + ' (' + i + ')' : n, parent); have.add(low(r.name)); return r; };
   SL.put = (tr, at, course, picked, number) => {
     const p = ST.plan(), par = home(tr, at, course.title), have = names(tr), now = Date.now(); let add = 0, link = 0;
     picked.forEach(x => {
       const kids = p.topics.filter(k => k.trackId === tr && (par ? k.parent === par.id : !k.parent)), old = findIn(kids, x, course.list);
       if (old) { if (x.url && !old.url) { old.url = x.url; old.updatedAt = now; link++; } return; }
-      const base = (number ? x.n + '. ' : '') + x.title; let nm = base; for (let i = 2; have.has(low(nm)); i++) nm = base + ' (' + i + ')'; have.add(low(nm));
-      const t = Object.assign({ id: U.uid('tp'), trackId: tr, name: nm, updatedAt: now }, x.url ? { url: x.url } : {}, par ? { parent: par.id } : {});
-      const nx = number && kids.find(k => numOf(k.name) > x.n), i = nx ? p.topics.indexOf(nx) : -1; if (nx && nx.ord != null) t.ord = nx.ord - .5; if (i >= 0) p.topics.splice(i, 0, t); else p.topics.push(t); add++;
+      const base = (number ? x.n + '. ' : '') + x.title; const nm = fresh(tr, base, par ? par.id : null, have);
+      const t = Object.assign({ id: U.uid('tp'), trackId: tr, updatedAt: now }, nm, x.url ? { url: x.url } : {}, par ? { parent: par.id } : {});
+      const nx = number && kids.find(k => numOf(ST.topicLabel(k)) > x.n), i = nx ? p.topics.indexOf(nx) : -1; if (nx && nx.ord != null) t.ord = nx.ord - .5; if (i >= 0) p.topics.splice(i, 0, t); else p.topics.push(t); add++;
     });
     return { add, link };
   };
@@ -179,15 +181,14 @@
   const bySrc = (tr, k) => ST.plan().topics.find(t => t.trackId === tr && t.src === k);
   SL.putNested = (tr, at, course, picked, np, url) => {
     const p = ST.plan(), have = names(tr), now = Date.now(); let add = 0;
-    const free = n => { let nm = n; for (let i = 2; have.has(low(nm)); i++) nm = n + ' (' + i + ')'; have.add(low(nm)); return nm; };
-    const mk = (n, parent, src) => { const t = Object.assign({ id: U.uid('tp'), trackId: tr, name: free(n), src, updatedAt: now }, parent ? { parent } : {}); p.topics.push(t); return t; };
+    const mk = (n, parent, src) => { const t = Object.assign({ id: U.uid('tp'), trackId: tr, src, updatedAt: now }, fresh(tr, n, parent, have), parent ? { parent } : {}); p.topics.push(t); return t; };
     let par = bySrc(tr, keyOf(np)) || (at.id || at.name || ST.topicNode(tr, course.title) ? home(tr, at, course.title) : null) || mk(course.title || 'Course', null, keyOf(np));
     if (!par.src) par.src = keyOf(np); if (!par.url) par.url = url; par.updatedAt = now;
     picked.forEach(x => {
       if (bySrc(tr, keyOf(np, x))) return;
       let s = par;
-      if (x.sec) { const k = keyOf(np, { sec: x.sec }); s = bySrc(tr, k) || p.topics.find(t => t.trackId === tr && t.parent === par.id && low(t.name) === low(x.sec)); if (!s) s = mk(x.sec, par.id, k); else if (!s.src) s.src = k; }
-      const old = p.topics.find(t => t.trackId === tr && t.parent === s.id && low(t.name) === low(x.title));
+      if (x.sec) { const k = keyOf(np, { sec: x.sec }); s = bySrc(tr, k) || p.topics.find(t => t.trackId === tr && t.parent === par.id && low(ST.topicLabel(t)) === low(x.sec)); if (!s) s = mk(x.sec, par.id, k); else if (!s.src) s.src = k; }
+      const old = p.topics.find(t => t.trackId === tr && t.parent === s.id && low(ST.topicLabel(t)) === low(x.title));
       if (old) { old.src = keyOf(np, x); return; }
       mk(x.title, s.id, keyOf(np, x)); add++;
     });
@@ -249,9 +250,9 @@
     },
   });
   const one = (tr, at, nm, url) => {
-    if (names(tr).has(low(nm))) { ED.ui.toast('That name is already in this subject’s list'); return false; }
+    const p0 = at.id || at.name ? parentOf(tr, at, '') : null, nw = ST.newName(tr, nm, p0 ? p0.id : null); if (!nw) { ED.ui.toast('There is already a “' + nm + '” here'); return false; }
     ED.store.checkpoint('Topic'); const par = at.id || at.name ? home(tr, at, '') : null;
-    ST.plan().topics.push(Object.assign({ id: U.uid('tp'), trackId: tr, name: nm, url, updatedAt: Date.now() }, par ? { parent: par.id } : {})); ED.store.commit(); ED.ui.undoToast('Added with its link'); return true;
+    ST.plan().topics.push(Object.assign({ id: U.uid('tp'), trackId: tr, url, updatedAt: Date.now() }, nw, par ? { parent: par.id } : {})); ED.store.commit(); ED.ui.undoToast('Added with its link'); return true;
   };
   let busy = false;
   /* at: { id, name } of the topic to add under (empty = a topic of the subject) */

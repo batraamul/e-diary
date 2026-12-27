@@ -5,7 +5,7 @@
                 books / lectures [{id, kind, trackId, track, title, use, access, where}] — your reading and course list
                 items [{id, kind (the category), trackId, track, title, by, venue, status, due, where, use}] — papers you write or
                   read, patents you write or read, news, Employment News and your own categories (srcCats [{id, name, icon, mode}])
-                topics [{id, trackId, name, parent, url, src, stat, ord, wk}] — extra topics you add, offered in the session editor next to each week's topic
+                topics [{id, trackId, name, parent, url, src, stat, ord, wk, label}] — extra topics you add, offered in the session editor next to each week's topic
      sessions : one row per study session (the "Daily Plan" sheet):
                 date, slotNo, slot, kind, trackId, min (planned), topic, sourceId (a book/lecture), source (details),
                 done, doneOn (the day you actually studied it), spent (minutes actually studied; empty = as planned), note */
@@ -1268,33 +1268,53 @@
   ST.topicNode = (trackId, name) => ((ST.plan() || {}).topics || []).find(t => t.trackId === trackId && lowT(t.name) === lowT(name)) || null;
   ST.topicKids = (trackId, id) => ST.byOrd(((ST.plan() || {}).topics || []).filter(t => t.trackId === trackId && id && t.parent === id));
   const subtree = (trackId, id) => { const out = []; const go = i => ST.topicKids(trackId, i).forEach(k => { out.push(k); go(k.id); }); go(id); return out; };
+  /* 1.26.17.34: the same name in different places ("Lesson 2" in every course). Sessions, books and week topics point to a topic by its
+     name, so the name itself stays the only one in the subject ("Lesson 2 · Course B") and label ("Lesson 2") is what the tree shows.
+     newName → { name, label } | null when that very level already shows such a line. self: the topic being renamed or moved */
+  ST.topicLabel = n => typeof n === 'string' ? n : n ? n.label || n.name : '';
+  ST.newName = (trackId, v, parentId, self) => {
+    const p = ST.plan(), own = (p.topics || []).filter(t => t.trackId === trackId), ids = new Set(own.map(t => t.id)), sn = self ? lowT(typeof self === 'string' ? self : self.name) : '';
+    const names = ST.topicsFor(trackId).filter(n => lowT(n) !== sn), has = n => names.some(x => lowT(x) === lowT(n)), node = n => own.find(t => lowT(t.name) === lowT(n));
+    const level = names.filter(n => { const t = node(n), up = t && ids.has(t.parent) ? t.parent : null; return up === (parentId || null); });
+    if (level.some(n => lowT(ST.topicLabel(node(n) || n)) === lowT(v))) return null;
+    if (!has(v)) return { name: v };
+    const base = v + ' · ' + (parentId ? ST.topicLabel(own.find(t => t.id === parentId)) : (ST.track(trackId) || {}).name || 'main list'); let n = base; for (let i = 2; has(n); i++) n = base + ' (' + i + ')';
+    return { name: n, label: v };
+  };
+  /* give a topic another name everywhere it is used */
+  const applyName = (trackId, name, nw) => {
+    const p = ST.plan(), v = nw.name, same = t => lowT(t) === lowT(name), now = Date.now();
+    p.topics.forEach(t => { if (t.trackId === trackId && same(t.name)) { t.name = v; if (nw.label) t.label = nw.label; else delete t.label; t.updatedAt = now; } });
+    (p.weeks || []).forEach(w => { if (w.themes && same(w.themes[trackId])) w.themes[trackId] = v; });
+    ST.sessions().forEach(s => { if (s.trackId !== trackId) return; let ch = false; if (same(s.topic)) { s.topic = v; ch = true; } if (Array.isArray(s.moreTopics)) s.moreTopics = s.moreTopics.map(t => same(t) ? (ch = true, v) : t); if (ch) s.updatedAt = now; });
+    ST.sources().forEach(x => { if (x.trackId && x.trackId !== trackId) return; if (same(x.topic)) x.topic = v; if (same(x.sub)) x.sub = v; });
+  };
+  const relabel = (trackId, t) => { const nw = t.label && ST.newName(trackId, t.label, t.parent, t); if (nw && nw.name !== t.name) applyName(trackId, t.name, nw); };   // its course has another name now
   ST.addTopic = async (trackId, parentName, parentId) => {
     const p = ST.plan(); const tr = ST.track(trackId); if (!p || !tr) return;
     const pn = parentName || (parentId && (p.topics.find(t => t.id === parentId) || {}).name) || '';
     const v = await ED.ui.prompt({ title: (pn ? 'New subtopic · ' + pn : 'New topic · ' + tr.name), label: pn ? 'Subtopic of “' + pn + '”' : 'Topic', ok: pn ? 'Add subtopic' : 'Add topic', hint: 'It appears in the Topic list when you add or edit a session of this subject, and books, lectures and papers can be filed under it. Use ＋ on any line to go one level deeper.<br><b>Or paste a link:</b> an NPTEL course or lecture, a Simplilearn course, or a course on a Graphy school (such as KR Network Cloud) brings its lecture names; any other link brings its title.' });
     if (!v || !v.trim()) return;
     if (/^https?:/i.test(v.trim()) && ED.addLink.isLink(v)) return ED.studyLect.fromLink(trackId, { id: parentId || '', name: pn }, v);
-    if (ST.topicsFor(trackId).some(t => t.toLowerCase() === v.trim().toLowerCase())) { ED.ui.toast('That name is already in this subject’s list'); return; }
+    let parent = (parentId && p.topics.find(t => t.id === parentId)) || (pn && ST.topicNode(trackId, pn)) || null;
+    const nw = (pn && !parent) ? (lowT(pn) === lowT(v) ? null : ST.newName(trackId, v.trim(), '-')) : ST.newName(trackId, v.trim(), parent ? parent.id : null);
+    if (!nw) { ED.ui.toast((pn ? '“' + ST.topicLabel(parent || pn) + '”' : 'The main list') + ' already has “' + v.trim() + '”'); return; }
     ED.store.checkpoint('Topic');
-    let parent = parentId ? p.topics.find(t => t.id === parentId) : null;
     if (!parent && pn) {   // a week's topic is not in the list yet: put it there so the subtopic has a home
       parent = p.topics.find(t => t.trackId === trackId && lowT(t.name) === lowT(pn));
       if (!parent) { parent = { id: U.uid('tp'), trackId, name: pn }; p.topics.push(parent); }
     }
-    p.topics.push(Object.assign({ id: U.uid('tp'), trackId, name: v.trim() }, parent ? { parent: parent.id } : {})); ED.store.commit();
+    p.topics.push(Object.assign({ id: U.uid('tp'), trackId, updatedAt: Date.now() }, nw, parent ? { parent: parent.id } : {})); ED.store.commit();
   };
   /* rename at any level: the list, the weeks that have it as their topic, its sessions and the books filed under it all follow */
   ST.renameTopic = async (trackId, name) => {
     const p = ST.plan(); const tr = ST.track(trackId); if (!p || !tr) return;
-    const v0 = await ED.ui.prompt({ title: 'Rename topic · ' + tr.name, label: 'Name', value: name, ok: 'Rename', hint: 'Sessions, week topics and books / lectures / papers filed under it are renamed too.' });
-    const v = v0 == null ? '' : v0.trim(); if (!v || v === name) return;
-    if (lowT(v) !== lowT(name) && ST.topicsFor(trackId).some(t => lowT(t) === lowT(v))) { ED.ui.toast('That name is already in this subject’s list'); return; }
+    const me = ST.topicNode(trackId, name), was = ST.topicLabel(me || name), up = me && p.topics.some(t => t.id === me.parent) ? me.parent : null;
+    const v0 = await ED.ui.prompt({ title: 'Rename topic · ' + tr.name, label: 'Name', value: was, ok: 'Rename', hint: 'Sessions, week topics and books / lectures / papers filed under it are renamed too.' });
+    const v = v0 == null ? '' : v0.trim(); if (!v || v === was) return;
+    const nw = ST.newName(trackId, v, up, name); if (!nw) { ED.ui.toast('There is already a “' + v + '” ' + (up ? 'under “' + ST.topicLabel(p.topics.find(t => t.id === up)) + '”' : 'in the main list')); return; }
     ED.store.checkpoint('Rename topic');
-    const same = t => lowT(t) === lowT(name), now = Date.now();
-    p.topics.forEach(t => { if (t.trackId === trackId && same(t.name)) t.name = v; });
-    (p.weeks || []).forEach(w => { if (w.themes && same(w.themes[trackId])) w.themes[trackId] = v; });
-    ST.sessions().forEach(s => { if (s.trackId !== trackId) return; let ch = false; if (same(s.topic)) { s.topic = v; ch = true; } if (Array.isArray(s.moreTopics)) s.moreTopics = s.moreTopics.map(t => same(t) ? (ch = true, v) : t); if (ch) s.updatedAt = now; });
-    ST.sources().forEach(x => { if (x.trackId && x.trackId !== trackId) return; if (same(x.topic)) x.topic = v; if (same(x.sub)) x.sub = v; });
+    applyName(trackId, name, nw); if (me) ST.topicKids(trackId, me.id).forEach(k => relabel(trackId, k));
     ED.store.commit(); ED.ui.undoToast('Renamed to “' + v + '”');
   };
   /* 1.26.17.30: status of a topic or lecture, kept as stat on the topic: d studying, s studied, r under review, c completed */
@@ -1324,6 +1344,7 @@
       dest = Object.assign({ id: U.uid('tp'), trackId, name: to.name, updatedAt: now }, up ? { parent: up } : {}); p.topics.push(dest);
     }
     roots.forEach(r => { if (dest) r.parent = dest.id; else delete r.parent; delete r.ord; r.updatedAt = now; });
+    roots.forEach(r => relabel(trackId, r));
     p.topics = p.topics.filter(t => roots.indexOf(t) < 0).concat(roots);          // they come last in their new place, in the same order
     // books, lectures and papers are filed as main topic → subtopic: the main topic may be another one now
     const top = t => { const seen = new Set(); while (t.parent && !seen.has(t.id)) { seen.add(t.id); const u = p.topics.find(x => x.id === t.parent); if (!u) break; t = u; } return t; };
@@ -1342,17 +1363,17 @@
     const sib = (up ? ST.topicKids(trackId, up).map(t => t.name) : topNames).filter(n => !fixed(ST.topicNode(trackId, n)));
     if (!sib.length) { ED.ui.toast('These topics belong to an exam or interview and are arranged there'); return; }
     // places to move to: the main topics and every topic that already has others under it
-    const places = [], walk = (t, lvl) => { const k = ST.topicKids(trackId, t.id); if (!lvl || k.length) { places.push([t.id, '\u00a0\u00a0\u00a0'.repeat(lvl) + t.name]); if (lvl < 12) k.forEach(c => walk(c, lvl + 1)); } };
+    const places = [], walk = (t, lvl) => { const k = ST.topicKids(trackId, t.id); if (!lvl || k.length) { places.push([t.id, '\u00a0\u00a0\u00a0'.repeat(lvl) + ST.topicLabel(t)]); if (lvl < 12) k.forEach(c => walk(c, lvl + 1)); } };
     topNames.forEach(n => { const t = ST.topicNode(trackId, n); if (t) walk(t, 0); });
     const cnt = n => { const t = ST.topicNode(trackId, n); return t ? subtree(trackId, t.id).length : 0; };
     const def = places.some(x => x[0] === lastMove) && !(me && (me.id === lastMove || me.parent === lastMove)) ? lastMove : '+';
     ED.ui.modal({
-      title: name ? 'Move · ' + name : 'Group topics · ' + tr.name, cls: 'sl-modal',
+      title: name ? 'Move · ' + ST.topicLabel(me || name) : 'Group topics · ' + tr.name, cls: 'sl-modal',
       body: '<label class="lbl" for="mt-to">Move to</label><select id="mt-to" class="field"><option value="+"' + (def === '+' ? ' selected' : '') + '>＋ A new group…</option>' + (up ? '<option value="^">Main list of ' + e(tr.name) + '</option>' : '') +
         '<optgroup label="Under a topic">' + places.map(x => '<option value="' + e(x[0]) + '"' + (x[0] === def ? ' selected' : '') + '>' + e(x[1]) + '</option>').join('') + '</optgroup></select>' +
         '<div data-x="new"><label class="lbl" for="mt-name">Name of the group</label><input id="mt-name" class="field" placeholder="e.g. Drones" autocomplete="off"></div>' +
         '<p class="lbl" style="margin-top:12px">What to move</p><p class="hint">Each goes with everything under it — lectures and links too.</p><ul class="sl-list">' +
-        sib.map((n, i) => { const c = cnt(n); return '<li><label><input type="checkbox" data-i="' + i + '"' + (name && lowT(n) === lowT(name) ? ' checked' : '') + '><span>' + e(n) + (c ? ' <span class="hint num">· ' + c + '</span>' : '') + '</span></label></li>'; }).join('') + '</ul>',
+        sib.map((n, i) => { const c = cnt(n); return '<li><label><input type="checkbox" data-i="' + i + '"' + (name && lowT(n) === lowT(name) ? ' checked' : '') + '><span>' + e(ST.topicLabel(ST.topicNode(trackId, n) || n)) + (c ? ' <span class="hint num">(' + U.plural(c, 'topic') + ')</span>' : '') + '</span></label></li>'; }).join('') + '</ul>',
       footer: '<button type="button" class="btn" data-mclose>Cancel</button><button type="button" class="btn primary" data-x="ok">Move</button>', noAutoFocus: true,
       onMount(el, api) {
         const to = el.querySelector('#mt-to'), nm = el.querySelector('#mt-name'), ok = el.querySelector('[data-x="ok"]'), bx = Array.from(el.querySelectorAll('input[data-i]')), pick = () => bx.filter(b => b.checked).map(b => sib[+b.dataset.i]);
