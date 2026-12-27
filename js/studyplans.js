@@ -428,7 +428,7 @@
       }
       const have = p.topics.find(z => z.trackId === tid && low(z.name) === low(y.name) && (z.parent || null) === par);
       if (have) { if (y.url && !have.url) have.url = y.url; tmap[y.id] = have.id; n.skipped++; return; }
-      const c = U.clone(y); c.id = U.uid('tp'); c.trackId = tid; c.updatedAt = Date.now(); delete c.auto;
+      const c = U.clone(y); c.id = U.uid('tp'); c.trackId = tid; c.updatedAt = Date.now(); delete c.auto; delete c.stat;   // progress belongs to the plan it was made in
       if (par) c.parent = par; else delete c.parent;
       tmap[y.id] = c.id; p.topics.push(c); n.topics++;
     });

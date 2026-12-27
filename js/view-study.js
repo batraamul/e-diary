@@ -324,20 +324,30 @@
       const filed = (tr, name) => srcs.filter(x => (x.trackId === tr.id || !x.trackId) && (low(x.topic) === low(name) || low(x.sub) === low(name))).length;
       const subjects = p.tracks.map(tr => {
         const own = (p.topics || []).filter(t => t.trackId === tr.id);
-        const list = ST.topicsFor(tr.id), kidsOf = id => own.filter(o => o.parent === id);
-        const isChild = t => own.some(o => o.parent && low(o.name) === low(t) && own.some(y => y.id === o.parent));
+        const list = ST.topicsFor(tr.id), ids = new Set(own.map(o => o.id)), kidNames = new Set(own.filter(o => o.parent && ids.has(o.parent)).map(o => low(o.name)));
+        const kidsOf = id => kidMap.get(id) || [], isChild = t => kidNames.has(low(t)), trS = ST.sessions().filter(s => s.trackId === tr.id);
         // 1.25.2: a tree of any depth — ＋ adds one level below, ✎ renames, ✕ deletes (with everything under it)
+        // 1.26.17.30: status of a line — its own when nothing is under it, else worked out from the lines under it
+        const byName = new Map(own.slice().reverse().map(o => [low(o.name), o])), kidMap = new Map(); own.forEach(o => { if (o.parent) (kidMap.get(o.parent) || kidMap.set(o.parent, []).get(o.parent)).push(o); });
+        const isAuto = o => /^tp-(ex|exs|iv)-/.test(o.id || ''), tally = o => { const c = { n: 0, '': 0 }; const go = (x, d) => { const k = kidMap.get(x.id) || []; if (k.length && d < 30) k.forEach(y => go(y, d + 1)); else if (!isAuto(x)) { const s = ST.topicStat(x); c[s] = (c[s] || 0) + 1; c.n++; } }; go(o, 0); return c; };
+        const want = (st().tstat || {})[tr.id], only = want != null, sum = { n: 0, '': 0 };
         // 1.26.17.27: a line with others under it folds; every line can hold a link
         const row = (t, lvl, anc) => {
-          const l = ST.sessions().filter(s => s.trackId === tr.id && ST.hasTopic(s, t));
-          const x = ST.stats(l), mine = own.find(o => low(o.name) === low(t)), nf = filed(tr, t), auto = mine && /^tp-(ex|iv)-/.test(mine.id || '');
+          const l = trS.filter(s => ST.hasTopic(s, t));
+          const x = ST.stats(l), mine = byName.get(low(t)), nf = filed(tr, t), auto = mine && /^tp-(ex|iv)-/.test(mine.id || '');
           const kids = mine ? kidsOf(mine.id) : [];
           const tag = mine && /^tp-ex-/.test(mine.id || '') ? ' <span class="chip st-chip-ex">exam</span>' : mine && /^tp-iv-/.test(mine.id || '') ? ' <span class="chip st-chip-iv">interview</span>' : mine && !mine.auto && !lvl ? ' <span class="chip">added</span>' : '';
           const d = ' data-track="' + e(tr.id) + '" data-name="' + e(t) + '"';
-          const shut = kids.length && fold.t[mine.id], url = mine && ED.addLink.norm(mine.url), arrow = lvl ? '<span class="st-sub-i" aria-hidden="true">↳</span> ' : '';
-          return '<li class="st-tn' + (lvl ? ' st-sub' : '') + '" style="--lvl:' + lvl + '" data-anc="' + e(anc.join(' ')) + '"' + (anc.some(a => fold.t[a]) ? ' hidden' : '') + '><span class="grow">' +
-            (kids.length ? '<button type="button" class="st-fold" data-act="study-topic-fold" data-id="' + e(mine.id) + '" aria-expanded="' + !shut + '" title="Fold or open what is under it">' + ED.icon('chevD') + '<span>' + arrow + e(t) + '</span></button>' : arrow + e(t)) + tag + (kids.length ? ' <span class="hint num">· ' + kids.length + '</span>' : '') + (nf ? ' <span class="hint">· 📚 ' + nf + '</span>' : '') +
-            (url ? ' <a class="st-tp-link" href="' + e(url) + '" target="_blank" rel="noopener noreferrer" title="' + e(url) + '">' + ED.icon('external') + e(ED.addLink.host(url)) + '</a>' : '') + '</span><span class="hint num">' + (x.n ? x.done + '/' + x.n + ' · ' + h1(x.doneMin) + ' h' : 'no sessions') + '</span>' +
+          const cnt = auto ? { n: 0 } : mine ? tally(mine) : { n: 1, '': 1 }, one = ['', 'd', 's', 'r', 'c'].find(k => cnt.n && cnt[k] === cnt.n), sk = !cnt.n ? null : one != null ? one : 'd';
+          if (!kids.length && cnt.n) { sum.n++; sum[sk] = (sum[sk] || 0) + 1; }
+          if (only && !cnt[want]) return '';
+          const S1 = sk == null ? null : ST.STAT.find(z => z[0] === sk);
+          const dot = S1 ? '<button type="button" class="st-dot" data-act="study-topic-stat"' + d + ' data-n="' + (kids.length ? cnt.n : 0) + '" aria-haspopup="menu" aria-label="Status of ' + e(t) + ': ' + (kids.length && one == null ? 'in progress' : S1[1].toLowerCase()) + '. Change" title="' + (kids.length ? 'Mark everything under it' : 'Status: ' + S1[1] + ' — press to change') + '"><i></i></button>' : '';
+          const word = kids.length ? (cnt.n && cnt[''] !== cnt.n ? '<span class="st-sum"><span class="st-sbar" aria-hidden="true">' + ['c', 'r', 's', 'd'].filter(k => cnt[k]).map(k => '<i class="k-' + k + '" style="width:' + (cnt[k] / cnt.n * 100).toFixed(1) + '%"></i>').join('') + '</span><span class="hint num">' + (cnt.c || 0) + '/' + cnt.n + ' completed</span></span>' : '') : sk ? ' <span class="chip st-sw k-' + sk + '">' + S1[1] + '</span>' : '';
+          const shut = !only && kids.length && fold.t[mine.id], url = mine && ED.addLink.norm(mine.url), arrow = lvl ? '<span class="st-sub-i" aria-hidden="true">↳</span> ' : '';
+          return '<li class="st-tn' + (lvl ? ' st-sub' : '') + (sk ? ' k-' + sk : '') + '" style="--lvl:' + lvl + '" data-anc="' + e(anc.join(' ')) + '"' + (!only && anc.some(a => fold.t[a]) ? ' hidden' : '') + '><span class="grow">' + dot +
+            (kids.length && !only ? '<button type="button" class="st-fold" data-act="study-topic-fold" data-id="' + e(mine.id) + '" aria-expanded="' + !shut + '" title="Fold or open what is under it">' + ED.icon('chevD') + '<span>' + arrow + e(t) + '</span></button>' : arrow + e(t)) + tag + (kids.length ? ' <span class="hint num">· ' + kids.length + '</span>' : '') + (nf ? ' <span class="hint">· 📚 ' + nf + '</span>' : '') +
+            (url ? ' <a class="st-tp-link" href="' + e(url) + '" target="_blank" rel="noopener noreferrer" title="' + e(url) + '">' + ED.icon('external') + e(ED.addLink.host(url)) + '</a>' : '') + word + '</span><span class="hint num">' + (x.n ? x.done + '/' + x.n + ' · ' + h1(x.doneMin) + ' h' : 'no sessions') + '</span>' +
             '<button type="button" class="icon-btn sm" data-act="study-topic-add"' + d + ' data-parent="' + e(t) + '" data-pid="' + e(mine ? mine.id : '') + '" aria-label="Add a subtopic under ' + e(t) + '" title="Add a subtopic under it">' + ED.icon('plus') + '</button>' +
             '<button type="button" class="icon-btn sm' + (url ? ' on' : '') + '" data-act="study-topic-link"' + d + ' aria-label="' + (url ? 'Change the link of ' : 'Add a link to ') + e(t) + '" title="' + (url ? 'Change or remove the link' : 'Add a link (video, notes, web page…)') + '">' + ED.icon('link') + '</button>' +
             (auto ? '<span class="st-tp-sp"></span><span class="st-tp-sp" title="Rename it in Exam preparation / Interview Prep"></span>' +
@@ -348,13 +358,16 @@
             kids.map(k => row(k.name, lvl + 1, anc.concat(mine.id))).join('');
         };
         const rows = list.filter(t => !isChild(t)).map(t => row(t, 0, [])).join('');
-        return '<details class="st-tp" data-id="' + e(tr.id) + '"' + ((tr.id in fold.s ? fold.s[tr.id] : list.length <= 14) ? ' open' : '') + '><summary><i class="sx-sw" style="--c:' + e(ST.color(tr)) + '"></i><b>' + e(tr.name) + '</b> <span class="hint num">· ' + U.plural(list.length, 'topic') + '</span>' + (tr.auto === 'link' ? ' <span class="chip">added for your exams / interviews</span>' : '') + '</summary>' + (rows ? '<ul class="st-tplist">' + rows + '</ul>' : '<p class="hint">No topics yet.</p>') +
+        if (only) { sum.n = 0; sum[''] = 0; ['d', 's', 'r', 'c'].forEach(k => { sum[k] = 0; }); list.forEach(t => { const m = byName.get(low(t)); if (m && ((kidMap.get(m.id) || []).length || isAuto(m))) return; const s = m ? ST.topicStat(m) : ''; sum[s]++; sum.n++; }); }
+        const legend = '<div class="st-stats" role="group" aria-label="Show lines with this status"><button type="button" data-act="study-stat-filter" data-track="' + e(tr.id) + '" aria-pressed="' + !only + '">All <span class="num">' + sum.n + '</span></button>' +
+          ST.STAT.map(z => '<button type="button" class="k-' + (z[0] || '0') + '" data-act="study-stat-filter" data-track="' + e(tr.id) + '" data-k="' + z[0] + '" data-on="1" aria-pressed="' + (only && want === z[0]) + '"><i></i>' + z[1] + ' <span class="num">' + (sum[z[0]] || 0) + '</span></button>').join('') + '</div>';
+        return '<details class="st-tp" data-id="' + e(tr.id) + '"' + ((tr.id in fold.s ? fold.s[tr.id] : list.length <= 14) ? ' open' : '') + '><summary><i class="sx-sw" style="--c:' + e(ST.color(tr)) + '"></i><b>' + e(tr.name) + '</b> <span class="hint num">· ' + U.plural(list.length, 'topic') + '</span>' + (tr.auto === 'link' ? ' <span class="chip">added for your exams / interviews</span>' : '') + '</summary>' + (sum.n && (list.length > 0) ? legend : '') + (rows ? '<ul class="st-tplist">' + rows + '</ul>' : '<p class="hint">' + (only ? 'No line has this status.' : 'No topics yet.') + '</p>') +
           '<div class="row-btns st-tp-acts"><button type="button" class="btn small" data-act="study-topic-add" data-track="' + e(tr.id) + '">' + ED.icon('plus') + 'Add a topic</button>' +
           (list.length > 1 ? '<button type="button" class="btn small" data-act="study-topic-move" data-track="' + e(tr.id) + '" title="Put several topics or courses under one heading">' + ED.icon('moveTo') + 'Group topics…</button>' : '') +
           (list.length ? '<button type="button" class="btn small ghost" data-act="study-topic-clear" data-track="' + e(tr.id) + '" title="Delete every topic and subtopic of this subject at once">' + ED.icon('trash') + 'Delete all topics</button>' : '') +
           '<button type="button" class="btn small ghost danger" data-act="study-subj-del" data-track="' + e(tr.id) + '" title="Delete this subject with its topics and its sessions not yet ticked">' + ED.icon('trash') + 'Delete subject…</button></div></details>';
       }).join('');
-      return link + '<h3 class="gh">Topics of each subject</h3><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), 🔗 adds a link to any line, the folder moves it with everything under it (into a new group or another topic), ✎ renames and ✕ deletes at every level. Press the arrow beside a topic to fold or open what is under it. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
+      return link + '<h3 class="gh">Topics of each subject</h3><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), 🔗 adds a link to any line, the folder moves it with everything under it (into a new group or another topic), ✎ renames and ✕ deletes at every level. Press the round dot before a line to set its status — Studying, Studied, Under review or Completed; the coloured buttons above a list show only the lines with that status. Press the arrow beside a topic to fold or open what is under it. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
     },
     notes(p) {
       return (p.intro ? '<p class="st-intro">' + e(p.intro) + '</p>' : '') +
@@ -603,6 +616,7 @@
     const d = ev.target; if (!d || !d.classList || !d.classList.contains('st-tp') || !d.dataset.id || !d.isConnected) return;
     const f = folds(); if (f.s[d.dataset.id] === d.open) return; f.s[d.dataset.id] = d.open; U.lsSet(FOLD, f);
   }, true);
+  A['study-stat-filter'] = el => { const s = st(), f = s.tstat = s.tstat || {}, id = el.dataset.track, k = el.dataset.k || ''; if (!el.dataset.on || f[id] === k) delete f[id]; else f[id] = k; ED.app.renderPage('right'); CH.bind(document.getElementById('pg-right')); };
   ST.unfoldTopic = id => { const f = folds(); if (f.t[id]) { delete f.t[id]; U.lsSet(FOLD, f); } };
   A['study-topic-fold'] = el => {
     const f = folds(), id = el.dataset.id, ul = el.closest('ul'); if (f.t[id]) delete f.t[id]; else f.t[id] = 1; U.lsSet(FOLD, f);

@@ -5,7 +5,7 @@
                 books / lectures [{id, kind, trackId, track, title, use, access, where}] — your reading and course list
                 items [{id, kind (the category), trackId, track, title, by, venue, status, due, where, use}] — papers you write or
                   read, patents you write or read, news, Employment News and your own categories (srcCats [{id, name, icon, mode}])
-                topics [{id, trackId, name, parent, url}] — extra topics you add, offered in the session editor next to each week's topic
+                topics [{id, trackId, name, parent, url, src, stat}] — extra topics you add, offered in the session editor next to each week's topic
      sessions : one row per study session (the "Daily Plan" sheet):
                 date, slotNo, slot, kind, trackId, min (planned), topic, sourceId (a book/lecture), source (details),
                 done, doneOn (the day you actually studied it), spent (minutes actually studied; empty = as planned), note */
@@ -1289,6 +1289,15 @@
     ST.sources().forEach(x => { if (x.trackId && x.trackId !== trackId) return; if (same(x.topic)) x.topic = v; if (same(x.sub)) x.sub = v; });
     ED.store.commit(); ED.ui.undoToast('Renamed to “' + v + '”');
   };
+  /* 1.26.17.30: status of a topic or lecture, kept as stat on the topic: d studying, s studied, r under review, c completed */
+  ST.STAT = [['', 'Not started'], ['d', 'Studying'], ['s', 'Studied'], ['r', 'Under review'], ['c', 'Completed']];
+  ST.topicStat = t => t && /^[dsrc]$/.test(t.stat || '') ? t.stat : '';
+  ST.setStat = (trackId, name, k) => {           // a topic with others under it: every line under it that has none itself
+    const p = ST.plan(), now = Date.now(); let t = ST.topicNode(trackId, name); if (!t) { if (!k) return 0; t = { id: U.uid('tp'), trackId, name }; p.topics.push(t); }
+    const under = subtree(trackId, t.id), par = new Set(under.map(x => x.parent)); let n = 0;
+    (under.length ? under.filter(x => !par.has(x.id) && !/^tp-(ex|exs|iv)-/.test(x.id)) : [t]).forEach(x => { if (ST.topicStat(x) === k) return; if (k) x.stat = k; else delete x.stat; x.updatedAt = now; n++; });
+    return n;
+  };
   /* 1.26.17.28: move topics, each with everything under it (subtopics, lectures, links), under a new group, another topic or
      back to the top of the subject. Ids and names do not change, so sessions, links and progress stay as they are. */
   ST.moveTopics = (trackId, names, to) => {      // to: { id } | { name: new group } | { top: true }
@@ -1874,6 +1883,12 @@
   A['study-cat'] = el => ST.editCat(el.dataset.id || null);
   A['study-topic-add'] = el => ST.addTopic(el.dataset.track, el.dataset.parent || null, el.dataset.pid || null);
   A['study-topic-ren'] = el => ST.renameTopic(el.dataset.track, el.dataset.name);
+  A['study-topic-stat'] = el => {
+    const tr = el.dataset.track, name = el.dataset.name, all = +el.dataset.n || 0, cur = all ? null : ST.topicStat(ST.topicNode(tr, name));
+    ED.ui.menu(el, (all ? [{ header: 'Mark all ' + all + ' under it' }] : []).concat(ST.STAT.map(z => ({ label: z[1], html: '<i class="st-mdot k-' + (z[0] || '0') + '"></i>', hint: z[0] === cur ? 'now' : '', onClick: () => {
+      ED.store.checkpoint('Status'); const n = ST.setStat(tr, name, z[0]); if (!n) return; ED.store.commit(); if (all) ED.ui.undoToast(U.plural(n, 'line') + ' marked “' + z[1] + '”');
+    } }))), { cls: 'st-smenu' });
+  };
   A['study-topic-move'] = el => ST.moveTopicAsk(el.dataset.track, el.dataset.name || '');
   A['study-topic-link'] = el => ST.linkTopic(el.dataset.track, el.dataset.name);
   A['study-topic-del'] = el => ST.deleteTopic(el.dataset.track, el.dataset.name);

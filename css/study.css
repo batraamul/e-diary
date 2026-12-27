@@ -386,3 +386,19 @@ details.st-tp > summary { cursor: pointer; }
 .sl-how { margin: 6px 0; padding-left: 20px; }
 .sl-modal [hidden] { display: none; }
 .st-tplist li.st-tn { gap: 6px; }
+
+/* 1.26.17.30: status colours of topics and lectures (the word is always there too) */
+.k-0 { --k: var(--ink-3); } .k-d { --k: #2f74c8; } .k-s { --k: #d08a00; } .k-r { --k: #8a4fc7; } .k-c { --k: #2f8f5b; }
+.st-tplist li.st-tn[class*=" k-"] { background: color-mix(in srgb, var(--k) 9%, transparent); box-shadow: inset 3px 0 0 var(--k); }
+.st-dot { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -4px 1px -4px 2px; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; border-radius: 50%; }
+.st-dot i, .st-stats i, .st-mdot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--k, var(--ink-3)); flex: none; }
+li[class*=" k-"] > .grow > .st-dot i, .st-stats [class*="k-"]:not(.k-0) i, .st-mdot:not(.k-0) { background: var(--k); }
+.st-dot:hover i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--k, var(--ink-3)) 25%, transparent); }
+.st-sw { border-color: var(--k); background: color-mix(in srgb, var(--k) 18%, var(--paper)); color: var(--ink); white-space: nowrap; }
+.st-sum { display: flex; align-items: center; gap: 8px; margin: 3px 0 0 28px; }
+.st-sbar { display: flex; width: 120px; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--ink-3) 25%, transparent); }
+.st-sbar i { background: var(--k); height: 100%; }
+.st-stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.st-stats button { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.st-stats button[aria-pressed="true"] { border-color: var(--k, var(--accent)); box-shadow: inset 0 0 0 1px var(--k, var(--accent)); font-weight: 600; }
+.st-stats i { width: 10px; height: 10px; }
