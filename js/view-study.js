@@ -15,6 +15,9 @@
   /* ---------- shared bits ---------- */
   const compass = which => (ST.planBar ? ST.planBar() : '') + (ED.studyPlus && (!ED.part || ED.part('study.compass')) ? ED.studyPlus.compass(which) : '');   // 1.26.17.4: the plans, one click to switch   // 1.22: today's card (js/studyplus.js)
   const menuBtn = '<button type="button" class="btn small" data-act="study-menu" aria-haspopup="menu">' + ED.icon('book') + 'Plan ' + ED.icon('chevD') + '</button>';
+  const FOLD = 'ediary-study-fold';   // { s: { subject id: open? }, t: { topic id: 1 = folded } }
+  let foldMem = null;
+  const folds = () => { const f = foldMem || (foldMem = U.lsGet(FOLD, null) || {}); f.s = f.s || {}; f.t = f.t || {}; return f; };
   const trackChip = (tr, extra) => '<span class="trk" style="--c:' + ST.color(tr) + '"><i class="sw"></i>' + e(ST.short(tr)) + (extra ? '<span class="hint"> · ' + e(extra) + '</span>' : '') + '</span>';
   const tick = s => '<button type="button" class="stick' + (s.done ? ' on' : '') + '" data-act="study-toggle" data-sid="' + e(s.id) + '" aria-pressed="' + !!s.done + '" aria-label="' + (s.done ? 'Done — click to undo' : 'Mark done') + '" title="' + (s.done ? 'Done' : 'Mark done') + '">' + ED.tasksUI.statusIcon(s.done ? 'done' : 'open') + '</button>';
   const bar = (done, total) => '<span class="st-bar' + (total && done >= total ? ' full' : '') + '"><i style="width:' + (total ? Math.min(100, Math.round(done / total * 100)) : 0) + '%"></i></span>';
@@ -317,34 +320,39 @@
           (ED.studyLink && ED.studyLink.hiddenCount() ? '<p class="hint">' + U.plural(ED.studyLink.hiddenCount(), 'exam / interview topic') + ' deleted from Study. <button type="button" class="link-btn" data-act="sl-unhide">Bring them back</button></p>' : '') +
           '<div class="mx-key hint st-lk-key"><span><i class="st-lk-c s0"></i>not started</span><span><i class="st-lk-c s1"></i>learning</span><span><i class="st-lk-c s2"></i>done</span><span><i class="st-lk-c s3"></i>revised / ready</span></div>' + ex + iv + '</section>';
       }
-      const srcs = ST.sources();
+      const srcs = ST.sources(), fold = folds();
       const filed = (tr, name) => srcs.filter(x => (x.trackId === tr.id || !x.trackId) && (low(x.topic) === low(name) || low(x.sub) === low(name))).length;
       const subjects = p.tracks.map(tr => {
         const own = (p.topics || []).filter(t => t.trackId === tr.id);
         const list = ST.topicsFor(tr.id), kidsOf = id => own.filter(o => o.parent === id);
         const isChild = t => own.some(o => o.parent && low(o.name) === low(t) && own.some(y => y.id === o.parent));
         // 1.25.2: a tree of any depth — ＋ adds one level below, ✎ renames, ✕ deletes (with everything under it)
-        const row = (t, lvl) => {
+        // 1.26.17.27: a line with others under it folds; every line can hold a link
+        const row = (t, lvl, anc) => {
           const l = ST.sessions().filter(s => s.trackId === tr.id && ST.hasTopic(s, t));
           const x = ST.stats(l), mine = own.find(o => low(o.name) === low(t)), nf = filed(tr, t), auto = mine && /^tp-(ex|iv)-/.test(mine.id || '');
           const kids = mine ? kidsOf(mine.id) : [];
           const tag = mine && /^tp-ex-/.test(mine.id || '') ? ' <span class="chip st-chip-ex">exam</span>' : mine && /^tp-iv-/.test(mine.id || '') ? ' <span class="chip st-chip-iv">interview</span>' : mine && !mine.auto && !lvl ? ' <span class="chip">added</span>' : '';
           const d = ' data-track="' + e(tr.id) + '" data-name="' + e(t) + '"';
-          return '<li class="st-tn' + (lvl ? ' st-sub' : '') + '" style="--lvl:' + lvl + '"><span class="grow">' + (lvl ? '<span class="st-sub-i" aria-hidden="true">↳</span> ' : '') + e(t) + tag + (kids.length ? ' <span class="hint num">· ' + kids.length + '</span>' : '') + (nf ? ' <span class="hint">· 📚 ' + nf + '</span>' : '') + '</span><span class="hint num">' + (x.n ? x.done + '/' + x.n + ' · ' + h1(x.doneMin) + ' h' : 'no sessions') + '</span>' +
+          const shut = kids.length && fold.t[mine.id], url = mine && ED.addLink.norm(mine.url), arrow = lvl ? '<span class="st-sub-i" aria-hidden="true">↳</span> ' : '';
+          return '<li class="st-tn' + (lvl ? ' st-sub' : '') + '" style="--lvl:' + lvl + '" data-anc="' + e(anc.join(' ')) + '"' + (anc.some(a => fold.t[a]) ? ' hidden' : '') + '><span class="grow">' +
+            (kids.length ? '<button type="button" class="st-fold" data-act="study-topic-fold" data-id="' + e(mine.id) + '" aria-expanded="' + !shut + '" title="Fold or open what is under it">' + ED.icon('chevD') + '<span>' + arrow + e(t) + '</span></button>' : arrow + e(t)) + tag + (kids.length ? ' <span class="hint num">· ' + kids.length + '</span>' : '') + (nf ? ' <span class="hint">· 📚 ' + nf + '</span>' : '') +
+            (url ? ' <a class="st-tp-link" href="' + e(url) + '" target="_blank" rel="noopener noreferrer" title="' + e(url) + '">' + ED.icon('external') + e(ED.addLink.host(url)) + '</a>' : '') + '</span><span class="hint num">' + (x.n ? x.done + '/' + x.n + ' · ' + h1(x.doneMin) + ' h' : 'no sessions') + '</span>' +
             '<button type="button" class="icon-btn sm" data-act="study-topic-add"' + d + ' data-parent="' + e(t) + '" data-pid="' + e(mine ? mine.id : '') + '" aria-label="Add a subtopic under ' + e(t) + '" title="Add a subtopic under it">' + ED.icon('plus') + '</button>' +
+            '<button type="button" class="icon-btn sm' + (url ? ' on' : '') + '" data-act="study-topic-link"' + d + ' aria-label="' + (url ? 'Change the link of ' : 'Add a link to ') + e(t) + '" title="' + (url ? 'Change or remove the link' : 'Add a link (video, notes, web page…)') + '">' + ED.icon('link') + '</button>' +
             (auto ? '<span class="st-tp-sp" title="Rename it in Exam preparation / Interview Prep"></span>' +
               '<button type="button" class="icon-btn sm" data-act="study-topic-del"' + d + ' aria-label="Delete ' + e(t) + ' from Study" title="Delete from Study (it stays in Exam preparation / Interview Prep)">' + ED.icon('x') + '</button>' :
               '<button type="button" class="icon-btn sm" data-act="study-topic-ren"' + d + ' aria-label="Rename ' + e(t) + '" title="Rename">' + ED.icon('pencil') + '</button>' +
               '<button type="button" class="icon-btn sm" data-act="study-topic-del"' + d + ' aria-label="Delete ' + e(t) + '" title="Delete">' + ED.icon('x') + '</button>') + '</li>' +
-            kids.map(k => row(k.name, lvl + 1)).join('');
+            kids.map(k => row(k.name, lvl + 1, anc.concat(mine.id))).join('');
         };
-        const rows = list.filter(t => !isChild(t)).map(t => row(t, 0)).join('');
-        return '<details class="st-tp"' + (list.length <= 14 ? ' open' : '') + '><summary><i class="sx-sw" style="--c:' + e(ST.color(tr)) + '"></i><b>' + e(tr.name) + '</b> <span class="hint num">· ' + U.plural(list.length, 'topic') + '</span>' + (tr.auto === 'link' ? ' <span class="chip">added for your exams / interviews</span>' : '') + '</summary>' + (rows ? '<ul class="st-tplist">' + rows + '</ul>' : '<p class="hint">No topics yet.</p>') +
+        const rows = list.filter(t => !isChild(t)).map(t => row(t, 0, [])).join('');
+        return '<details class="st-tp" data-id="' + e(tr.id) + '"' + ((tr.id in fold.s ? fold.s[tr.id] : list.length <= 14) ? ' open' : '') + '><summary><i class="sx-sw" style="--c:' + e(ST.color(tr)) + '"></i><b>' + e(tr.name) + '</b> <span class="hint num">· ' + U.plural(list.length, 'topic') + '</span>' + (tr.auto === 'link' ? ' <span class="chip">added for your exams / interviews</span>' : '') + '</summary>' + (rows ? '<ul class="st-tplist">' + rows + '</ul>' : '<p class="hint">No topics yet.</p>') +
           '<div class="row-btns st-tp-acts"><button type="button" class="btn small" data-act="study-topic-add" data-track="' + e(tr.id) + '">' + ED.icon('plus') + 'Add a topic</button>' +
           (list.length ? '<button type="button" class="btn small ghost" data-act="study-topic-clear" data-track="' + e(tr.id) + '" title="Delete every topic and subtopic of this subject at once">' + ED.icon('trash') + 'Delete all topics</button>' : '') +
           '<button type="button" class="btn small ghost danger" data-act="study-subj-del" data-track="' + e(tr.id) + '" title="Delete this subject with its topics and its sessions not yet ticked">' + ED.icon('trash') + 'Delete subject…</button></div></details>';
       }).join('');
-      return link + '<h3 class="gh">Topics of each subject</h3><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), ✎ renames and ✕ deletes at every level. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
+      return link + '<h3 class="gh">Topics of each subject</h3><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), 🔗 adds a link to any line, ✎ renames and ✕ deletes at every level. Press the arrow beside a topic to fold or open what is under it. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
     },
     notes(p) {
       return (p.intro ? '<p class="st-intro">' + e(p.intro) + '</p>' : '') +
@@ -588,6 +596,16 @@
   A['study-day'] = el => { st().month = U.firstOfMonth(el.dataset.date); origDay(el); };
 
   /* ---------- the day's study on the Daily Tasks page ---------- */
+  // 1.26.17.27: Topics page — subjects and topics stay folded or open as you left them (on this device)
+  document.addEventListener('toggle', ev => {
+    const d = ev.target; if (!d || !d.classList || !d.classList.contains('st-tp') || !d.dataset.id || !d.isConnected) return;
+    const f = folds(); if (f.s[d.dataset.id] === d.open) return; f.s[d.dataset.id] = d.open; U.lsSet(FOLD, f);
+  }, true);
+  A['study-topic-fold'] = el => {
+    const f = folds(), id = el.dataset.id, ul = el.closest('ul'); if (f.t[id]) delete f.t[id]; else f.t[id] = 1; U.lsSet(FOLD, f);
+    el.setAttribute('aria-expanded', String(!f.t[id]));
+    if (ul) ul.querySelectorAll('li[data-anc]').forEach(li => { li.hidden = li.dataset.anc.split(' ').some(a => a && f.t[a]); });
+  };
   // the "Due from earlier days" list stays open or closed as you left it, also after ticking one
   document.addEventListener('toggle', ev => { const d = ev.target; if (d && d.classList && d.classList.contains('st-due')) ED.state.studyDueOpen = d.open; }, true);
   /* sessions of the last 30 days that were planned and not ticked (newest first) */

@@ -367,3 +367,20 @@ details.st-tp > summary { cursor: pointer; }
 .sx-i { flex-wrap: nowrap; }
 .sx-i .grow { flex: 1 1 auto; }
 @media (max-width: 640px) { .sx-i { flex-wrap: wrap; } .sx-i a { max-width: 160px; } }
+
+/* 1.26.17.27: topics fold, and hold a link */
+.st-tplist li[hidden] { display: none; }
+.st-fold { display: inline-flex; align-items: flex-start; gap: 4px; margin: -3px 0; padding: 3px 4px 3px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
+.st-fold svg { flex: none; width: 1.15em; height: 1.15em; margin-top: .12em; transition: transform .15s; }
+.st-fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.st-tplist .grow { min-width: 0; overflow-wrap: anywhere; }
+.st-tp-link { display: inline-flex; align-items: center; gap: 3px; font-size: .9em; }
+.st-tp-link svg { width: 1em; height: 1em; flex: none; }
+.st-tplist .icon-btn.on { color: var(--accent); }
+@media (max-width: 560px) { .st-tplist li.st-tn { flex-wrap: wrap; row-gap: 0; } .st-tplist li.st-tn > .grow { flex: 1 0 100%; } .st-tplist li.st-tn > .hint.num { margin-right: auto; } }
+.sl-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.sl-list label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 2px; cursor: pointer; }
+.sl-list input { flex: none; margin-top: .25em; }
+.sl-wk { margin-top: 8px; border-bottom: 1px solid var(--rule); }
+.sl-num { display: inline-flex; gap: 6px; align-items: center; }
+.sl-how { margin: 6px 0; padding-left: 20px; }

@@ -215,6 +215,7 @@
         const k = x.trackId + '|' + (x.parent || '') + '|' + key(x.name); if (!key(x.name)) { out.push(x); return; }
         const prev = seen.get(k);
         if (!prev) { seen.set(k, x); out.push(x); return; }
+        if (prev.url && !x.url) x.url = prev.url; else if (x.url && !prev.url) prev.url = x.url;   // the link stays
         if (prev.auto && !x.auto) { out[out.indexOf(prev)] = x; seen.set(k, x); }
         ch = true;
       });

@@ -5,7 +5,7 @@
                 books / lectures [{id, kind, trackId, track, title, use, access, where}] — your reading and course list
                 items [{id, kind (the category), trackId, track, title, by, venue, status, due, where, use}] — papers you write or
                   read, patents you write or read, news, Employment News and your own categories (srcCats [{id, name, icon, mode}])
-                topics [{id, trackId, name}] — extra topics you add, offered in the session editor next to each week's topic
+                topics [{id, trackId, name, parent, url}] — extra topics you add, offered in the session editor next to each week's topic
      sessions : one row per study session (the "Daily Plan" sheet):
                 date, slotNo, slot, kind, trackId, min (planned), topic, sourceId (a book/lecture), source (details),
                 done, doneOn (the day you actually studied it), spent (minutes actually studied; empty = as planned), note */
@@ -1263,8 +1263,9 @@
   ST.addTopic = async (trackId, parentName, parentId) => {
     const p = ST.plan(); const tr = ST.track(trackId); if (!p || !tr) return;
     const pn = parentName || (parentId && (p.topics.find(t => t.id === parentId) || {}).name) || '';
-    const v = await ED.ui.prompt({ title: (pn ? 'New subtopic · ' + pn : 'New topic · ' + tr.name), label: pn ? 'Subtopic of “' + pn + '”' : 'Topic', ok: pn ? 'Add subtopic' : 'Add topic', hint: 'It appears in the Topic list when you add or edit a session of this subject, and books, lectures and papers can be filed under it. Use ＋ on any line to go one level deeper.' });
+    const v = await ED.ui.prompt({ title: (pn ? 'New subtopic · ' + pn : 'New topic · ' + tr.name), label: pn ? 'Subtopic of “' + pn + '”' : 'Topic', ok: pn ? 'Add subtopic' : 'Add topic', hint: 'It appears in the Topic list when you add or edit a session of this subject, and books, lectures and papers can be filed under it. Use ＋ on any line to go one level deeper.<br><b>Or paste a link:</b> an NPTEL course or lecture brings its lecture names and links; any other link brings its title.' });
     if (!v || !v.trim()) return;
+    if (/^https?:/i.test(v.trim()) && ED.addLink.isLink(v)) return ED.studyLect.fromLink(trackId, { id: parentId || '', name: pn }, v);
     if (ST.topicsFor(trackId).some(t => t.toLowerCase() === v.trim().toLowerCase())) { ED.ui.toast('That name is already in this subject’s list'); return; }
     ED.store.checkpoint('Topic');
     let parent = parentId ? p.topics.find(t => t.id === parentId) : null;
@@ -1287,6 +1288,20 @@
     ST.sessions().forEach(s => { if (s.trackId !== trackId) return; let ch = false; if (same(s.topic)) { s.topic = v; ch = true; } if (Array.isArray(s.moreTopics)) s.moreTopics = s.moreTopics.map(t => same(t) ? (ch = true, v) : t); if (ch) s.updatedAt = now; });
     ST.sources().forEach(x => { if (x.trackId && x.trackId !== trackId) return; if (same(x.topic)) x.topic = v; if (same(x.sub)) x.sub = v; });
     ED.store.commit(); ED.ui.undoToast('Renamed to “' + v + '”');
+  };
+  /* 1.26.17.27: a link on any topic or subtopic (kept as url on the topic); an empty box removes it */
+  ST.linkTopic = async (trackId, name) => {
+    const p = ST.plan(); if (!p || !ST.track(trackId)) return;
+    const was = (ST.topicNode(trackId, name) || {}).url || '';
+    const v = await ED.ui.prompt({ title: 'Link · ' + name, label: 'Link', value: was, ok: 'Save link', placeholder: 'https://…', hint: 'Paste the address of a video, notes, a PDF or a web page.' + (was ? ' Empty the box to remove the link.' : '') });
+    if (v == null) return;
+    const url = ED.addLink.norm(v); if (v.trim() && !url) { ED.ui.toast('That does not look like a web link — it should start with https://', { kind: 'err' }); return; }
+    if (url === was) return;
+    ED.store.checkpoint('Topic link');
+    let t = ST.topicNode(trackId, name);
+    if (!t) { t = { id: U.uid('tp'), trackId, name }; p.topics.push(t); }   // a week's topic joins the list to hold its link
+    if (url) t.url = url; else delete t.url;
+    t.updatedAt = Date.now(); ED.store.commit(); ED.ui.undoToast(url ? 'Link saved' : 'Link removed');
   };
   /* delete at any level, with everything under it; sessions keep their time, only lose these topic names */
   ST.deleteTopic = async (trackId, name) => {
@@ -1795,6 +1810,7 @@
   A['study-cat'] = el => ST.editCat(el.dataset.id || null);
   A['study-topic-add'] = el => ST.addTopic(el.dataset.track, el.dataset.parent || null, el.dataset.pid || null);
   A['study-topic-ren'] = el => ST.renameTopic(el.dataset.track, el.dataset.name);
+  A['study-topic-link'] = el => ST.linkTopic(el.dataset.track, el.dataset.name);
   A['study-topic-del'] = el => ST.deleteTopic(el.dataset.track, el.dataset.name);
   A['study-topic-clear'] = el => ST.clearTopics(el.dataset.track);
   A['study-subj-del'] = el => ST.deleteSubjectAsk(el.dataset.track);

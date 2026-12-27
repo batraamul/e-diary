@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.26';   // 1.26.17.26: Travel & Tour: What to carry can be printed
+const VERSION = 'e-diary-1.26.17.27';   // 1.26.17.27: Study topics fold, and every topic can hold a link, NPTEL lectures from one link
 const ASSETS = [
   './',
   './index.html',
@@ -91,6 +91,7 @@ const ASSETS = [
   './js/medcards.js',
   './js/watchlist.js',
   './js/studyplus.js',
+  './js/studylect.js',
   './js/visibility.js',
   './js/marketvals.js',
   './js/voiceexp.js',

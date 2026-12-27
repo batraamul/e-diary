@@ -774,6 +774,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.26 (sw `e-diary-1.26.17.26`)** — `js/lists.js`: `LI.tripHTML(t)` builds the printed packing list, `ls-print` prints it from a hidden frame (as Ideal Day does).
 
+**1.26.17.27 (sw `e-diary-1.26.17.27`)** — `plan.topics[].url` holds a topic's link (`ST.linkTopic`, action `study-topic-link`, cleaned by `ED.addLink.norm`); `study-topic-fold` folds a topic's tree without a re-render; open / folded state is per device in localStorage `ediary-study-fold`. New `js/studylect.js`: a link typed into ＋ → `ED.studyLect.fromLink`; NPTEL pages are read through Jina Reader (HTML) then Microlink, `parse()` takes the page's `astro-island` props or its lesson links, `put()` adds or fills in links, and a pasted list is the fallback.
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.
