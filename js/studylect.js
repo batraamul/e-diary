@@ -63,26 +63,60 @@
     const h = (d.querySelector('meta[property="og:title"]') || { content: '' }).content;
     return { title: clean(h || d.title), nested: true, list: raw };
   };
-  /* Simplilearn: the public page is found from the course's name in the link, among the course pages of their site map (Dec 2026).
-     null = not Simplilearn; { none: true } = no public page with that name */
-  const SLP = 'advanced-certified-scrum-master-a-csm-certification-training advanced-project-management-course agentic-ai-business-strategy-adoption-course agentic-ai-course-for-leaders agentic-ai-course-training agentic-ai-engineering-certificate-course agile-and-scrum/acspo-certification-training agile-and-scrum/certified-scrum-developer-training agile-and-scrum/csm-certification-training agile-and-scrum/cspo-certification-training agile-and-scrum/pmi-acp-certification-training agile-and-scrum/safe-agilist-certification-training agile-and-scrum/safe-rte-certification-training agile-project-management-course ai-accelerator-program ai-business-strategy-course ai-cloud-computing-and-devops-course ai-cybersecurity-course ai-data-analytics-program ai-digital-marketing-course ai-engineer-course ai-for-hr-operations-course ai-for-sales-negotiation-course ai-for-talent-acquisition-course ai-in-education-course ai-in-finance-leadership-program ai-in-hr-course ai-in-manufacutring-course ai-market-intelligence-sales-prospecting-course ai-powered-data-analytics-course ai-powered-retail-operations-supply-chain-course ai-software-engineering-program ai-strategy-leadership-transformation-course ai-tool-landscape-course angular-certification-training-course ansible-certification-training applied-ai-course applied-genai-agentic-ai-specialization applied-generative-ai-course automation-testing-masters-program-certification-training-course aws-big-data-certification-training-course aws-cloud-architect-certification-training-course aws-cloud-practitioner-essentials aws-technical-essentials azure-cloud-architect-certification-training-course azure-data-engineering-certification-course azure-data-factory-incremental-data-pipeline-course azure-devops-solutions-expert-masters-program azure-log-analytics-centralized-log-monitoring-course azure-sql-database-architecture-course become-our-trainer big-data-and-analytics/data-scientist-certification-sas-r-excel-training big-data-and-analytics/machine-learning-certification-training-course big-data-and-analytics/python-for-data-science-training bootcamps/software-engineering building-high-performance-teams-mastering-team-dynamics-for-optimal-results business-analyst-certification-training-course business-analytics-course business-economics-course business-process-optimization-automation-course business-productivity-tools/microsoft-excel-2013-certification-training-online-bundle business-productivity-tools/ms-office-for-mac-iwork-2013-ibooks-certification-training-bundle certified-kubernetes-administrator-training change-management-crash-course-change-management-101 chatgpt-prompt-course cissp-row claude-ai-literacy-course cloud-computing-devops-certification cloud-computing/aws-developer-certification-training cloud-computing/aws-solution-architect-associate-training cloud-computing/aws-sysops-certification-training cloud-solutions-architect-masters-program-training comptia-security-plus-certification-training corporate-training corporate-training/skillup-plus-learning-platform course-on-hugging-face-transformers cti-course cyber-security-expert-master-program-training-course cyber-security/ceh-certification cyber-security/cisa-certification-training cyber-security/cism-certification-training cyber-security/cissp-certification-training cyber-security/cobit-certification-training data-analyst-certification-course data-science-and-artificial-intelligence-masters-program deep-learning-course-with-tensorflow-training devops-engineer-masters-program-certification-training devsecops-course digital-marketing/conversion-optimization-certification-training digital-marketing/kpi-analysis-and-techniques-training digital-marketing/pay-per-click-ppc-certification-training digital-marketing/ppc-specialist-masters-program-training digital-marketing/seo-specialist-masters-program-training digital-marketing/smac-new-age-professional-certification-training-bundle digital-marketing/social-media-certification-training digital-marketing/social-media-specialist-masters-program-training digital-marketing/social-media-viral-marketing-training digital-supply-chain-management-certification docker-certified-associate-dca-certification-training-course dot-net-programming-certification-training-course executive-program/building-ai-ready-organizations-governance-work-competencies finance-management/complete-financial-modeling-career-advancement-certification-training-bundle free-ai-project-management-course free-aiops-course free-azure-data-factory-databricks-course free-azure-runbooks-course free-azure-virtual-network-course free-claude-ai-course free-crtifical-thinking-course free-dpdp-act-course free-forward-deployed-engineer-course free-generative-ai-for-beginners-course free-gmail-workspace-course free-google-colab-course free-graphql-course free-order-management-database-design-course free-postgresql-course-minimart free-python-interview-prep-course free-rag-course-for-beginners free-reinforcement-course free-risk-and-project-management-course full-stack-developer-course-mern-certification-training full-stack-web-development-ai-course gen-ai-agentic-ai-certificate-course genai-fine-tuning-course general-management-certification-training-course generative-ai-fundamentals-course generative-ai-in-finance-course generative-ai-ml-intelligent-control-systems-course geni-ai-supply-chain-course government-training-courses how-salesforce-certification-can-change-your-career-webinar iiitb-cloud-computing-and-devops-course iim-kozhikode-ai-decision-making-executive-course iim-kozhikode-ai-product-development-certification iit-bombay-epgd-digital-governance-course iit-bombay-epgd-in-integrated-circuit-design-course iitk-professional-certificate-course-ai-machine-learning iitm-ai-data-analytics-program it-service-management/itil-foundation-training it-service-management/togaf-certification-program-training itil-specialist-certification-training itil-specialist-drive-stakeholder-value-certification-course itil-specialist-high-velocity-it-course itil-strategist-certification-training-course jenkins-certification-training-course kanban-system-design-kmp1-certification-training large-language-model-certificate-program lean-six-sigma-expert-masters-program managing-difficult-conversation-course master-in-digital-marketing mastering-workplace-empathy microsoft-applied-ai-course microsoft-azure-administrator-associate-certification-training-course microsoft-azure-architect-design-certification-training-course microsoft-azure-developer-associate-certification-training-course microsoft-azure-fundamentals-az-900-certification microsoft-azure-security-certification-az-500 microsoft-certified-devops-engineer-expert mobile-and-software-development/java-javaee-soa-development-training mobile-and-software-development/java-javase-javaee-hibernate-spring-development-training mobile-and-software-development/python-development-training natural-language-processing-training-course node-js-certification-training oxford-certification-business-analytics-and-ai-programme oxford-certification-in-organising-for-ai oxford-certification-strategic-analysis-and-ai-decision-making oxford-cyber-resilience-certification-course oxford-leadership-with-ai-programme pcp-lean-six-sigma-certification-training-course pcp-project-management-certification-training-course penetration-testing-course personal-grooming-essentials pgp-advanced-executive-program-in-cyber-security platform-engineer-course plutustestcourseupdatecheck plutustestcourseupdatecheck1 pmp-accelerated-program pmp-certification-prep-course pmp-exam-prep-training pmp-plus-bundle-masters-program pmp-renewal-pack-to-earn-pdus-masters-program power-bi-certification-training-course problem-solving-essentials product-management-certification-training-course product-management-training-course-online professional-aiml-program professional-certificate-in-ai-powered-business-analysis professional-digital-marketing-program professional-scrum-master-2-psm-ii-certification professional-scrum-master-psm-certification-training-course professional-scrum-product-owner-pspo-certification-training-course program-in-business-analytics-and-ai-for-managers project-management/cbap-preparatory-course-training project-management/ccba-certification-training project-management/pmi-rmp-training project-management/pmp-certification-training project-management/prince2-foundation-and-practitioner-certification-training puppet-certification-training pyspark-certification-training-course quality-management/lean-six-sigma-black-belt-training quality-management/lean-six-sigma-green-belt-training react-design-patterns-course react-js-certification-training-course react-state-management-course resilient-api-layer-building-course safe-product-owner-product-manager-popm-certification-training safe-scrum-master-ssm-certification-training salesforce-training senior-leadership-program-in-general-management-sp-jain-global smart-portfolio-building-course strategic-project-management-course tableau-training-and-data-visualization-course ucsb-applied-generative-ai-course ucsb-pace-professional-aiml-program ui-ux-certification-training-course ui-ux-design-training-course virginia-tech-cybersecurity-training-program vt-applied-generative-ai-specialization workplace-empathy-and-listening-skills-course';
-  const words = s => new Set(low(s).replace(/\+/g, ' plus ').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w && !/^(courses?|trainings?|certifications?|certified|program|online|free|the|and|of|in|an?|to|for|with|\d+|[a-z]+\d+)$/.test(w)));
-  SL.slPage = title => { const T = words(title); let best = '', top = 0; SLP.split(' ').forEach(s => { const S = words(s.split('/').pop()), n = Array.from(S).filter(w => T.has(w)).length, v = n / (S.size + T.size - n || 1); if (v > top) { top = v; best = s; } }); return top >= .6 ? best : ''; };
-  SL.simpli = s => {
-    let u; try { u = new URL(s); } catch (err) { return null; } if (!/(^|\.)simplilearn\.com$/i.test(u.hostname)) return null;
-    const lms = /^lms\./i.test(u.hostname), seg = u.pathname.split('/').filter(Boolean); let title = '', slug = seg.join('/');
-    if (lms) { if (seg[0] !== 'courses' || !seg[2]) return { none: true }; try { title = decodeURIComponent(seg[2]); } catch (err) { title = seg[2]; } slug = SL.slPage(title); }
-    if (!slug || (!lms && SLP.split(' ').indexOf(slug) < 0)) return lms ? { none: true } : null;
-    return { school: 'https://www.simplilearn.com', course: 'sl-' + slug, lesson: '', page: 'https://www.simplilearn.com/' + slug, title, lms };
+  /* Simplilearn: the public page is found from the course's name in the link, in the index js/simplidata.js. Many courses have no page of
+     their own but are one part of a program's page (np.mod is that part). null = not Simplilearn; { none: true } = no public page */
+  const words = s => new Set(low(s).replace(/\+/g, ' plus ').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w && !/^(courses?|trainings?|certifications?|certificate|certified|program|online|free|the|and|of|in|an?|to|for|with|\d+|[a-z]+\d+)$/.test(w)));
+  const flat = s => low(s).replace(/[^a-z0-9]+/g, ' ').trim();
+  let idx = null;
+  const index = async () => {
+    if (idx) return idx;
+    if (!ED.simplidata) await new Promise(ok => { const x = document.createElement('script'); x.src = 'js/simplidata.js'; x.onload = x.onerror = () => { x.remove(); ok(); }; document.head.appendChild(x); });
+    if (!ED.simplidata) return [];
+    return (idx = ED.simplidata.split('\n').map(l => { const p = l.split('|'); return { slug: p[0], kind: p[1], name: p[2], mods: p.slice(3) }; }));
   };
-  SL.parseSimpli = html => {
+  SL.slPage = async title => {
+    const T = words(title), F = flat(title); let best = null, top = 0;
+    if (!T.size) return null;
+    (await index()).forEach(p => [p.name, p.slug.split('/').pop().replace(/-/g, ' ')].concat(p.mods).forEach((nm, i) => {
+      const S = words(nm), n = Array.from(S).filter(w => T.has(w)).length, v = flat(nm) === F ? 2 : n / (S.size + T.size - n || 1);
+      if (v > top) { top = v; best = { slug: p.slug, kind: p.kind, name: i > 1 ? nm : p.name, mod: i > 1 ? nm : '' }; }
+    }));
+    return top >= .6 ? best : null;
+  };
+  SL.simpli = async s => {
+    let u; try { u = new URL(s); } catch (err) { return null; } if (!/(^|\.)simplilearn\.com$/i.test(u.hostname)) return null;
+    const lms = /^lms\./i.test(u.hostname), seg = u.pathname.split('/').filter(Boolean); let title = '', hit = null;
+    if (lms) {
+      if (seg[0] !== 'courses' || !seg[2]) return { none: true };
+      try { title = decodeURIComponent(seg[2]); } catch (err) { title = seg[2]; }
+      if (!/\s/.test(title)) title = title.replace(/[-_+]+/g, ' ').trim();
+      hit = await SL.slPage(title); if (!hit) return { none: true };
+      if (hit.mod && flat(hit.mod) === flat(title)) title = hit.mod;      // with its own hyphens and colons
+    } else { const p = (await index()).find(x => x.slug === seg.join('/')); if (!p) return null; hit = { slug: p.slug, kind: p.kind, mod: '' }; title = p.name; }
+    return { school: 'https://www.simplilearn.com', course: 'sl-' + hit.slug + (hit.mod ? '#' + low(hit.mod) : ''), lesson: '', page: 'https://www.simplilearn.com/' + hit.slug, title, lms, kind: hit.kind, mod: hit.mod, prog: hit.mod ? ((await index()).find(x => x.slug === hit.slug) || {}).name : '' };
+  };
+  SL.parseSimpli = (html, np) => {
+    np = np || {};
     const d = new DOMParser().parseFromString(String(html || ''), 'text/html'), l = [], seen = new Map(), uq = n => { const k = low(n), c = (seen.get(k) || 0) + 1; seen.set(k, c); return c > 1 ? n + ' (' + c + ')' : n; };
-    let sec = '', chap = null, title = ''; const add = (s, t) => l.push({ sec: s, title: uq(t), type: '', min: 0, url: '' }), end = () => { if (chap && !chap.n) add(sec, chap.t); chap = null; };   // a chapter with no lessons is a line itself
-    d.querySelectorAll('#curriculum_content_child .pg-text-h3, #curriculum_content_child .pg-text-h4, #curriculum_content_child .pg-text-h5').forEach(x => {
-      const t = clean(x.textContent); if (!t) return;
-      if (x.classList.contains('pg-text-h3')) { end(); sec = uq(t); title = title || t; } else if (x.classList.contains('pg-text-h4')) { end(); chap = { t: uq(t), n: 0 }; } else { if (chap) chap.n++; add(chap ? chap.t : sec, t); }
-    }); end();
-    l.forEach((x, i) => { x.n = i + 1; x.week = x.sec; }); return { title, nested: true, list: l };
+    const add = (s, t, m) => { if (t) l.push({ sec: s, title: uq(t), type: '', min: m || 0, url: '' }); }, is = x => !np.mod || low(x) === low(np.mod);
+    const root = d.querySelector('#p_1, #curriculum_content_child');
+    if (root) {            // sections (h3) → chapters (h4) → lessons (h5); newer pages have the level in a class
+      const secs = []; let S = null, C = null; const lv = x => /pg-text-h([345])/.test(x.className) ? +RegExp.$1 : +x.tagName[1];
+      root.querySelectorAll('h3, h4, h5, .pg-text-h3, .pg-text-h4, .pg-text-h5').forEach(x => {
+        const t = clean(x.textContent), k = lv(x); if (!t) return; const sb = x.nextElementSibling, q = sb && sb.classList.contains('time') ? sb.textContent.trim().split(':').map(Number) : [], mn = q.length > 1 ? Math.max(1, Math.round(q.reduce((a, b) => a * 60 + b, 0) / 60)) : 0;
+        if (k === 3) { secs.push(S = { t, c: [] }); C = null; return; }
+        if (!S) secs.push(S = { t: '', c: [] });
+        if (k === 4) S.c.push(C = { t, m: mn, l: [] }); else (C || (S.c.push(C = { t: '', l: [] }), C)).l.push({ t, m: mn });
+      });
+      const use = secs.filter(x => is(x.t));
+      use.forEach(s => { const sn = use.length > 1 && s.t ? uq(s.t) : ''; s.c.forEach(c => { if (!c.l.length || (c.l.length === 1 && c.t)) add(sn, c.t, c.m || (c.l[0] || {}).m); else { const cn = c.t ? uq(c.t) : sn; c.l.forEach(y => add(cn, y.t, y.m)); } }); });
+    } else {               // a program: its courses, each with a list of topics
+      d.querySelectorAll('.course-programs').forEach(x => {
+        const t = clean(x.dataset.name || x.textContent), b = x.nextElementSibling; if (!is(t) || !b) return; const li = Array.from(b.querySelectorAll('li')), sn = np.mod || !li.length ? '' : uq(t);
+        li.forEach(y => { const c = y.cloneNode(true); c.querySelectorAll('ul, ol').forEach(z => z.remove()); add(sn, clean(c.textContent)); }); if (!li.length && !np.mod) add('', t);
+      });
+    }
+    l.forEach((x, i) => { x.n = i + 1; x.week = x.sec; }); return { title: np.title || '', nested: true, list: l };
   };
   /* any other list copied with its links */
   SL.anchors = html => { const d = new DOMParser().parseFromString(String(html || ''), 'text/html'), l = []; d.querySelectorAll('a[href]').forEach(a => { const u = AL().norm(a.getAttribute('href')), t = clean(a.textContent); if (u && t.length > 3) l.push({ id: u, title: t, url: u, week: '' }); }); return finish('', l.length > 1 ? l : []); };
@@ -90,14 +124,19 @@
   SL.lines = t => finish('', String(t || '').split(/\r?\n/).map(x => x.trim()).filter(x => x.length > 3 && !/^(week|module|unit|assignment)\s*\d*$/i.test(x) && !/^[\d:.\s]+$/.test(x)).map(x => ({ id: '', title: x.replace(/^\d+\s*[.):-](?!\d)\s*/, ''), url: '', week: '' })));
 
   const get = async (url, opt) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 25000); try { const r = await fetch(url, Object.assign({ signal: c.signal }, opt)); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); } };
-  const mem = {};
+  const mem = {}, pages = {};      // pages: a program's page is read once for all the courses in it
   SL.read = async np => {
     if (mem[np.course]) return mem[np.course];
     const gr = !!np.school, ml = 'https://api.microlink.io/?url=', tail = '&data.l.attr.t.type=text';
     const sl = np.page && np.course.indexOf('sl-') === 0, page = sl ? np.page : gr ? np.school + '/courses/x-' + np.course : NP + '/courses/' + np.course + (np.lesson ? '/lesson/' + np.lesson : '');
+    const keep = h => { const l = SL.parseSimpli(h, np); if (l.list.length) pages[page] = h; return l; };
     const ways = [
-      async () => { const j = await get('https://r.jina.ai/' + page, { headers: { Accept: 'application/json', 'X-Return-Format': 'html' } }), d = j.data || {}; return (sl ? SL.parseSimpli : gr ? SL.parseGraphy : SL.parse)(d.html || d.content || ''); },
-      sl ? async () => { const j = await get(ml + encodeURIComponent(page) + '&data.l.selectorAll=' + encodeURIComponent('#curriculum_content_child div[class*="pg-text-h"]') + tail + '&data.l.attr.c.attr=class'), d = j.data || {}; return SL.parseSimpli('<div id="curriculum_content_child">' + (d.l || []).map(x => '<div class="' + e(x.c) + '">' + (x.t || '') + '</div>').join('') + '</div>'); } :
+      sl && pages[page] ? async () => SL.parseSimpli(pages[page], np) : null,
+      async () => { const j = await get('https://r.jina.ai/' + page, { headers: { Accept: 'application/json', 'X-Return-Format': 'html' } }), d = j.data || {}; const h = d.html || d.content || ''; return sl ? keep(h) : (gr ? SL.parseGraphy : SL.parse)(h); },
+      sl ? async () => {
+        const j = await get(ml + encodeURIComponent(page) + '&data.l.attr=html&data.l.selector=' + encodeURIComponent(np.kind === 'H' ? '#p_1' : '#p-container')), v = String((j.data || {}).l || '');
+        return keep(np.kind === 'H' ? '<ul id="p_1">' + v + '</ul>' : v);
+      } :
       gr ? async () => { const j = await get(ml + encodeURIComponent(page) + '&data.l.selectorAll=' + encodeURIComponent('.courseContents tr') + tail), d = j.data || {}, l = SL.parseGraphy('<table class="courseContents">' + (d.l || []).map(x => '<tr>' + (x.t || '') + '</tr>').join('') + '</table>'); l.title = clean(d.title); return l; } :
       async () => {
         // t comes as the link's inner HTML; it is only parsed (never put on the page) and read as text
@@ -105,7 +144,7 @@
         const l = SL.parse((d.l || []).map(x => '<a href="' + e(x.h) + '">' + (x.t || '') + '</a>').join('')), t = String(d.title || '').split('·').map(x => x.trim()).filter(x => x && !/^nptel$/i.test(x)).pop(); l.title = clean(t); return l;
       },
     ];
-    for (const w of ways) { try { const r = await w(); if (r.list.length) { if (np.title) r.title = clean(np.title); return (mem[np.course] = r); } } catch (err) { console.warn('[e-diary] lecture list', err); } }
+    for (const w of ways.filter(Boolean)) { try { const r = await w(); if (r.list.length) { if (np.title) r.title = np.title.trim(); return (mem[np.course] = r); } } catch (err) { console.warn('[e-diary] lecture list', err); } }
     return null;
   };
 
@@ -170,7 +209,7 @@
     }).join('');
     ED.ui.modal({
       title: course.title || 'Lectures', cls: 'sl-modal',
-      body: '<p class="hint">' + (nest ? U.plural(course.list.length, 'item') + ' in ' + U.plural(new Set(course.list.map(x => x.sec)).size, 'section') : U.plural(course.list.length, 'lecture')) + '. Tick the ones to add ' + (par || at.name || course.title ? 'under “' + e(par ? par.name : at.name || course.title) + '”' : 'as topics') + (nest ? '; each goes under its own section. The course’s link opens the site, where you sign in as usual.</p>' + (np.lms ? '<p class="hint">Read from <a href="' + e(np.page) + '" target="_blank" rel="noopener noreferrer">Simplilearn’s public page</a> of the course with this name — your own syllabus may differ a little, so have a look before you add.</p>' : '') : '; each keeps its own name' + (course.list.some(x => x.url) ? ' and link' : '') + '.</p>') +
+      body: '<p class="hint">' + (nest ? U.plural(course.list.length, 'item') + (course.list.some(x => x.sec) ? ' in ' + U.plural(new Set(course.list.map(x => x.sec)).size, 'section') : '') : U.plural(course.list.length, 'lecture')) + '. Tick the ones to add ' + (par || at.name || course.title ? 'under “' + e(par ? par.name : at.name || course.title) + '”' : 'as topics') + (nest ? '' + (course.list.some(x => x.sec) ? '; each goes under its own section' : '') + '. The course’s link opens the site, where you sign in as usual.</p>' + (np.lms ? '<p class="hint">Read from <a href="' + e(np.page) + '" target="_blank" rel="noopener noreferrer">Simplilearn’s public page</a> of ' + (np.prog ? 'the program this course is part of, “' + e(np.prog) + '”' : 'the course with this name') + ' — your own syllabus may differ a little, so have a look before you add.' + (np.prog ? ' To add every course of the program at once, paste the address of that page.' : '') + '</p>' : '') : '; each keeps its own name' + (course.list.some(x => x.url) ? ' and link' : '') + '.</p>') +
         '<div class="row-btns"><button type="button" class="btn small" data-x="all">Tick all</button><button type="button" class="btn small ghost" data-x="none">Untick all</button>' + (nest ? (anyV ? '<button type="button" class="btn small ghost" data-x="vid">Videos only</button>' : '') : '<label class="sl-num"><input type="checkbox" data-x="num"' + (course.list.filter(x => /^\d/.test(x.title)).length * 2 > course.list.length ? '' : ' checked') + '> Number them</label>') + '</div><ul class="sl-list">' + rows + '</ul>',
       footer: '<button type="button" class="btn" data-mclose>Cancel</button><button type="button" class="btn primary" data-x="ok">Add</button>', noAutoFocus: true,
       onMount(el, api) {
@@ -217,7 +256,7 @@
   let busy = false;
   /* at: { id, name } of the topic to add under (empty = a topic of the subject) */
   SL.fromLink = async (tr, at, raw) => {
-    if (busy) return; const url = AL().norm(raw), sm = SL.simpli(url), np = SL.nptel(url) || (sm && !sm.none ? sm : null) || (sm ? null : SL.graphy(url)); busy = true;
+    if (busy) return; const url = AL().norm(raw), sm = await SL.simpli(url), np = SL.nptel(url) || (sm && !sm.none ? sm : null) || (sm ? null : SL.graphy(url)); busy = true;
     if (navigator.onLine !== false) ED.ui.toast(np ? 'Reading the lecture list…' : 'Reading the link…');
     try {
       if (np) { const c = await SL.read(np); if (c) choose(tr, at, c, np, url); else byHand(tr, at, url, np); return; }

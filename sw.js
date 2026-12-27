@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.31';   // 1.26.17.31: Simplilearn courses from their link
+const VERSION = 'e-diary-1.26.17.32';   // 1.26.17.32: Simplilearn courses that are part of a program, and free courses
 const ASSETS = [
   './',
   './index.html',
@@ -92,6 +92,7 @@ const ASSETS = [
   './js/watchlist.js',
   './js/studyplus.js',
   './js/studylect.js',
+  './js/simplidata.js',
   './js/visibility.js',
   './js/marketvals.js',
   './js/voiceexp.js',

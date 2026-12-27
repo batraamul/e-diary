@@ -35,6 +35,9 @@ const later = ['forces', 'basant', 'drone3d', 'swarm', 'drones', 'defence', 'sci
 html = html.replace(/(<script>\n\/\* js\/celebrate\.js \*\/[\s\S]*?<\/script>)/, (_, x) => x + later.map(n => '\n<script>\n/* js/' + n + '.js */\n' + fs.readFileSync(path.join(root, 'js', n + '.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>').join(''));
 for (const f of ['hangar', 'hangar2', 'peaks', 'earth', 'datacentre', 'fusion', 'study-desk', 'library', 'boardroom', 'office', 'stairs', 'kailash-night', 'kailash-dawn', 'trinetra-hall', 'tapasya-cave', 'sealed-file', 'open-file']) html = html.replace("'icons/" + f + ".webp'", "'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
 
+// the index of Simplilearn's pages too (js/studylect.js fetches it when it is needed)
+html = html.replace(/(<script>\n\/\* js\/studylect\.js \*\/)/, (_, x) => '<script>\n/* js/simplidata.js */\n' + fs.readFileSync(path.join(root, 'js/simplidata.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>\n' + x);
+
 // the pictures of the celebrations travel inside the page
 for (const f of ['fx', 'forces', 'basant', 'drones', 'defence', 'study', 'shiv']) html = html.replace("src: 'icons/" + f + ".webp'", "src: 'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
 
