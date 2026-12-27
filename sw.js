@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.27';   // 1.26.17.27: Study topics fold, and every topic can hold a link, NPTEL lectures from one link
+const VERSION = 'e-diary-1.26.17.28';   // 1.26.17.28: Study topics and courses can be grouped and moved
 const ASSETS = [
   './',
   './index.html',

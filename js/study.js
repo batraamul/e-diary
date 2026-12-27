@@ -1289,6 +1289,70 @@
     ST.sources().forEach(x => { if (x.trackId && x.trackId !== trackId) return; if (same(x.topic)) x.topic = v; if (same(x.sub)) x.sub = v; });
     ED.store.commit(); ED.ui.undoToast('Renamed to “' + v + '”');
   };
+  /* 1.26.17.28: move topics, each with everything under it (subtopics, lectures, links), under a new group, another topic or
+     back to the top of the subject. Ids and names do not change, so sessions, links and progress stay as they are. */
+  ST.moveTopics = (trackId, names, to) => {      // to: { id } | { name: new group } | { top: true }
+    const p = ST.plan(), now = Date.now(), at = n => { let t = ST.topicNode(trackId, n); if (!t) { t = { id: U.uid('tp'), trackId, name: n }; p.topics.push(t); } return t; };
+    const roots = names.map(at), gone = new Set(); roots.forEach(r => { gone.add(r.id); subtree(trackId, r.id).forEach(k => gone.add(k.id)); });
+    let dest = null;
+    if (to.id) { dest = p.topics.find(t => t.id === to.id); if (!dest || gone.has(dest.id)) return null; }
+    else if (to.name) {
+      const up = roots[0].parent && p.topics.some(t => t.id === roots[0].parent) ? roots[0].parent : null;
+      dest = Object.assign({ id: U.uid('tp'), trackId, name: to.name, updatedAt: now }, up ? { parent: up } : {}); p.topics.push(dest);
+    }
+    roots.forEach(r => { if (dest) r.parent = dest.id; else delete r.parent; r.updatedAt = now; });
+    p.topics = p.topics.filter(t => roots.indexOf(t) < 0).concat(roots);          // they come last in their new place, in the same order
+    // books, lectures and papers are filed as main topic → subtopic: the main topic may be another one now
+    const top = t => { const seen = new Set(); while (t.parent && !seen.has(t.id)) { seen.add(t.id); const u = p.topics.find(x => x.id === t.parent); if (!u) break; t = u; } return t; };
+    ST.sources().forEach(x => {
+      if (x.trackId && x.trackId !== trackId) return; const t = x.sub ? ST.topicNode(trackId, x.sub) : x.topic ? ST.topicNode(trackId, x.topic) : null; if (!t || !gone.has(t.id)) return;
+      const m = top(t); x.topic = m.name; x.sub = m === t ? '' : t.name; x.updatedAt = now;
+    });
+    return dest || true;
+  };
+  let lastMove = '';
+  ST.moveTopicAsk = (trackId, name) => {
+    const p = ST.plan(), tr = ST.track(trackId); if (!p || !tr) return;
+    const own = p.topics.filter(t => t.trackId === trackId), byId = new Map(own.map(t => [t.id, t])), fixed = t => !!t && /^tp-(ex|exs|iv)-/.test(t.id || '');
+    const me = name ? ST.topicNode(trackId, name) : null, up = me && byId.has(me.parent) ? me.parent : null;
+    const topNames = ST.topicsFor(trackId).filter(n => { const t = ST.topicNode(trackId, n); return !t || !byId.has(t.parent); });
+    const sib = (up ? ST.topicKids(trackId, up).map(t => t.name) : topNames).filter(n => !fixed(ST.topicNode(trackId, n)));
+    if (!sib.length) { ED.ui.toast('These topics belong to an exam or interview and are arranged there'); return; }
+    // places to move to: the main topics and every topic that already has others under it
+    const places = [], walk = (t, lvl) => { const k = ST.topicKids(trackId, t.id); if (!lvl || k.length) { places.push([t.id, '\u00a0\u00a0\u00a0'.repeat(lvl) + t.name]); if (lvl < 12) k.forEach(c => walk(c, lvl + 1)); } };
+    topNames.forEach(n => { const t = ST.topicNode(trackId, n); if (t) walk(t, 0); });
+    const cnt = n => { const t = ST.topicNode(trackId, n); return t ? subtree(trackId, t.id).length : 0; };
+    const def = places.some(x => x[0] === lastMove) && !(me && (me.id === lastMove || me.parent === lastMove)) ? lastMove : '+';
+    ED.ui.modal({
+      title: name ? 'Move · ' + name : 'Group topics · ' + tr.name, cls: 'sl-modal',
+      body: '<label class="lbl" for="mt-to">Move to</label><select id="mt-to" class="field"><option value="+"' + (def === '+' ? ' selected' : '') + '>＋ A new group…</option>' + (up ? '<option value="^">Main list of ' + e(tr.name) + '</option>' : '') +
+        '<optgroup label="Under a topic">' + places.map(x => '<option value="' + e(x[0]) + '"' + (x[0] === def ? ' selected' : '') + '>' + e(x[1]) + '</option>').join('') + '</optgroup></select>' +
+        '<div data-x="new"><label class="lbl" for="mt-name">Name of the group</label><input id="mt-name" class="field" placeholder="e.g. Drones" autocomplete="off"></div>' +
+        '<p class="lbl" style="margin-top:12px">What to move</p><p class="hint">Each goes with everything under it — lectures and links too.</p><ul class="sl-list">' +
+        sib.map((n, i) => { const c = cnt(n); return '<li><label><input type="checkbox" data-i="' + i + '"' + (name && lowT(n) === lowT(name) ? ' checked' : '') + '><span>' + e(n) + (c ? ' <span class="hint num">· ' + c + '</span>' : '') + '</span></label></li>'; }).join('') + '</ul>',
+      footer: '<button type="button" class="btn" data-mclose>Cancel</button><button type="button" class="btn primary" data-x="ok">Move</button>', noAutoFocus: true,
+      onMount(el, api) {
+        const to = el.querySelector('#mt-to'), nm = el.querySelector('#mt-name'), ok = el.querySelector('[data-x="ok"]'), bx = Array.from(el.querySelectorAll('input[data-i]')), pick = () => bx.filter(b => b.checked).map(b => sib[+b.dataset.i]);
+        const upd = () => { el.querySelector('[data-x="new"]').hidden = to.value !== '+'; const n = pick().length; ok.disabled = !n; ok.textContent = n > 1 ? 'Move ' + n : 'Move'; }; upd();
+        el.addEventListener('change', upd);
+        const go = () => {
+          const l = pick(); if (!l.length) return;
+          const inside = id => l.some(n => { const t = ST.topicNode(trackId, n); return t && (t.id === id || subtree(trackId, t.id).some(k => k.id === id)); });
+          let dst = to.value === '^' ? { top: true } : { id: to.value };
+          if (to.value === '+') {
+            const v = nm.value.trim(); if (!v) { ED.ui.toast('Type a name for the group'); nm.focus(); return; }
+            const old = ST.topicNode(trackId, v); if (!old && ST.topicsFor(trackId).some(n => lowT(n) === lowT(v))) { ED.ui.toast('That name is already used in this subject — choose another'); nm.focus(); return; }
+            dst = old ? { id: old.id } : { name: v };
+          }
+          if (dst.id && inside(dst.id)) { ED.ui.toast('A topic cannot go under itself — choose another place, or untick it'); return; }
+          ED.store.checkpoint('Move topics'); const r = ST.moveTopics(trackId, l, dst); if (!r) return;
+          if (r.id) { lastMove = r.id; if (ST.unfoldTopic) ST.unfoldTopic(r.id); }
+          ED.store.commit(); api.close(); ED.ui.undoToast((l.length > 1 ? U.plural(l.length, 'topic') : '“' + l[0] + '”') + ' moved ' + (r.id ? 'under “' + r.name + '”' : 'to the main list'));
+        };
+        ok.addEventListener('click', go); nm.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+      },
+    });
+  };
   /* 1.26.17.27: a link on any topic or subtopic (kept as url on the topic); an empty box removes it */
   ST.linkTopic = async (trackId, name) => {
     const p = ST.plan(); if (!p || !ST.track(trackId)) return;
@@ -1810,6 +1874,7 @@
   A['study-cat'] = el => ST.editCat(el.dataset.id || null);
   A['study-topic-add'] = el => ST.addTopic(el.dataset.track, el.dataset.parent || null, el.dataset.pid || null);
   A['study-topic-ren'] = el => ST.renameTopic(el.dataset.track, el.dataset.name);
+  A['study-topic-move'] = el => ST.moveTopicAsk(el.dataset.track, el.dataset.name || '');
   A['study-topic-link'] = el => ST.linkTopic(el.dataset.track, el.dataset.name);
   A['study-topic-del'] = el => ST.deleteTopic(el.dataset.track, el.dataset.name);
   A['study-topic-clear'] = el => ST.clearTopics(el.dataset.track);

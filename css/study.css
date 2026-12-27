@@ -384,3 +384,5 @@ details.st-tp > summary { cursor: pointer; }
 .sl-wk { margin-top: 8px; border-bottom: 1px solid var(--rule); }
 .sl-num { display: inline-flex; gap: 6px; align-items: center; }
 .sl-how { margin: 6px 0; padding-left: 20px; }
+.sl-modal [hidden] { display: none; }
+.st-tplist li.st-tn { gap: 6px; }

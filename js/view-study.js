@@ -340,8 +340,9 @@
             (url ? ' <a class="st-tp-link" href="' + e(url) + '" target="_blank" rel="noopener noreferrer" title="' + e(url) + '">' + ED.icon('external') + e(ED.addLink.host(url)) + '</a>' : '') + '</span><span class="hint num">' + (x.n ? x.done + '/' + x.n + ' · ' + h1(x.doneMin) + ' h' : 'no sessions') + '</span>' +
             '<button type="button" class="icon-btn sm" data-act="study-topic-add"' + d + ' data-parent="' + e(t) + '" data-pid="' + e(mine ? mine.id : '') + '" aria-label="Add a subtopic under ' + e(t) + '" title="Add a subtopic under it">' + ED.icon('plus') + '</button>' +
             '<button type="button" class="icon-btn sm' + (url ? ' on' : '') + '" data-act="study-topic-link"' + d + ' aria-label="' + (url ? 'Change the link of ' : 'Add a link to ') + e(t) + '" title="' + (url ? 'Change or remove the link' : 'Add a link (video, notes, web page…)') + '">' + ED.icon('link') + '</button>' +
-            (auto ? '<span class="st-tp-sp" title="Rename it in Exam preparation / Interview Prep"></span>' +
+            (auto ? '<span class="st-tp-sp"></span><span class="st-tp-sp" title="Rename it in Exam preparation / Interview Prep"></span>' +
               '<button type="button" class="icon-btn sm" data-act="study-topic-del"' + d + ' aria-label="Delete ' + e(t) + ' from Study" title="Delete from Study (it stays in Exam preparation / Interview Prep)">' + ED.icon('x') + '</button>' :
+              '<button type="button" class="icon-btn sm" data-act="study-topic-move"' + d + ' aria-label="Move ' + e(t) + '" title="Move it, with everything under it, into a group or another topic">' + ED.icon('moveTo') + '</button>' +
               '<button type="button" class="icon-btn sm" data-act="study-topic-ren"' + d + ' aria-label="Rename ' + e(t) + '" title="Rename">' + ED.icon('pencil') + '</button>' +
               '<button type="button" class="icon-btn sm" data-act="study-topic-del"' + d + ' aria-label="Delete ' + e(t) + '" title="Delete">' + ED.icon('x') + '</button>') + '</li>' +
             kids.map(k => row(k.name, lvl + 1, anc.concat(mine.id))).join('');
@@ -349,10 +350,11 @@
         const rows = list.filter(t => !isChild(t)).map(t => row(t, 0, [])).join('');
         return '<details class="st-tp" data-id="' + e(tr.id) + '"' + ((tr.id in fold.s ? fold.s[tr.id] : list.length <= 14) ? ' open' : '') + '><summary><i class="sx-sw" style="--c:' + e(ST.color(tr)) + '"></i><b>' + e(tr.name) + '</b> <span class="hint num">· ' + U.plural(list.length, 'topic') + '</span>' + (tr.auto === 'link' ? ' <span class="chip">added for your exams / interviews</span>' : '') + '</summary>' + (rows ? '<ul class="st-tplist">' + rows + '</ul>' : '<p class="hint">No topics yet.</p>') +
           '<div class="row-btns st-tp-acts"><button type="button" class="btn small" data-act="study-topic-add" data-track="' + e(tr.id) + '">' + ED.icon('plus') + 'Add a topic</button>' +
+          (list.length > 1 ? '<button type="button" class="btn small" data-act="study-topic-move" data-track="' + e(tr.id) + '" title="Put several topics or courses under one heading">' + ED.icon('moveTo') + 'Group topics…</button>' : '') +
           (list.length ? '<button type="button" class="btn small ghost" data-act="study-topic-clear" data-track="' + e(tr.id) + '" title="Delete every topic and subtopic of this subject at once">' + ED.icon('trash') + 'Delete all topics</button>' : '') +
           '<button type="button" class="btn small ghost danger" data-act="study-subj-del" data-track="' + e(tr.id) + '" title="Delete this subject with its topics and its sessions not yet ticked">' + ED.icon('trash') + 'Delete subject…</button></div></details>';
       }).join('');
-      return link + '<h3 class="gh">Topics of each subject</h3><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), 🔗 adds a link to any line, ✎ renames and ✕ deletes at every level. Press the arrow beside a topic to fold or open what is under it. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
+      return link + '<h3 class="gh">Topics of each subject</h3><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), 🔗 adds a link to any line, the folder moves it with everything under it (into a new group or another topic), ✎ renames and ✕ deletes at every level. Press the arrow beside a topic to fold or open what is under it. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
     },
     notes(p) {
       return (p.intro ? '<p class="st-intro">' + e(p.intro) + '</p>' : '') +
@@ -601,6 +603,7 @@
     const d = ev.target; if (!d || !d.classList || !d.classList.contains('st-tp') || !d.dataset.id || !d.isConnected) return;
     const f = folds(); if (f.s[d.dataset.id] === d.open) return; f.s[d.dataset.id] = d.open; U.lsSet(FOLD, f);
   }, true);
+  ST.unfoldTopic = id => { const f = folds(); if (f.t[id]) { delete f.t[id]; U.lsSet(FOLD, f); } };
   A['study-topic-fold'] = el => {
     const f = folds(), id = el.dataset.id, ul = el.closest('ul'); if (f.t[id]) delete f.t[id]; else f.t[id] = 1; U.lsSet(FOLD, f);
     el.setAttribute('aria-expanded', String(!f.t[id]));
