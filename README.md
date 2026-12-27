@@ -695,6 +695,8 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.28:** Study → Topics: the folder button **moves** a topic or course, with all its lectures and links, into a new group (for example *Drones*), another topic, or back to the main list; **Group topics…** does several at once.
 
+**1.26.17.29:** Study → Topics → ＋: the link of a course on a Graphy school (such as KR Network Cloud, `…/s/courses/…/take`) brings its days with their videos and notes, read from the school's public course page — no login or password. For other pages behind a login, copy the list there and paste it.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

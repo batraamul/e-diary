@@ -778,6 +778,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.28 (sw `e-diary-1.26.17.28`)** — `ST.moveTopics(trackId, names, {id}|{name}|{top})` changes only `parent` (ids and names stay) and refiles `topic` / `sub` of books under the new main topic; `ST.moveTopicAsk` is its window (action `study-topic-move`). Exam / interview topics are not movable: studylink.js sets their parent.
 
+**1.26.17.29 (sw `e-diary-1.26.17.29`)** — `js/studylect.js`: `graphy()` recognises Graphy / Spayee addresses, `parseGraphy()` reads `.courseContents` of the public page, `putNested()` adds course → section → item; `topic.src` (`gr:<course>|<section>|<item>`) finds what is already here. Unreadable links open the paste window (`byHand`).
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.

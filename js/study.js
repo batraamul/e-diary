@@ -1263,7 +1263,7 @@
   ST.addTopic = async (trackId, parentName, parentId) => {
     const p = ST.plan(); const tr = ST.track(trackId); if (!p || !tr) return;
     const pn = parentName || (parentId && (p.topics.find(t => t.id === parentId) || {}).name) || '';
-    const v = await ED.ui.prompt({ title: (pn ? 'New subtopic · ' + pn : 'New topic · ' + tr.name), label: pn ? 'Subtopic of “' + pn + '”' : 'Topic', ok: pn ? 'Add subtopic' : 'Add topic', hint: 'It appears in the Topic list when you add or edit a session of this subject, and books, lectures and papers can be filed under it. Use ＋ on any line to go one level deeper.<br><b>Or paste a link:</b> an NPTEL course or lecture brings its lecture names and links; any other link brings its title.' });
+    const v = await ED.ui.prompt({ title: (pn ? 'New subtopic · ' + pn : 'New topic · ' + tr.name), label: pn ? 'Subtopic of “' + pn + '”' : 'Topic', ok: pn ? 'Add subtopic' : 'Add topic', hint: 'It appears in the Topic list when you add or edit a session of this subject, and books, lectures and papers can be filed under it. Use ＋ on any line to go one level deeper.<br><b>Or paste a link:</b> an NPTEL course or lecture, or a course on a Graphy school (such as KR Network Cloud), brings its lecture names; any other link brings its title.' });
     if (!v || !v.trim()) return;
     if (/^https?:/i.test(v.trim()) && ED.addLink.isLink(v)) return ED.studyLect.fromLink(trackId, { id: parentId || '', name: pn }, v);
     if (ST.topicsFor(trackId).some(t => t.toLowerCase() === v.trim().toLowerCase())) { ED.ui.toast('That name is already in this subject’s list'); return; }
