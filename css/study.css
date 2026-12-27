@@ -389,7 +389,7 @@ details.st-tp > summary { cursor: pointer; }
 
 /* 1.26.17.30: status colours of topics and lectures (the word is always there too) */
 .k-0 { --k: var(--ink-3); } .k-d { --k: #2f74c8; } .k-s { --k: #d08a00; } .k-r { --k: #8a4fc7; } .k-c { --k: #2f8f5b; }
-.st-tplist li.st-tn[class*=" k-"] { background: color-mix(in srgb, var(--k) 9%, transparent); box-shadow: inset 3px 0 0 var(--k); }
+.st-tplist li.st-tn[class*=" k-"] { background-color: color-mix(in srgb, var(--k) 9%, transparent); box-shadow: inset 3px 0 0 var(--k); }
 .st-dot { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -4px 1px -4px 2px; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; border-radius: 50%; }
 .st-dot i, .st-stats i, .st-mdot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--k, var(--ink-3)); flex: none; }
 li[class*=" k-"] > .grow > .st-dot i, .st-stats [class*="k-"]:not(.k-0) i, .st-mdot:not(.k-0) { background: var(--k); }
@@ -415,3 +415,29 @@ li[class*=" k-"] > .grow > .st-dot i, .st-stats [class*="k-"]:not(.k-0) i, .st-m
 .st-tplist li.st-drop::before { top: -2px; } .st-tplist li.st-drop-end::after { bottom: -2px; }
 .st-cnt { white-space: nowrap; }
 @media (max-width: 560px) { .st-tplist li.st-tn > .grow { flex: 1 0 calc(100% - 30px); } .st-grip { width: 24px; height: 32px; margin-right: 0; } }
+
+/* 1.26.17.35: Topics as a clear tree — a course is a heading on a band, what is under it is smaller, set in, and joined to it by a line */
+.st-tplist { --in: 26px; font-size: 14px; }
+.st-tplist li.st-tn { position: relative; margin: 0; padding: 6px 4px 6px 0; gap: 4px; font-size: 14px; line-height: 1.35; border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent); }
+.st-tplist li.st-tn:not(.st-sub) { margin-top: 10px; }
+.st-tplist li.st-tn:not(.st-sub).st-has { padding-top: 9px; padding-bottom: 9px; font-size: 15.5px; border: 0; border-radius: 8px; background-color: color-mix(in srgb, var(--ink-3) 14%, transparent); }
+.st-tplist li.st-tn:not(.st-sub).st-has .st-name { font-weight: 700; }
+.st-tplist li.st-tn:not(.st-sub).st-has[class*=" k-"]:not(.k-0) { background-color: color-mix(in srgb, var(--k) 16%, transparent); }
+.st-tplist li.st-tn.st-sub { padding-left: calc(var(--lvl, 1) * var(--in)); font-size: 13.5px;
+  background-image: repeating-linear-gradient(to right, transparent 0 12px, color-mix(in srgb, var(--ink-3) 55%, transparent) 12px 13.5px, transparent 13.5px var(--in)); background-size: calc(var(--lvl, 1) * var(--in)) 100%; background-repeat: no-repeat; }
+.st-tplist li.st-tn.st-sub.st-has .st-name { font-weight: 600; }
+.st-tplist li.st-tn.st-sub:not([style*="--lvl:1"]) { font-size: 12.5px; }
+.st-tplist li.st-tn > .grow { display: flex; align-items: flex-start; gap: 2px; }
+.st-tplist .st-dot { flex: none; margin: -2px 0 0; }
+.st-tplist .st-fold, .st-nofold { flex: none; width: 20px; }
+.st-tplist .st-dot + .st-fold { max-width: none; }
+.st-tplist .st-fold { justify-content: center; margin: 0; padding: 1px 0; }
+.st-tplist .st-fold svg { width: 16px; height: 16px; margin: 0; }
+.st-txt { flex: 1; min-width: 0; padding-top: 1px; overflow-wrap: anywhere; }
+.st-name[data-act] { cursor: pointer; }
+.st-tplist .st-txt .chip { font-size: 10.5px; padding: 0 7px; font-weight: 500; vertical-align: 1px; }
+.st-tplist .st-cnt, .st-tplist .st-ses { font-size: 12px; font-weight: 400; }
+.st-tplist .st-sum { margin: 4px 0 0; }
+.st-tplist li.st-tn .icon-btn.sm:not(.on), .st-tplist .st-grip { opacity: .62; }
+.st-tplist li.st-tn:hover .icon-btn.sm, .st-tplist li.st-tn:hover .st-grip, .st-tplist .icon-btn.sm:focus-visible, .st-tplist .st-grip:focus-visible { opacity: 1; }
+@media (max-width: 560px) { .st-tplist { --in: 18px; } .st-tplist li.st-tn.st-sub { padding-left: calc(min(var(--lvl, 1), 4) * var(--in)); background-size: calc(min(var(--lvl, 1), 4) * var(--in)) 100%; background-image: repeating-linear-gradient(to right, transparent 0 8px, color-mix(in srgb, var(--ink-3) 55%, transparent) 8px 9.5px, transparent 9.5px var(--in)); } .st-tplist li.st-tn > .st-ses { padding-left: 54px; } }

@@ -790,6 +790,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.34 (sw `e-diary-1.26.17.34`)** — topic names stay unique within a subject (everything refers to a topic by name; studylink.js merges equal ones). `topic.label` is the short name shown in the tree when `name` had to be made longer: `ST.newName`, `ST.topicLabel`, `applyName`, `relabel` in study.js.
 
+**1.26.17.35 (sw `e-diary-1.26.17.35`)** — Topics rows: `.grow` is a flex row of `.st-dot`, `.st-fold` / `.st-nofold` and `.st-txt`; `.st-has` marks a line with others under it; the tree lines are a background on `li.st-sub` (`--in` per level).
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.
