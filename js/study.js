@@ -5,7 +5,7 @@
                 books / lectures [{id, kind, trackId, track, title, use, access, where}] — your reading and course list
                 items [{id, kind (the category), trackId, track, title, by, venue, status, due, where, use}] — papers you write or
                   read, patents you write or read, news, Employment News and your own categories (srcCats [{id, name, icon, mode}])
-                topics [{id, trackId, name, parent, url, src, stat}] — extra topics you add, offered in the session editor next to each week's topic
+                topics [{id, trackId, name, parent, url, src, stat, ord, wk}] — extra topics you add, offered in the session editor next to each week's topic
      sessions : one row per study session (the "Daily Plan" sheet):
                 date, slotNo, slot, kind, trackId, min (planned), topic, sourceId (a book/lecture), source (details),
                 done, doneOn (the day you actually studied it), spent (minutes actually studied; empty = as planned), note */
@@ -149,6 +149,7 @@
   /* topics and subtopics of a subject: [{ id, name, parent }] — a subtopic has parent = its topic's id */
   ST.topicTree = trackId => { const l = ((ST.plan() || {}).topics || []).filter(x => x.trackId === trackId); return l.filter(x => !x.parent || !l.some(y => y.id === x.parent)).map(t => ({ t, subs: l.filter(y => y.parent === t.id) })); };
   /* topics offered for a subject: each week's topic in order, then your own list, then any others used */
+  ST.byOrd = l => l.some(x => x.ord != null) ? l.map((x, i) => [x, i]).sort((a, b) => { const p = a[0].ord == null ? Infinity : a[0].ord, q = b[0].ord == null ? Infinity : b[0].ord; return p === q ? a[1] - b[1] : p < q ? -1 : 1; }).map(x => x[0]) : l;   // new ones, without a place yet, come last
   ST.topicsFor = trackId => {
     const p = ST.plan(); if (!p) return [];
     const out = [], seen = new Set();
@@ -156,6 +157,13 @@
     ST.weeks().forEach(w => add(w.themes && w.themes[trackId]));
     (p.topics || []).filter(x => x.trackId === trackId).forEach(x => add(x.name));
     ST.sessions().forEach(s => { if (s.trackId === trackId) ST.topicsOf(s).forEach(add); });
+    // 1.26.17.33: the main topics in the order they were dragged to (the others keep their places)
+    const own = (p.topics || []).filter(x => x.trackId === trackId);
+    if (own.some(x => x.ord != null && !x.parent)) {
+      const by = new Map(own.slice().reverse().map(x => [lowT(x.name), x])), ids = new Set(own.map(x => x.id)), at = [];
+      out.forEach((n, i) => { const x = by.get(lowT(n)); if (!x || !ids.has(x.parent)) at.push(i); });
+      ST.byOrd(at.map(i => ({ n: out[i], ord: (by.get(lowT(out[i])) || {}).ord }))).forEach((x, j) => { out[at[j]] = x.n; });
+    }
     return out;
   };
 
@@ -1258,7 +1266,7 @@
      A name is used once per subject, because sessions, books and the week plan refer to topics by name. */
   const lowT = v => String(v || '').trim().toLowerCase();
   ST.topicNode = (trackId, name) => ((ST.plan() || {}).topics || []).find(t => t.trackId === trackId && lowT(t.name) === lowT(name)) || null;
-  ST.topicKids = (trackId, id) => ((ST.plan() || {}).topics || []).filter(t => t.trackId === trackId && id && t.parent === id);
+  ST.topicKids = (trackId, id) => ST.byOrd(((ST.plan() || {}).topics || []).filter(t => t.trackId === trackId && id && t.parent === id));
   const subtree = (trackId, id) => { const out = []; const go = i => ST.topicKids(trackId, i).forEach(k => { out.push(k); go(k.id); }); go(id); return out; };
   ST.addTopic = async (trackId, parentName, parentId) => {
     const p = ST.plan(); const tr = ST.track(trackId); if (!p || !tr) return;
@@ -1298,6 +1306,12 @@
     (under.length ? under.filter(x => !par.has(x.id) && !/^tp-(ex|exs|iv)-/.test(x.id)) : [t]).forEach(x => { if (ST.topicStat(x) === k) return; if (k) x.stat = k; else delete x.stat; x.updatedAt = now; n++; });
     return n;
   };
+  /* 1.26.17.33: the order of the lines of one level: names in their new order. ord is kept on each topic, so it survives a sync;
+     a week's topic gets an entry of its own to hold it (wk: not one the person added) */
+  ST.orderTopics = (trackId, names) => {
+    const p = ST.plan(), now = Date.now();
+    names.forEach((n, i) => { let t = ST.topicNode(trackId, n); if (!t) { t = { id: U.uid('tp'), trackId, name: n, wk: 1 }; p.topics.push(t); } if (t.ord !== i + 1) { t.ord = i + 1; t.updatedAt = now; } });
+  };
   /* 1.26.17.28: move topics, each with everything under it (subtopics, lectures, links), under a new group, another topic or
      back to the top of the subject. Ids and names do not change, so sessions, links and progress stay as they are. */
   ST.moveTopics = (trackId, names, to) => {      // to: { id } | { name: new group } | { top: true }
@@ -1309,7 +1323,7 @@
       const up = roots[0].parent && p.topics.some(t => t.id === roots[0].parent) ? roots[0].parent : null;
       dest = Object.assign({ id: U.uid('tp'), trackId, name: to.name, updatedAt: now }, up ? { parent: up } : {}); p.topics.push(dest);
     }
-    roots.forEach(r => { if (dest) r.parent = dest.id; else delete r.parent; r.updatedAt = now; });
+    roots.forEach(r => { if (dest) r.parent = dest.id; else delete r.parent; delete r.ord; r.updatedAt = now; });
     p.topics = p.topics.filter(t => roots.indexOf(t) < 0).concat(roots);          // they come last in their new place, in the same order
     // books, lectures and papers are filed as main topic → subtopic: the main topic may be another one now
     const top = t => { const seen = new Set(); while (t.parent && !seen.has(t.id)) { seen.add(t.id); const u = p.topics.find(x => x.id === t.parent); if (!u) break; t = u; } return t; };

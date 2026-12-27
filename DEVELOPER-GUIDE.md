@@ -786,6 +786,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.32 (sw `e-diary-1.26.17.32`)** — the list `SLP` is replaced by `js/simplidata.js` (696 public pages and the courses inside each program; fetched only for a Simplilearn link, inlined by `tools/build.mjs`). `slPage()` and `simpli()` are now async; `np.mod` is the part of a program's page, `np.kind` H (lesson list `#p_1`) or A (program, `.course-programs` + `.prev-info`).
 
+**1.26.17.33 (sw `e-diary-1.26.17.33`)** — `topic.ord` is the place of a topic among its level (`ST.byOrd`, `ST.orderTopics`; without it: last, in list order), `topic.wk` marks an entry made only to hold the place of a week's topic. Pointer-event drag and arrow keys on `.st-grip` in view-study.js.
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.

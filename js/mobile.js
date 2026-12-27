@@ -93,7 +93,7 @@
   let t0 = null;
   document.addEventListener('touchstart', ev => {
     if (!MB.on() || ED.state.tab !== 'daily' || ev.touches.length !== 1) { t0 = null; return; }
-    if (ev.target.closest('input, textarea, select, [contenteditable="true"], .tg-grid, .mframe, #m-nav, .tlist [draggable]')) { t0 = null; return; }
+    if (ev.target.closest('input, textarea, select, [contenteditable="true"], .tg-grid, .mframe, #m-nav, .tlist [draggable], .st-grip')) { t0 = null; return; }
     t0 = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, t: Date.now() };
   }, { passive: true });
   document.addEventListener('touchend', ev => {

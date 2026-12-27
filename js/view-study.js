@@ -325,7 +325,7 @@
       const subjects = p.tracks.map(tr => {
         const own = (p.topics || []).filter(t => t.trackId === tr.id);
         const list = ST.topicsFor(tr.id), ids = new Set(own.map(o => o.id)), kidNames = new Set(own.filter(o => o.parent && ids.has(o.parent)).map(o => low(o.name)));
-        const kidsOf = id => kidMap.get(id) || [], isChild = t => kidNames.has(low(t)), trS = ST.sessions().filter(s => s.trackId === tr.id);
+        const kidsOf = id => ST.byOrd(kidMap.get(id) || []), isChild = t => kidNames.has(low(t)), trS = ST.sessions().filter(s => s.trackId === tr.id);
         // 1.25.2: a tree of any depth — ＋ adds one level below, ✎ renames, ✕ deletes (with everything under it)
         // 1.26.17.30: status of a line — its own when nothing is under it, else worked out from the lines under it
         const byName = new Map(own.slice().reverse().map(o => [low(o.name), o])), kidMap = new Map(); own.forEach(o => { if (o.parent) (kidMap.get(o.parent) || kidMap.set(o.parent, []).get(o.parent)).push(o); });
@@ -336,7 +336,7 @@
           const l = trS.filter(s => ST.hasTopic(s, t));
           const x = ST.stats(l), mine = byName.get(low(t)), nf = filed(tr, t), auto = mine && /^tp-(ex|iv)-/.test(mine.id || '');
           const kids = mine ? kidsOf(mine.id) : [];
-          const tag = mine && /^tp-ex-/.test(mine.id || '') ? ' <span class="chip st-chip-ex">exam</span>' : mine && /^tp-iv-/.test(mine.id || '') ? ' <span class="chip st-chip-iv">interview</span>' : mine && !mine.auto && !lvl ? ' <span class="chip">added</span>' : '';
+          const tag = mine && /^tp-ex-/.test(mine.id || '') ? ' <span class="chip st-chip-ex">exam</span>' : mine && /^tp-iv-/.test(mine.id || '') ? ' <span class="chip st-chip-iv">interview</span>' : mine && !mine.auto && !mine.wk && !lvl ? ' <span class="chip">added</span>' : '';
           const d = ' data-track="' + e(tr.id) + '" data-name="' + e(t) + '"';
           const cnt = auto ? { n: 0 } : mine ? tally(mine) : { n: 1, '': 1 }, one = ['', 'd', 's', 'r', 'c'].find(k => cnt.n && cnt[k] === cnt.n), sk = !cnt.n ? null : one != null ? one : 'd';
           if (!kids.length && cnt.n) { sum.n++; sum[sk] = (sum[sk] || 0) + 1; }
@@ -344,9 +344,10 @@
           const S1 = sk == null ? null : ST.STAT.find(z => z[0] === sk);
           const dot = S1 ? '<button type="button" class="st-dot" data-act="study-topic-stat"' + d + ' data-n="' + (kids.length ? cnt.n : 0) + '" aria-haspopup="menu" aria-label="Status of ' + e(t) + ': ' + (kids.length && one == null ? 'in progress' : S1[1].toLowerCase()) + '. Change" title="' + (kids.length ? 'Mark everything under it' : 'Status: ' + S1[1] + ' — press to change') + '"><i></i></button>' : '';
           const word = kids.length ? (cnt.n && cnt[''] !== cnt.n ? '<span class="st-sum"><span class="st-sbar" aria-hidden="true">' + ['c', 'r', 's', 'd'].filter(k => cnt[k]).map(k => '<i class="k-' + k + '" style="width:' + (cnt[k] / cnt.n * 100).toFixed(1) + '%"></i>').join('') + '</span><span class="hint num">' + (cnt.c || 0) + '/' + cnt.n + ' completed</span></span>' : '') : sk ? ' <span class="chip st-sw k-' + sk + '">' + S1[1] + '</span>' : '';
+          const under = ' <span class="hint num st-cnt">(' + U.plural(kids.length, 'topic') + ')</span>';
           const shut = !only && kids.length && fold.t[mine.id], url = mine && ED.addLink.norm(mine.url), arrow = lvl ? '<span class="st-sub-i" aria-hidden="true">↳</span> ' : '';
-          return '<li class="st-tn' + (lvl ? ' st-sub' : '') + (sk ? ' k-' + sk : '') + '" style="--lvl:' + lvl + '" data-anc="' + e(anc.join(' ')) + '"' + (!only && anc.some(a => fold.t[a]) ? ' hidden' : '') + '><span class="grow">' + dot +
-            (kids.length && !only ? '<button type="button" class="st-fold" data-act="study-topic-fold" data-id="' + e(mine.id) + '" aria-expanded="' + !shut + '" title="Fold or open what is under it">' + ED.icon('chevD') + '<span>' + arrow + e(t) + '</span></button>' : arrow + e(t)) + tag + (kids.length ? ' <span class="hint num">· ' + kids.length + '</span>' : '') + (nf ? ' <span class="hint">· 📚 ' + nf + '</span>' : '') +
+          return '<li class="st-tn' + (lvl ? ' st-sub' : '') + (sk ? ' k-' + sk : '') + '" style="--lvl:' + lvl + '" data-tn="' + e(t) + '" data-anc="' + e(anc.join(' ')) + '"' + (!only && anc.some(a => fold.t[a]) ? ' hidden' : '') + '>' + (only ? '' : '<button type="button" class="st-grip" data-track="' + e(tr.id) + '" aria-label="Change the place of ' + e(t) + ': drag, or press the up and down arrow keys" title="Drag to change its place">' + ED.icon('drag') + '</button>') + '<span class="grow">' + dot +
+            (kids.length && !only ? '<button type="button" class="st-fold" data-act="study-topic-fold" data-id="' + e(mine.id) + '" aria-expanded="' + !shut + '" title="Fold or open what is under it">' + ED.icon('chevD') + '<span>' + arrow + e(t) + under + '</span></button>' : arrow + e(t) + (kids.length ? under : '')) + tag + (nf ? ' <span class="hint">· 📚 ' + nf + '</span>' : '') +
             (url ? ' <a class="st-tp-link" href="' + e(url) + '" target="_blank" rel="noopener noreferrer" title="' + e(url) + '">' + ED.icon('external') + e(ED.addLink.host(url)) + '</a>' : '') + word + '</span><span class="hint num">' + (x.n ? x.done + '/' + x.n + ' · ' + h1(x.doneMin) + ' h' : 'no sessions') + '</span>' +
             '<button type="button" class="icon-btn sm" data-act="study-topic-add"' + d + ' data-parent="' + e(t) + '" data-pid="' + e(mine ? mine.id : '') + '" aria-label="Add a subtopic under ' + e(t) + '" title="Add a subtopic under it">' + ED.icon('plus') + '</button>' +
             '<button type="button" class="icon-btn sm' + (url ? ' on' : '') + '" data-act="study-topic-link"' + d + ' aria-label="' + (url ? 'Change the link of ' : 'Add a link to ') + e(t) + '" title="' + (url ? 'Change or remove the link' : 'Add a link (video, notes, web page…)') + '">' + ED.icon('link') + '</button>' +
@@ -367,7 +368,7 @@
           (list.length ? '<button type="button" class="btn small ghost" data-act="study-topic-clear" data-track="' + e(tr.id) + '" title="Delete every topic and subtopic of this subject at once">' + ED.icon('trash') + 'Delete all topics</button>' : '') +
           '<button type="button" class="btn small ghost danger" data-act="study-subj-del" data-track="' + e(tr.id) + '" title="Delete this subject with its topics and its sessions not yet ticked">' + ED.icon('trash') + 'Delete subject…</button></div></details>';
       }).join('');
-      return link + '<h3 class="gh">Topics of each subject</h3><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), 🔗 adds a link to any line, the folder moves it with everything under it (into a new group or another topic), ✎ renames and ✕ deletes at every level. Press the round dot before a line to set its status — Studying, Studied, Under review or Completed; the coloured buttons above a list show only the lines with that status. Press the arrow beside a topic to fold or open what is under it. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
+      return link + '<h3 class="gh">Topics of each subject</h3><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), 🔗 adds a link to any line, the folder moves it with everything under it (into a new group or another topic), ✎ renames and ✕ deletes at every level. Press the round dot before a line to set its status — Studying, Studied, Under review or Completed; the coloured buttons above a list show only the lines with that status. Drag the six dots before a line to change its place. Press the arrow beside a topic to fold or open what is under it. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
     },
     notes(p) {
       return (p.intro ? '<p class="st-intro">' + e(p.intro) + '</p>' : '') +
@@ -617,6 +618,35 @@
     const f = folds(); if (f.s[d.dataset.id] === d.open) return; f.s[d.dataset.id] = d.open; U.lsSet(FOLD, f);
   }, true);
   A['study-stat-filter'] = el => { const s = st(), f = s.tstat = s.tstat || {}, id = el.dataset.track, k = el.dataset.k || ''; if (!el.dataset.on || f[id] === k) delete f[id]; else f[id] = k; ED.app.renderPage('right'); CH.bind(document.getElementById('pg-right')); };
+  /* 1.26.17.33: drag a line by its six dots, among the lines of its own level; what is under it goes along. Mouse, pen or finger;
+     with the keyboard: up and down arrows on the dots */
+  const lines = li => { const l = [li]; let x = li.nextElementSibling; const lv = +li.style.getPropertyValue('--lvl'); while (x && +x.style.getPropertyValue('--lvl') > lv) { l.push(x); x = x.nextElementSibling; } return l; };
+  const mates = li => Array.from(li.parentNode.children).filter(x => x.dataset.anc === li.dataset.anc);
+  const place = (track, li, to) => {         // to: its new place among its mates
+    const m = mates(li), i = m.indexOf(li); m.splice(i, 1); m.splice(to, 0, li); if (m.indexOf(li) === i) return false;
+    ED.store.checkpoint('Topic order'); ST.orderTopics(track, m.map(x => x.dataset.tn)); ED.store.commit(); return true;
+  };
+  document.addEventListener('pointerdown', ev => {
+    const g = ev.target.closest && ev.target.closest('.st-grip'); if (!g || (ev.button && ev.pointerType === 'mouse')) return;
+    const li = g.closest('li'), ul = li.parentNode, sib = mates(li); if (sib.length < 2) return; ev.preventDefault();
+    let box = ul.parentNode; while (box && box !== document.body && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentNode;
+    const own = lines(li), last = lines(sib[sib.length - 1]).filter(x => x.offsetParent).pop(); let y = ev.clientY, y0 = y, on = false, to = -1, mark = null, raf = 0;
+    const unmark = () => { if (mark) mark.classList.remove('st-drop', 'st-drop-end'); mark = null; };
+    const show = () => {
+      const rest = sib.filter(x => x !== li); let k = rest.findIndex(x => { const v = lines(x).filter(q => q.offsetParent), a = v[0].getBoundingClientRect().top, b = v[v.length - 1].getBoundingClientRect().bottom; return y < (a + b) / 2; }); if (k < 0) k = rest.length;
+      to = k; unmark(); if (k < rest.length) { mark = rest[k]; mark.classList.add('st-drop'); } else { mark = last; mark.classList.add('st-drop-end'); }
+    };
+    const tick = () => { if (!on) return; const b = box && box !== document.body ? box.getBoundingClientRect() : { top: 50, bottom: innerHeight - (innerWidth < 900 ? 80 : 0) }, d = y < b.top + 50 ? y - b.top - 50 : y > b.bottom - 50 ? y - b.bottom + 50 : 0; if (d) { (box && box !== document.body ? box : document.scrollingElement).scrollTop += Math.max(-14, Math.min(14, d / 3)); show(); } raf = requestAnimationFrame(tick); };
+    const move = e2 => { if (e2.pointerId !== ev.pointerId) return; y = e2.clientY; if (!on) { if (Math.abs(y - y0) < 5) return; on = true; own.forEach(x => x.classList.add('st-dragging')); document.documentElement.classList.add('st-dragon'); tick(); } show(); };
+    const end = drop => { on = false; cancelAnimationFrame(raf); unmark(); own.forEach(x => x.classList.remove('st-dragging')); document.documentElement.classList.remove('st-dragon'); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', no); document.removeEventListener('keydown', esc, true); if (drop && to >= 0 && li.isConnected && place(g.dataset.track, li, to)) ED.ui.undoToast('Order changed'); };
+    const up = e2 => { if (e2.pointerId === ev.pointerId) end(true); }, no = e2 => { if (e2.pointerId === ev.pointerId) end(false); }, esc = e2 => { if (e2.key === 'Escape') { e2.preventDefault(); e2.stopPropagation(); end(false); } };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', no); document.addEventListener('keydown', esc, true);
+  });
+  document.addEventListener('keydown', ev => {
+    const g = ev.target.closest && ev.target.closest('.st-grip'); if (!g || (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown')) return; ev.preventDefault();
+    const li = g.closest('li'), m = mates(li), i = m.indexOf(li) + (ev.key === 'ArrowUp' ? -1 : 1), t = li.dataset.tn, tr = g.dataset.track; if (i < 0 || i >= m.length || !place(tr, li, i)) return;
+    const again = () => { const x = Array.from(document.querySelectorAll('.st-grip')).find(q => q.dataset.track === tr && q.closest('li').dataset.tn === t); if (x && document.activeElement !== x) x.focus(); }; again(); setTimeout(again, 60); setTimeout(again, 250);
+  });
   ST.unfoldTopic = id => { const f = folds(); if (f.t[id]) { delete f.t[id]; U.lsSet(FOLD, f); } };
   A['study-topic-fold'] = el => {
     const f = folds(), id = el.dataset.id, ul = el.closest('ul'); if (f.t[id]) delete f.t[id]; else f.t[id] = 1; U.lsSet(FOLD, f);

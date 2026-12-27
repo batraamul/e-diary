@@ -404,3 +404,14 @@ li[class*=" k-"] > .grow > .st-dot i, .st-stats [class*="k-"]:not(.k-0) i, .st-m
 .st-stats i { width: 10px; height: 10px; }
 .st-tplist .st-dot { vertical-align: top; margin-top: -2px; }
 .st-tplist .st-dot + .st-fold { max-width: calc(100% - 32px); vertical-align: top; }
+/* 1.26.17.33: drag to change the order */
+.st-grip { flex: none; display: inline-grid; place-items: center; width: 20px; height: 28px; margin: 0 -4px 0 0; padding: 0; border: 0; background: none; color: var(--ink-3); cursor: grab; touch-action: none; border-radius: 5px; -webkit-user-select: none; user-select: none; }
+.st-grip svg { width: 16px; height: 16px; pointer-events: none; }
+.st-grip:hover { color: var(--ink); background: color-mix(in srgb, var(--ink-3) 15%, transparent); }
+.st-dragon, .st-dragon * { cursor: grabbing !important; -webkit-user-select: none !important; user-select: none !important; }
+.st-tplist li.st-dragging { opacity: .45; }
+.st-tplist li.st-drop, .st-tplist li.st-drop-end { position: relative; }
+.st-tplist li.st-drop::before, .st-tplist li.st-drop-end::after { content: ''; position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--accent); z-index: 2; pointer-events: none; }
+.st-tplist li.st-drop::before { top: -2px; } .st-tplist li.st-drop-end::after { bottom: -2px; }
+.st-cnt { white-space: nowrap; }
+@media (max-width: 560px) { .st-tplist li.st-tn > .grow { flex: 1 0 calc(100% - 30px); } .st-grip { width: 24px; height: 32px; margin-right: 0; } }

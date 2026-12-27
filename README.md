@@ -703,6 +703,8 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.32:** Simplilearn links also work for courses that are **one part of a program** (for example *Build Your Own AI App: RAG and LangChain in Action* in the AI Accelerator Program) and for their free SkillUp courses.
 
+**1.26.17.33:** Study → Topics: **drag** a course, topic or lecture by the six dots before it to change its place (what is under it goes along; up / down arrow keys work too). The number of topics under a line is now written out, as *(3 topics)*.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

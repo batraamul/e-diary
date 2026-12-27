@@ -168,7 +168,7 @@
       if (old) { if (x.url && !old.url) { old.url = x.url; old.updatedAt = now; link++; } return; }
       const base = (number ? x.n + '. ' : '') + x.title; let nm = base; for (let i = 2; have.has(low(nm)); i++) nm = base + ' (' + i + ')'; have.add(low(nm));
       const t = Object.assign({ id: U.uid('tp'), trackId: tr, name: nm, updatedAt: now }, x.url ? { url: x.url } : {}, par ? { parent: par.id } : {});
-      const nx = number && kids.find(k => numOf(k.name) > x.n), i = nx ? p.topics.indexOf(nx) : -1; if (i >= 0) p.topics.splice(i, 0, t); else p.topics.push(t); add++;
+      const nx = number && kids.find(k => numOf(k.name) > x.n), i = nx ? p.topics.indexOf(nx) : -1; if (nx && nx.ord != null) t.ord = nx.ord - .5; if (i >= 0) p.topics.splice(i, 0, t); else p.topics.push(t); add++;
     });
     return { add, link };
   };
