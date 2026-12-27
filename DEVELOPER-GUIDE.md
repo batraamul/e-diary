@@ -782,6 +782,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.30 (sw `e-diary-1.26.17.30`)** — `topic.stat` (`d` studying, `s` studied, `r` under review, `c` completed; absent = not started), `ST.STAT`, `ST.setStat`, action `study-topic-stat`; a topic with others under it has no status of its own (worked out in view-study.js). `study-stat-filter` keeps its choice in `ED.state.study.tstat`. Exam / interview topics keep their own status.
 
+**1.26.17.31 (sw `e-diary-1.26.17.31`)** — `js/studylect.js`: `simpli()` finds the public page from the name in the link (`slPage()`, word overlap ≥ 0.6 with the list `SLP`, taken from www.simplilearn.com's site map), `parseSimpli()` reads `#curriculum_content_child`; adding goes through `putNested()`. Refresh `SLP` from the site map when new courses are missing.
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.
