@@ -752,7 +752,7 @@
     const out = [], seen = new Set();
     const put = (n, lvl) => {
       if (seen.has(lw(n))) return; seen.add(lw(n)); out.push([n, lvl]);
-      const x = node(n); if (x) own.filter(y => y.parent === x.id).forEach(k => { if (list.some(t => lw(t) === lw(k.name))) put(k.name, lvl + 1); });
+      const x = node(n); if (x) ST.byOrd(own.filter(y => y.parent === x.id)).forEach(k => { if (list.some(t => lw(t) === lw(k.name))) put(k.name, lvl + 1); });
     };
     list.filter(n => !isChild(n)).forEach(n => put(n, 0));
     list.forEach(n => put(n, 0));                                   // anything left (e.g. a subtopic whose topic is gone)
@@ -785,15 +785,40 @@
     }
     return out;
   };
-  function topicSelect(id, trackId, cur, extra) {
-    const rows = ST.topicRows(trackId), lc = String(cur || '').toLowerCase();
+  /* 1.26.17.36: saved research papers and science bits as topics. A subject whose name speaks of papers (Paper Reading, Research…) or of
+     science bits shows them at once; in any other subject "From my research papers…" / "From my science bits…" at the end of the list
+     brings them. The title is what is kept as the topic, like any other. */
+  const KEPT = {
+    papers: { pick: '__papers', re: /\bpapers?\b|\bresearch\b|\bjournals?\b|\bliterature\b/i, icon: '📄', name: 'research papers', one: 'a research paper', where: 'Study → Research papers' },
+    bits: { pick: '__bits', re: /\bsci(ence)?[\s-]*bits?\b|\bscience news\b/i, icon: '🔬', name: 'science bits', one: 'a science bit', where: 'Study → Science bits' },
+  };
+  ST.keptFor = trackId => { const n = (ST.track(trackId) || {}).name || ''; return Object.keys(KEPT).filter(k => KEPT[k].re.test(n)); };
+  ST.keptGroups = kind => {
+    const r = ED.store.data.research || {}, K = KEPT[kind], out = [], by = new Map();
+    const put = (g, title, done) => { if (!by.has(g)) { by.set(g, []); out.push({ label: K.icon + ' ' + g, rows: by.get(g) }); } by.get(g).push([title, done]); };
+    if (kind === 'papers') {
+      const tp = new Map((r.topics || []).map(t => [t.id, t])), nm = id => { const t = tp.get(id), u = t && tp.get(t.parentId); return t ? (u ? u.name + ' › ' : '') + t.name : 'Research papers'; }, fin = p => /^(read|cited|done|summari[sz]ed)$/i.test(p.status || '');
+      (r.papers || []).filter(p => p.title).slice().sort((a, b) => nm(a.topicId).localeCompare(nm(b.topicId)) || fin(a) - fin(b) || (b.addedAt || 0) - (a.addedAt || 0)).forEach(p => put(nm(p.topicId), String(p.title).trim(), fin(p)));
+    } else (r.bits || []).filter(b => b.title).slice().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0)).forEach(b => put(b.q ? String(b.q) : 'Science bits', String(b.title).trim(), false));
+    return out;
+  };
+  function topicOpts(trackId, cur, extra, show) {
+    const lc = String(cur || '').trim().toLowerCase(), kinds = ST.keptFor(trackId); if (show && kinds.indexOf(show) < 0) kinds.unshift(show);
+    const kept = kinds.map(k => ({ k, g: ST.keptGroups(k) })), names = new Set(); kept.forEach(x => x.g.forEach(g => g.rows.forEach(r => names.add(r[0].toLowerCase()))));
+    const rows = ST.topicRows(trackId).filter(r => r[1] || !names.has(r[0].toLowerCase()) || ST.topicNode(trackId, r[0])), prepG = ST.prepGroups(trackId);
     let picked = false;
-    const o = (v, lvl) => { const on = !!cur && !picked && String(v).toLowerCase() === lc; if (on) picked = true; return opt(v, (lvl ? IND.repeat(lvl) + '↳ ' : '') + v, on); };
+    const o = (v, lvl, text) => { const on = !!cur && !picked && String(v).toLowerCase() === lc; if (on) picked = true; return opt(v, (lvl ? IND.repeat(lvl) + '↳ ' : '') + (text || v), on); };
+    const cut = t => t.length > 110 ? t.slice(0, 107).trim() + '…' : t;
+    const papers = kept.map(x => x.g.length ? x.g.map(g => '<optgroup label="' + e(g.label) + '">' + g.rows.map(r => o(r[0], 0, cut(r[0]) + (r[1] ? ' ✓' : ''))).join('') + '</optgroup>').join('') :
+      '<optgroup label="' + KEPT[x.k].icon + ' No ' + KEPT[x.k].name + ' saved yet"><option disabled>Save them in ' + e(KEPT[x.k].where) + '</option></optgroup>').join('');
     const mine = rows.length ? '<optgroup label="Topics for this subject">' + rows.map(r => o(r[0], r[1])).join('') + '</optgroup>' : '';
-    const prep = ST.prepGroups(trackId).map(g => '<optgroup label="' + e(g.label) + '">' + g.rows.map(r => o(r[0], r[1])).join('') + '</optgroup>').join('');
-    const lead = cur && !picked && !rows.some(r => r[0].toLowerCase() === lc) && !ST.prepGroups(trackId).some(g => g.rows.some(r => r[0].toLowerCase() === lc)) ? opt(cur, cur, true) : '';
-    if (lead) picked = true;
-    return '<select id="' + id + '" class="field">' + opt('', extra || '— no topic —', !cur) + lead + mine + prep + opt(NEW, '＋ A new topic…', false) + '</select>';
+    const prep = prepG.map(g => '<optgroup label="' + e(g.label) + '">' + g.rows.map(r => o(r[0], r[1])).join('') + '</optgroup>').join('');
+    const lead = cur && !picked ? opt(cur, cur, true) : '';
+    const more = Object.keys(KEPT).filter(k => kinds.indexOf(k) < 0).map(k => opt(KEPT[k].pick, KEPT[k].icon + ' From my ' + KEPT[k].name + '…', false)).join('');
+    return opt('', show ? '— choose ' + KEPT[show].one + ' —' : extra || '— no topic —', !cur) + lead + papers + mine + prep + more + opt(NEW, '＋ A new topic…', false);
+  }
+  function topicSelect(id, trackId, cur, extra) {
+    return '<select id="' + id + '" class="field" data-tr="' + e(trackId || '') + '">' + topicOpts(trackId, cur, extra) + '</select>';
   }
   function sourceSelect(id, trackId, cur) {
     const all = ST.sources();
@@ -808,7 +833,11 @@
   }
   /* wire a topic select: "a new topic" shows a text box */
   function wireTopic(el, sel, box) {
-    const upd = () => { const on = sel.value === NEW; box.hidden = !on; if (on) setTimeout(() => box.focus(), 0); };
+    const upd = () => {
+      const k = Object.keys(KEPT).find(x => KEPT[x].pick === sel.value);
+      if (k) { sel.innerHTML = topicOpts(sel.dataset.tr, '', '', k); sel.value = ''; sel.focus(); try { sel.showPicker(); } catch (err) { /* press it once more */ } }
+      const on = sel.value === NEW; box.hidden = !on; if (on) setTimeout(() => box.focus(), 0);
+    };
     sel.addEventListener('change', upd); upd();
   }
   function readTopic(sel, box, trackId) {
