@@ -529,3 +529,5 @@ span.iv-lv { cursor: default; }
 .kd-why { margin-top: 8px; font-size: 12.5px; } .kd-why summary { cursor: pointer; color: var(--ink-2); } .kd-why p { margin: 4px 0 0; }
 .kd-foot { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 12px; } .kd-foot .ic { width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
 .kd-chips { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); }
+/* 1.26.17.38 */
+.hl-t { white-space: nowrap; } .hl-pzday { margin: 8px 0; font-size: 13px; color: var(--ink-2); } .hl-back { margin: 10px 0 0; font-size: 13.5px; font-weight: 600; }

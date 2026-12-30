@@ -54,7 +54,7 @@
     ED.store.commit(); ED.ui.undoToast(m.name + ' — doses are due again from today');
   };
   HL.pause = id => {
-    const m = H().meds.find(x => x.id === id); if (!m) return; const today = U.today(), times = (m.times && m.times.length ? m.times : ['08:00']);
+    const m = H().meds.find(x => x.id === id); if (!m) return; const today = st().day > U.today() ? st().day : U.today(), times = (m.times && m.times.length ? m.times : ['08:00']);   // from the day being looked at
     FX.form({
       title: 'Pause · ' + m.name, intro: 'While it is paused its doses are not listed and you are not reminded. If a doctor prescribed it, please ask before stopping — some medicines must not be stopped suddenly.',
       data: { t: '', len: '', from: today, to: '', why: '' }, ok: 'Pause',
@@ -72,6 +72,9 @@
       mount(el) {      // the last day is asked for only when it is needed
         const len = el.querySelector('select[id$="-len"]'), to = el.querySelector('input[id$="-to"]'), lab = el.querySelector('label[for="' + to.id + '"]');
         const upd = () => { const on = len.value === 'date'; to.parentNode.hidden = !on; lab.hidden = !on; }; len.addEventListener('change', upd); upd();
+        const from = el.querySelector('input[id$="-from"]'), say = document.createElement('p'); say.className = 'hl-back'; say.setAttribute('aria-live', 'polite'); el.querySelector('.fx-form').appendChild(say);
+        const tell = () => { const f = U.isKey(from.value) ? from.value : today, l = len.value === 'date' ? to.value : len.value ? U.addDays(f, +len.value - 1) : ''; say.textContent = len.value === 'date' && !U.isKey(l) ? '' : l ? 'Hidden ' + (l === f ? 'only on ' + U.fmtShort(f) : U.fmtShort(f) + ' – ' + U.fmtShort(l)) + '. Listed again from ' + U.fmtShort(U.addDays(l, 1)) + '.' : 'Hidden from ' + U.fmtShort(f) + ' until you press Resume.'; };
+        el.addEventListener('input', tell); el.addEventListener('change', tell); tell();
       },
     });
   };
@@ -134,6 +137,8 @@
       const doseList = doses.length ? '<ul class="hl-doses">' + doses.map(x => '<li class="hl-dose ' + (x.st || 'none') + '"><span class="num hl-t">' + e(FX.time(x.t)) + '</span><span class="hl-dm"><b>' + e(x.m.name) + '</b><span class="hint">' + e(medLine(x.m)) + '</span></span>' +
         '<span class="seg hl-seg" role="group" aria-label="' + e(x.m.name + ' at ' + x.t) + '"><button type="button" data-act="hl-dose" data-k="' + k + '" data-key="' + e(x.key) + '" data-v="taken" aria-pressed="' + (x.st === 'taken') + '">' + ED.icon('check') + 'Taken</button><button type="button" data-act="hl-dose" data-k="' + k + '" data-key="' + e(x.key) + '" data-v="skipped" aria-pressed="' + (x.st === 'skipped') + '">Skipped</button></span></li>').join('') + '</ul>'
         : '<p class="hint">' + (h.meds.length ? (h.meds.some(m => active(m, k) && pausedOn(m, k, (m.times || [])[0])) ? 'No doses — what is due on this day is paused.' : 'No medicines are due on this day.') : 'Add your medicines below to tick them off each day.') + '</p>';
+      const offs = []; h.meds.forEach(m => { if (active(m, k)) (m.times && m.times.length ? m.times : ['08:00']).forEach(t => { if (pausedOn(m, k, t) && !((h.taken[k] || {})[m.id + '@' + t])) offs.push(m.name + ' (' + FX.time(t) + ')'); }); });
+      const offLine = offs.length ? '<p class="hl-pzday">⏸ <b>Paused on this day:</b> ' + e(offs.join(', ')) + '</p>' : '';
       const meds = h.meds.slice().sort((a, b) => (a.end && a.end < today ? 1 : 0) - (b.end && b.end < today ? 1 : 0) || a.name.localeCompare(b.name)).map(m => {
         const over = m.end && m.end < today, dl = HL.daysLeft(m), pz = over ? [] : pauseNow(m), off = !over && HL.paused(m);
         return '<li class="hl-mrow' + (over ? ' dim' : '') + (off ? ' hl-off' : '') + '"><button type="button" class="plain-btn xp-li hl-med" data-act="hl-med" data-id="' + e(m.id) + '"><span class="hl-mi" aria-hidden="true">' + (off ? '⏸️' : '💊') + '</span><span class="grow"><b>' + e(m.name) + '</b> <span class="hint">' + e(medLine(m)) + '</span>' +
@@ -144,7 +149,7 @@
       const treats = h.treats.slice().sort((a, b) => (a.status === 'completed' ? 1 : 0) - (b.status === 'completed' ? 1 : 0) || String(a.next || '9999').localeCompare(String(b.next || '9999'))).map(t => '<li class="' + (t.status === 'completed' ? 'dim' : '') + '"><button type="button" class="plain-btn xp-li" data-act="hl-treat" data-id="' + e(t.id) + '"><span class="grow"><b>' + e(t.name) + '</b> <span class="hint">' + e((KINDS.find(x => x[0] === t.kind) || ['', ''])[1]) + '</span>' +
         '<span class="hint hl-sub">' + e([t.doctor, t.place, t.start ? 'since ' + FX.dm(t.start) : ''].filter(Boolean).join(' · ')) + '</span></span><span class="xp-r"><span class="xp-stage">' + e((TSTATUS.find(x => x[0] === t.status) || TSTATUS[0])[1]) + '</span>' + (t.next && t.status !== 'completed' ? '<span class="hint num' + (t.next < today ? ' fin-bad' : '') + '">follow-up ' + e(FX.when(t.next)) + '</span>' : '') + '</span></button></li>').join('');
       const body = '<p class="hint hl-priv">' + ED.icon('lock') + ' Kept in your diary like your other entries — not in the encrypted password log. This page helps you keep track; it is not medical advice.</p>' + tiles +
-        '<h3 class="gh">Medicines to take</h3>' + nav + doseList +
+        '<h3 class="gh">Medicines to take</h3>' + nav + doseList + offLine +
         '<label class="switch hl-due-sw"><input type="checkbox" data-change="hl-duetask"' + (h.dueTask !== false ? ' checked' : '') + '><span class="track"></span><span>One “Medicines due” task in the Daily planner (click it to come here)</span></label>' +
         '<h3 class="gh fin-gap">My medicines <span class="hint num">· ' + h.meds.filter(m => !m.end || m.end >= today).length + ' current</span></h3>' + (meds ? '<ul class="xp-list">' + meds + '</ul>' : '') +
         '<div class="row-btns"><button type="button" class="btn small primary" data-act="hl-med">' + ED.icon('plus') + 'Add a medicine</button></div>' +

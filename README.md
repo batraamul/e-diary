@@ -713,6 +713,8 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.37:** Notes & Life → Wardrobe shows a suggested colour for each day from your birth chart (kundli): enter date, time and place of birth once; they are never shown again in the diary. Weekly meals is easier to read: one summary for the day, a card for each meal with − / + servings, a searchable food picker, and a Review page with Week, My targets, Saved plans and Food values. 15 built-in foods have corrected values, and foods of your own without calories are estimated and listed for checking. Health → My medicines: pause a medicine or one of its doses, until you resume it or for some days. Finance: long amounts fit inside the cards.
 
+**1.26.17.38:** Health: the medicines paused on a day are named under that day’s list, the Pause form says when the doses come back, and a pause starts from the day you are looking at.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.
