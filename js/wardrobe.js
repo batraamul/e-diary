@@ -3,7 +3,8 @@
      items: [ { id, name, type, color, occasion, size, brand, cost, bought, lastWorn, wears, cond: good|worn|repair|discard, notes, updatedAt } ]
      wish:  [ { id, name, type, cost, prio: need|want, by, where, notes, done, doneOn, paid, updatedAt } ]
      plan:  { 'YYYY-MM-DD': { top, bottom, shoes, layer } }   item ids for each day
-     budget: number (₹ for the things to buy) */
+     budget: number (₹ for the things to buy)
+     kb: { z, updatedAt }   birth details for the colours of the day, never displayed (js/kundli.js) */
 (function () {
   'use strict';
   const ED = window.ED, U = ED.util, e = U.esc;
@@ -24,6 +25,7 @@
   const usable = x => x.cond !== 'discard';
   const daysSince = k => k ? U.diffDays(k, U.today()) : null;
   const swatch = c => c ? '<i class="wd-sw" style="--c:' + e(c) + '" title="' + e(c) + '"></i>' : '';
+  const KD = () => ED.kundli || { has: () => false, fit: () => 0, chips: () => '', card: () => '' };   // 1.26.17.37: colours from the birth chart
   const wk = () => U.startOfWeek(st().w || U.today(), (ED.store.data.settings.weekStart || 0));
 
   /* ---------------- pages ---------------- */
@@ -56,12 +58,12 @@
       '<button type="button" class="btn small" data-act="wd-suggest">' + ED.icon('sparkle') + 'Suggest the week</button></div>';
     const rows = Array.from({ length: 7 }, (x, i) => U.addDays(w, i)).map(k => {
       const p = P[k] || {};
-      return '<div class="wd-day' + (k === today ? ' cur' : '') + '"><div class="wd-dh"><b>' + U.DAY3[U.dow(k)] + '</b> <span class="num hint">' + e(U.fmtShort(k)) + '</span>' +
+      return '<div class="wd-day' + (k === today ? ' cur' : '') + '"><div class="wd-dh"><b>' + U.DAY3[U.dow(k)] + '</b> <span class="num hint">' + e(U.fmtShort(k)) + '</span>' + KD().chips(k) +
         (k === today && Object.values(p).some(Boolean) ? '<button type="button" class="link-btn" data-act="wd-wear-plan" data-date="' + k + '">' + ED.icon('check') + 'Wore this</button>' : '') + '</div>' +
         '<div class="wd-slots">' + SLOTS.map(s => '<select class="field" data-change="wd-plan" data-date="' + k + '" data-slot="' + s[0] + '" aria-label="' + e(s[1]) + ' on ' + e(U.fmtShort(k)) + '"><option value="">' + e(s[1]) + ' —</option>' +
-          items.filter(x => s[2].indexOf(x.type) >= 0).map(x => FX().opt(x.id, x.name + (x.color ? ' (' + x.color + ')' : ''), p[s[0]] === x.id)).join('') + '</select>').join('') + '</div></div>';
+          items.filter(x => s[2].indexOf(x.type) >= 0).map(x => FX().opt(x.id, (KD().fit(x, k) > 0 ? '★ ' : '') + x.name + (x.color ? ' (' + x.color + ')' : ''), p[s[0]] === x.id)).join('') + '</select>').join('') + '</div></div>';
     }).join('');
-    return nav + (items.length ? rows : '<p class="hint">Add clothes under “My clothes” first.</p>') + '<p class="hint">Suggest the week picks office clothes you have worn least recently and repeats a top in the same week only when there are not enough. Change any day by hand.</p>';
+    return nav + (items.length ? rows : '<p class="hint">Add clothes under “My clothes” first.</p>') + '<p class="hint">Suggest the week picks office clothes you have worn least recently and repeats a top in the same week only when there are not enough. Change any day by hand.' + (KD().has() ? ' ★ marks clothes in that day’s colours; they are suggested first.' : '') + '</p>';
   };
   const buyLeft = () => {
     const l = W().wish, open = l.filter(x => !x.done), done = l.filter(x => x.done);
@@ -107,7 +109,7 @@
       const idle = w.items.filter(x => usable(x) && x.lastWorn && daysSince(x.lastWorn) > 60).sort((a, b) => a.lastWorn.localeCompare(b.lastWorn)).slice(0, 8);
       body += idle.length ? '<h3 class="gh">Not worn for a while</h3><ul class="wd-today">' + idle.map(x => '<li>' + swatch(x.color) + '<b>' + e(x.name) + '</b> <span class="hint">' + daysSince(x.lastWorn) + ' days</span></li>').join('') + '</ul>' : '';
     }
-    return '<div class="xp wd-r"><div class="pg-head"><h2 class="pg-title">' + (s.tab === 'buy' ? 'Budget & suggestions' : s.tab === 'plan' ? 'Today’s outfit' : 'Overview') + '</h2></div><div class="st-scroll scroll" data-keep-scroll="wd-r">' + body + '</div></div>';
+    return '<div class="xp wd-r"><div class="pg-head"><h2 class="pg-title">' + (s.tab === 'buy' ? 'Budget & suggestions' : s.tab === 'plan' ? 'Today’s outfit' : 'Overview') + '</h2></div><div class="st-scroll scroll" data-keep-scroll="wd-r">' + (s.tab === 'buy' ? '' : KD().card(U.today(), w.items.filter(x => usable(x) && ['Innerwear', 'Nightwear', 'Socks'].indexOf(x.type) < 0))) + body + '</div></div>';
   };
 
   /* ---------------- editors ---------------- */
@@ -163,7 +165,7 @@
         if (p[s[0]]) return;
         let pool = items.filter(x => s[2].indexOf(x.type) >= 0 && (s[0] !== 'top' || !used[x.id]));
         if (!pool.length) pool = items.filter(x => s[2].indexOf(x.type) >= 0);   // fewer tops than days: repeat the least used
-        pool = pool.sort((a, b) => String(a.lastWorn || '').localeCompare(String(b.lastWorn || '')) || (used[a.id] || 0) - (used[b.id] || 0));
+        pool = pool.sort((a, b) => Math.max(0, KD().fit(b, k)) - Math.max(0, KD().fit(a, k)) || String(a.lastWorn || '').localeCompare(String(b.lastWorn || '')) || (used[a.id] || 0) - (used[b.id] || 0));
         if (pool.length) { p[s[0]] = pool[0].id; used[pool[0].id] = (used[pool[0].id] || 0) + 1; n++; }
       });
     }

@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.36';   // 1.26.17.36: research papers and science bits as topics of a study session
+const VERSION = 'e-diary-1.26.17.37';   // wardrobe colours from the birth chart, food planner redesign and food values, pause a medicine, finance cards
 const ASSETS = [
   './',
   './index.html',
@@ -73,6 +73,7 @@ const ASSETS = [
   './js/cover.js',
   './js/app.js',
   './js/panchang.js',
+  './js/kundli.js',
   './js/pooja.js',
   './js/exercise.js',
   './js/welfare.js',

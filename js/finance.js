@@ -441,7 +441,7 @@
 
   /* ======================= the Finance page ======================= */
   const monthKey = () => { const s = st(); if (!s.month) s.month = U.firstOfMonth(U.today()); return s.month; };
-  const tile = (label, value, sub, cls) => '<div class="tile' + (cls ? ' ' + cls : '') + '"><span class="tile-l">' + e(label) + '</span><span class="tile-v">' + e(value) + '</span><span class="tile-s hint">' + sub + '</span></div>';
+  const tile = (label, value, sub, cls) => '<div class="tile' + (cls ? ' ' + cls : '') + '"><span class="tile-l">' + e(label) + '</span><span class="tile-v" style="--ch:' + String(value).length + '">' + e(value) + '</span><span class="tile-s hint">' + sub + '</span></div>';
   const bar = (v, t, over) => '<span class="st-bar fin-bar' + (over ? ' over' : '') + '"><i style="width:' + (t ? Math.min(100, Math.round(v / t * 100)) : 0) + '%"></i></span>';
 
   const view = {

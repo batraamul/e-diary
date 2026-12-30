@@ -157,35 +157,65 @@
      weight (kg), perKg (g of protein per kg of body weight per day) */
   // name, serving, protein g per serving — approximate values for home-cooked portions (IFCT / NIN, rounded)
   const FOODS = {
-    'Breads': [['Roti / chapati', '1 roti (40 g)', 3], ['Phulka', '1 small', 2.5], ['Paratha (plain)', '1', 4], ['Aloo paratha', '1', 5], ['Paneer paratha', '1', 9], ['Methi thepla', '1', 3], ['Puri', '1', 1.5], ['Naan', '1', 8], ['Missi roti', '1', 5], ['Makki roti', '1', 3], ['Bajra roti', '1', 3.5], ['Jowar bhakri', '1', 3.5], ['Bread slice (brown)', '1 slice', 3]],
-    'Rice & grains': [['Rice (cooked)', '1 katori (150 g)', 4], ['Jeera rice', '1 katori', 4], ['Veg pulao', '1 plate', 6], ['Veg biryani', '1 plate', 8], ['Chicken biryani', '1 plate', 22], ['Khichdi', '1 katori', 7], ['Curd rice', '1 katori', 6], ['Lemon rice', '1 katori', 4], ['Quinoa (cooked)', '1 katori', 6]],
-    'Dals & legumes': [['Dal (toor / arhar)', '1 katori', 7], ['Moong dal', '1 katori', 7], ['Masoor dal', '1 katori', 8], ['Chana dal', '1 katori', 8], ['Dal makhani', '1 katori', 9], ['Rajma', '1 katori', 9], ['Chole / chana masala', '1 katori', 9], ['Kadhi', '1 katori', 5], ['Sambar', '1 katori', 5], ['Sprouts salad', '1 katori', 7], ['Lobia', '1 katori', 8]],
-    'Sabzi': [['Aloo sabzi', '1 katori', 2], ['Aloo gobi', '1 katori', 3], ['Bhindi', '1 katori', 2], ['Baingan bharta', '1 katori', 2], ['Palak sabzi', '1 katori', 3], ['Mixed veg', '1 katori', 3], ['Lauki / tori', '1 katori', 1.5], ['Cabbage / patta gobi', '1 katori', 2], ['Matar mushroom', '1 katori', 6], ['Aloo matar', '1 katori', 4], ['Soya chunks curry', '1 katori', 15], ['Green salad', '1 plate', 1]],
-    'Paneer & dairy': [['Paneer (raw)', '100 g', 18], ['Palak paneer', '1 katori', 12], ['Paneer bhurji', '1 katori', 14], ['Matar paneer', '1 katori', 11], ['Curd / dahi', '1 katori (150 g)', 5], ['Greek yogurt / hung curd', '100 g', 9], ['Raita', '1 katori', 4], ['Milk', '1 glass (250 ml)', 8], ['Buttermilk / chaas', '1 glass', 3], ['Lassi', '1 glass', 6], ['Cheese slice', '1', 4], ['Tofu', '100 g', 12]],
-    'Eggs, meat & fish': [['Egg (boiled)', '1', 6], ['Omelette (2 eggs)', '1', 12], ['Egg bhurji (2 eggs)', '1 katori', 13], ['Egg curry (2 eggs)', '1 katori', 13], ['Chicken curry', '1 katori', 20], ['Chicken breast (cooked)', '100 g', 31], ['Tandoori chicken', '2 pieces', 25], ['Fish curry', '1 katori', 18], ['Mutton curry', '1 katori', 20], ['Prawns', '100 g', 20]],
-    'Breakfast': [['Poha', '1 plate', 5], ['Upma', '1 plate', 6], ['Idli', '1', 2], ['Dosa (plain)', '1', 3], ['Masala dosa', '1', 6], ['Uttapam', '1', 5], ['Besan chilla', '1', 6], ['Moong dal chilla', '1', 7], ['Oats (with milk)', '1 bowl', 10], ['Daliya (with milk)', '1 bowl', 9], ['Cornflakes with milk', '1 bowl', 9], ['Sandwich (veg)', '1', 6], ['Medu vada', '1', 3]],
-    'Snacks': [['Roasted chana', '30 g', 6], ['Peanuts', '30 g', 8], ['Almonds', '10', 2.5], ['Makhana (roasted)', '1 cup', 3], ['Dhokla', '2 pieces', 4], ['Samosa', '1', 4], ['Pakora', '4 pieces', 4], ['Bhel puri', '1 plate', 4], ['Biscuits', '4', 2], ['Peanut butter', '1 tbsp', 4], ['Protein / whey shake', '1 scoop', 24], ['Soya chunks (dry)', '30 g', 15]],
-    'Fruits': [['Banana', '1', 1.3], ['Apple', '1', 0.5], ['Orange', '1', 1], ['Papaya', '1 bowl', 1], ['Guava', '1', 2.5], ['Mango', '1', 1.5], ['Seasonal fruit bowl', '1 bowl', 1]],
-    'Drinks & sweets': [['Tea with milk', '1 cup', 1.5], ['Coffee with milk', '1 cup', 2], ['Coconut water', '1', 1], ['Kheer', '1 katori', 6], ['Halwa', '1 katori', 4], ['Gulab jamun', '1', 1.5]],
+    'Breads': [['Roti / chapati', '1 roti (40 g)', 3], ['Phulka', '1 small (30 g)', 2.5], ['Paratha (plain)', '1 (75 g)', 4], ['Aloo paratha', '1 (130 g)', 5], ['Paneer paratha', '1 (125 g)', 10], ['Methi thepla', '1 (40 g)', 3], ['Puri', '1 (25 g)', 1.5], ['Naan', '1 (90 g)', 8], ['Missi roti', '1 (50 g)', 5], ['Makki roti', '1 (60 g)', 3], ['Bajra roti', '1 (50 g)', 3.5], ['Jowar bhakri', '1 (50 g)', 3.5], ['Bread slice (brown)', '1 slice (28 g)', 3]],
+    'Rice & grains': [['Rice (cooked)', '1 katori (150 g)', 4], ['Jeera rice', '1 katori (150 g)', 4], ['Veg pulao', '1 plate (250 g)', 6], ['Veg biryani', '1 plate (250 g)', 8], ['Chicken biryani', '1 plate (280 g)', 22], ['Khichdi', '1 katori (200 g)', 6], ['Curd rice', '1 katori (150 g)', 6], ['Lemon rice', '1 katori (150 g)', 4], ['Quinoa (cooked)', '1 katori (150 g)', 6]],
+    'Dals & legumes': [['Dal (toor / arhar)', '1 katori (150 g)', 7], ['Moong dal', '1 katori (150 g)', 7], ['Masoor dal', '1 katori (150 g)', 8], ['Chana dal', '1 katori (150 g)', 8], ['Dal makhani', '1 katori (150 g)', 9], ['Rajma', '1 katori (150 g)', 9], ['Chole / chana masala', '1 katori (150 g)', 9], ['Kadhi', '1 katori (150 g)', 5], ['Sambar', '1 katori (150 g)', 5], ['Sprouts salad', '1 katori (100 g)', 7], ['Lobia', '1 katori (150 g)', 8]],
+    'Sabzi': [['Aloo sabzi', '1 katori (150 g)', 2], ['Aloo gobi', '1 katori (150 g)', 3], ['Bhindi', '1 katori (120 g)', 2], ['Baingan bharta', '1 katori (150 g)', 2], ['Palak sabzi', '1 katori (150 g)', 3], ['Mixed veg', '1 katori (150 g)', 3], ['Lauki / tori', '1 katori (150 g)', 1.5], ['Cabbage / patta gobi', '1 katori (150 g)', 2], ['Matar mushroom', '1 katori (150 g)', 6], ['Aloo matar', '1 katori (150 g)', 4], ['Soya chunks curry', '1 katori (150 g)', 15], ['Green salad', '1 plate', 1]],
+    'Paneer & dairy': [['Paneer (raw)', '100 g', 18], ['Palak paneer', '1 katori (150 g)', 12], ['Paneer bhurji', '1 katori (150 g)', 14], ['Matar paneer', '1 katori (150 g)', 10], ['Curd / dahi', '1 katori (150 g)', 5], ['Greek yogurt / hung curd', '100 g', 9], ['Raita', '1 katori (150 g)', 4], ['Milk', '1 glass (250 ml)', 8], ['Buttermilk / chaas', '1 glass (250 ml)', 3], ['Lassi', '1 glass (250 ml, sweet)', 6], ['Cheese slice', '1 (20 g)', 4], ['Tofu', '100 g', 12]],
+    'Eggs, meat & fish': [['Egg (boiled)', '1 (50 g)', 6], ['Omelette (2 eggs)', '1', 12], ['Egg bhurji (2 eggs)', '1 katori', 13], ['Egg curry (2 eggs)', '1 katori', 13], ['Chicken curry', '1 katori (150 g)', 20], ['Chicken breast (cooked)', '100 g', 31], ['Tandoori chicken', '2 pieces', 25], ['Fish curry', '1 katori (150 g)', 18], ['Mutton curry', '1 katori (150 g)', 20], ['Prawns', '100 g', 20]],
+    'Breakfast': [['Poha', '1 plate (150 g)', 5], ['Upma', '1 plate (170 g)', 6], ['Idli', '1 (40 g)', 2], ['Dosa (plain)', '1 (50 g)', 3], ['Masala dosa', '1 (200 g)', 6], ['Uttapam', '1 (75 g)', 5], ['Besan chilla', '1 (70 g)', 6], ['Moong dal chilla', '1 (70 g)', 7], ['Oats (with milk)', '1 bowl (40 g oats, 200 ml milk)', 10], ['Daliya (with milk)', '1 bowl (300 g)', 9], ['Cornflakes with milk', '1 bowl (30 g, 200 ml milk)', 9], ['Sandwich (veg)', '1 (2 slices)', 6], ['Medu vada', '1 (50 g)', 3]],
+    'Snacks': [['Roasted chana', '30 g', 6], ['Peanuts', '30 g', 8], ['Almonds', '10 (12 g)', 2.5], ['Makhana (roasted)', '1 bowl (28 g)', 3], ['Dhokla', '2 pieces (80 g)', 5], ['Samosa', '1 (80 g)', 4], ['Pakora', '4 pieces', 4], ['Bhel puri', '1 plate', 4], ['Biscuits', '4 (30 g)', 2], ['Peanut butter', '1 tbsp (16 g)', 4], ['Protein / whey shake', '1 scoop (30 g, in water)', 24], ['Soya chunks (dry)', '30 g', 15]],
+    'Fruits': [['Banana', '1 medium (118 g)', 1.3], ['Apple', '1 medium (180 g)', 0.5], ['Orange', '1 (130 g)', 1], ['Papaya', '1 bowl (140 g)', 1], ['Guava', '1 (100 g)', 2.5], ['Mango', '1 medium (200 g flesh)', 1.5], ['Seasonal fruit bowl', '1 bowl (150 g)', 1]],
+    'Drinks & sweets': [['Tea with milk', '1 cup (1½ tsp sugar)', 1.5], ['Coffee with milk', '1 cup (1½ tsp sugar)', 2], ['Coconut water', '1 (240 ml)', 1], ['Kheer', '1 katori (150 g)', 5], ['Halwa', '1 katori (130 g)', 3], ['Gulab jamun', '1 (50 g)', 1.5]],
   };
-  /* 1.16: calories, fat and carbohydrate in one serving — [kcal, fat g, carbs g], approximate for usual home cooking (IFCT 2017 / NIN, rounded) */
+  /* 1.16: calories, fat and carbohydrate in one serving — [kcal, fat g, carbs g], approximate for usual home cooking
+     (IFCT 2017 / NIN, rounded). Reviewed in 1.26.17.37 against the Indian Nutrient Databank (Vijayakumar et al. 2024: 1,014 recipes from IFCT values;
+     its deep-fried recipes count the whole pan of oil, so those keep usual values) and 4 kcal a gram of protein and carbs, 9 of fat; 15 foods corrected. */
   const NUT = {
-    'Roti / chapati': [110, 3, 18], 'Phulka': [80, 1, 15], 'Paratha (plain)': [230, 9, 32], 'Aloo paratha': [290, 11, 40], 'Paneer paratha': [330, 15, 35], 'Methi thepla': [140, 5, 20], 'Puri': [100, 6, 10], 'Naan': [260, 5, 45], 'Missi roti': [150, 5, 20], 'Makki roti': [150, 5, 25], 'Bajra roti': [130, 4, 22], 'Jowar bhakri': [120, 2, 23], 'Bread slice (brown)': [70, 1, 12],
-    'Rice (cooked)': [195, 0.5, 43], 'Jeera rice': [230, 5, 42], 'Veg pulao': [330, 9, 55], 'Veg biryani': [420, 14, 60], 'Chicken biryani': [500, 18, 55], 'Khichdi': [210, 5, 33], 'Curd rice': [220, 6, 33], 'Lemon rice': [250, 8, 40], 'Quinoa (cooked)': [180, 3, 32],
+    'Roti / chapati': [110, 3, 18], 'Phulka': [80, 1, 15], 'Paratha (plain)': [230, 9, 32], 'Aloo paratha': [290, 11, 40], 'Paneer paratha': [325, 17, 33], 'Methi thepla': [140, 5, 20], 'Puri': [100, 6, 10], 'Naan': [260, 5, 45], 'Missi roti': [150, 5, 20], 'Makki roti': [150, 5, 25], 'Bajra roti': [130, 4, 22], 'Jowar bhakri': [120, 2, 23], 'Bread slice (brown)': [70, 1, 12],
+    'Rice (cooked)': [195, 0.5, 43], 'Jeera rice': [230, 5, 42], 'Veg pulao': [330, 9, 55], 'Veg biryani': [415, 15, 62], 'Chicken biryani': [500, 18, 62], 'Khichdi': [200, 5, 33], 'Curd rice': [220, 6, 33], 'Lemon rice': [250, 8, 40], 'Quinoa (cooked)': [180, 3, 32],
     'Dal (toor / arhar)': [150, 4, 20], 'Moong dal': [140, 3, 19], 'Masoor dal': [150, 4, 20], 'Chana dal': [180, 5, 24], 'Dal makhani': [260, 15, 22], 'Rajma': [210, 7, 28], 'Chole / chana masala': [240, 9, 30], 'Kadhi': [160, 9, 13], 'Sambar': [130, 4, 18], 'Sprouts salad': [110, 1, 18], 'Lobia': [190, 5, 26],
-    'Aloo sabzi': [170, 8, 22], 'Aloo gobi': [150, 8, 16], 'Bhindi': [120, 8, 10], 'Baingan bharta': [130, 9, 11], 'Palak sabzi': [100, 7, 7], 'Mixed veg': [130, 7, 13], 'Lauki / tori': [80, 5, 8], 'Cabbage / patta gobi': [90, 5, 9], 'Matar mushroom': [150, 8, 13], 'Aloo matar': [180, 8, 22], 'Soya chunks curry': [210, 8, 15], 'Green salad': [40, 0.3, 8],
-    'Paneer (raw)': [265, 20, 4], 'Palak paneer': [270, 20, 10], 'Paneer bhurji': [300, 22, 8], 'Matar paneer': [290, 20, 14], 'Curd / dahi': [90, 4.5, 7], 'Greek yogurt / hung curd': [75, 3, 5], 'Raita': [80, 3, 8], 'Milk': [150, 8, 12], 'Buttermilk / chaas': [40, 1, 5], 'Lassi': [220, 6, 35], 'Cheese slice': [60, 4.5, 1], 'Tofu': [80, 4.5, 2],
-    'Egg (boiled)': [75, 5, 0.6], 'Omelette (2 eggs)': [190, 14, 2], 'Egg bhurji (2 eggs)': [220, 16, 4], 'Egg curry (2 eggs)': [250, 18, 8], 'Chicken curry': [250, 14, 6], 'Chicken breast (cooked)': [165, 3.6, 0], 'Tandoori chicken': [260, 13, 4], 'Fish curry': [220, 12, 6], 'Mutton curry': [300, 20, 6], 'Prawns': [105, 1.5, 1],
+    'Aloo sabzi': [170, 8, 22], 'Aloo gobi': [150, 8, 16], 'Bhindi': [120, 8, 10], 'Baingan bharta': [130, 9, 11], 'Palak sabzi': [100, 7, 7], 'Mixed veg': [130, 7, 13], 'Lauki / tori': [80, 5, 8], 'Cabbage / patta gobi': [90, 5, 9], 'Matar mushroom': [150, 8, 13], 'Aloo matar': [180, 8, 22], 'Soya chunks curry': [195, 8, 15], 'Green salad': [40, 0.3, 8],
+    'Paneer (raw)': [265, 20, 4], 'Palak paneer': [270, 20, 10], 'Paneer bhurji': [300, 22, 8], 'Matar paneer': [220, 14, 14], 'Curd / dahi': [90, 4.5, 7], 'Greek yogurt / hung curd': [85, 3, 5], 'Raita': [80, 3, 8], 'Milk': [150, 8, 12], 'Buttermilk / chaas': [40, 1, 5], 'Lassi': [220, 6, 35], 'Cheese slice': [60, 4.5, 1], 'Tofu': [120, 7, 3],
+    'Egg (boiled)': [75, 5, 0.6], 'Omelette (2 eggs)': [190, 14, 2], 'Egg bhurji (2 eggs)': [220, 16, 4], 'Egg curry (2 eggs)': [250, 18, 8], 'Chicken curry': [250, 16, 6], 'Chicken breast (cooked)': [165, 3.6, 0], 'Tandoori chicken': [240, 14, 4], 'Fish curry': [205, 12, 6], 'Mutton curry': [300, 20, 6], 'Prawns': [105, 1.5, 1],
     'Poha': [250, 8, 40], 'Upma': [250, 9, 36], 'Idli': [60, 0.4, 12], 'Dosa (plain)': [130, 4, 20], 'Masala dosa': [330, 13, 45], 'Uttapam': [200, 6, 30], 'Besan chilla': [150, 6, 17], 'Moong dal chilla': [140, 4, 18], 'Oats (with milk)': [250, 7, 35], 'Daliya (with milk)': [230, 6, 38], 'Cornflakes with milk': [230, 4, 40], 'Sandwich (veg)': [250, 9, 33], 'Medu vada': [130, 8, 12],
-    'Roasted chana': [110, 2, 18], 'Peanuts': [170, 14, 5], 'Almonds': [70, 6, 2.5], 'Makhana (roasted)': [100, 1, 20], 'Dhokla': [150, 6, 20], 'Samosa': [260, 17, 24], 'Pakora': [200, 13, 16], 'Bhel puri': [250, 8, 40], 'Biscuits': [140, 6, 20], 'Peanut butter': [95, 8, 3], 'Protein / whey shake': [120, 1.5, 3], 'Soya chunks (dry)': [105, 0.2, 10],
-    'Banana': [105, 0.4, 27], 'Apple': [95, 0.3, 25], 'Orange': [60, 0.2, 15], 'Papaya': [60, 0.4, 15], 'Guava': [70, 1, 15], 'Mango': [200, 1, 50], 'Seasonal fruit bowl': [90, 0.4, 22],
-    'Tea with milk': [60, 2, 9], 'Coffee with milk': [80, 3, 10], 'Coconut water': [45, 0.5, 9], 'Kheer': [220, 7, 33], 'Halwa': [300, 15, 38], 'Gulab jamun': [150, 7, 20],
+    'Roasted chana': [110, 2, 18], 'Peanuts': [170, 14, 5], 'Almonds': [70, 6, 2.5], 'Makhana (roasted)': [100, 1, 20], 'Dhokla': [160, 6, 21], 'Samosa': [260, 17, 24], 'Pakora': [200, 13, 16], 'Bhel puri': [250, 8, 40], 'Biscuits': [140, 6, 20], 'Peanut butter': [95, 8, 3], 'Protein / whey shake': [120, 1.5, 3], 'Soya chunks (dry)': [105, 0.2, 10],
+    'Banana': [105, 0.4, 27], 'Apple': [95, 0.3, 25], 'Orange': [60, 0.2, 15], 'Papaya': [60, 0.4, 15], 'Guava': [70, 1, 15], 'Mango': [130, 0.8, 31], 'Seasonal fruit bowl': [90, 0.4, 22],
+    'Tea with milk': [60, 2, 9], 'Coffee with milk': [80, 3, 10], 'Coconut water': [45, 0.5, 9], 'Kheer': [215, 7, 33], 'Halwa': [300, 15, 38], 'Gulab jamun': [150, 7, 20],
   };
   const DEFAULT_FOODS = Object.keys(FOODS).flatMap(c => FOODS[c].map(x => { const n = NUT[x[0]] || []; return { name: x[0], serving: x[1], p: x[2], kcal: n[0], fat: n[1], carb: n[2], cat: c }; }));
+  /* 1.26.17.37: common dishes people add themselves: [name, serving it is for, protein, kcal, fat, carbs, 'p' = in proportion to the protein you gave] */
+  const REF = [[/kuttu.*(roti|paratha)/i, '1 roti (55 g)', 3, 135, 3.5, 23], [/paneer.*momo|momo.*paneer/i, '1 piece (25 g)', 2, 50, 1.8, 6.5], [/momo/i, '1 piece (25 g)', 1.3, 40, 1.2, 6], [/chill?[iy].*paneer|paneer.*chill?[iy]/i, '1 katori (150 g)', 15, 330, 23, 16], [/shimla.*mirch|capsicum/i, '1 katori (150 g)', 3, 160, 8, 19],
+    [/moong.*(chh?ilk|brown|whole|sabut)/i, '1 katori (150 g)', 8.5, 155, 3.5, 22], [/sattu.*(shakar|sugar|cheeni|gur|meetha)/i, '1 glass (30 g sattu, 1 tbsp sugar)', 7, 178, 2, 33], [/sattu/i, '1 glass (30 g sattu)', 7, 120, 2, 19], [/paneer.*(pasta|macaroni)/i, '1 large plate (100 g paneer)', 28, 650, 26, 76], [/pasta|macaroni/i, '1 plate (250 g)', 11, 420, 14, 62],
+    [/parl.*g\b/i, '1 biscuit (5.5 g)', 0.4, 25, 0.8, 4.2], [/masala oats/i, '1 katori', 5, 155, 4.5, 23], [/(neutri|neurti|nutri|soya).*(chawal|rice|pulao)/i, '1 bowl (300 g)', 15, 385, 6, 67], [/soya? ?chunk/i, '1 katori', 12, 110, 3, 8], [/beans.*a+l+[uo]+|a+l+[uo]+.*beans/i, '1 katori (150 g)', 3, 146, 6, 20],
+    [/protein (drink|shake|powder)|whey/i, '1 scoop (30 g)', 24, 120, 1.5, 3, 'p'], [/rajma.*(chawal|rice)/i, '1 plate (350 g)', 12, 425, 8, 76], [/kadhi.*(chawal|rice)/i, '1 plate (350 g)', 9, 360, 10, 58], [/da+l.*(chawal|rice)/i, '1 plate (350 g)', 11, 345, 5, 64], [/maggi|instant noodle/i, '1 pack (70 g)', 7, 310, 12, 44], [/chow ?mein|noodle/i, '1 plate (250 g)', 9, 400, 14, 60],
+    [/pizza/i, '1 slice (105 g)', 11, 280, 11, 34], [/ladd?[ou]+/i, '1 (40 g)', 3, 180, 10, 20], [/sabudana.*khich/i, '1 bowl (200 g)', 5, 380, 20, 45]];
+  const has = v => v != null && v !== '' && isFinite(+v), kc = f => 4 * (+f.p || 0) + 9 * (+f.fat || 0) + 4 * (+f.carb || 0), r1 = n => Math.round(n * 10) / 10;
+  const refOf = f => { const x = REF.find(y => y[0].test(f.name || '')); if (!x) return null; const m = x[6] === 'p' && +f.p > 0 ? +f.p / x[2] : 1; return { serving: x[1], p: r1(x[2] * m), kcal: Math.round(x[3] * m), fat: r1(x[4] * m), carb: r1(x[5] * m) }; };
+  /* what is missing in a food of yours is filled in for the totals (marked ≈); what you typed is never changed by itself */
+  const fillFood = f => {
+    if (has(f.kcal) && has(f.fat) && has(f.carb)) return f; const o = Object.assign({}, f), x = refOf(f);
+    if (!has(o.kcal)) { if (x) o.kcal = x.kcal; else if (has(o.fat) && has(o.carb)) o.kcal = Math.round(kc(o)); else return f; if (!has(o.fat) && x) o.fat = x.fat; if (!has(o.carb)) o.carb = r1(Math.max(0, (o.kcal - 4 * (+o.p || 0) - 9 * (+o.fat || 0)) / 4)); }
+    else { if (!has(o.fat) && x) o.fat = x.fat; if (!has(o.carb) && has(o.fat)) o.carb = r1(Math.max(0, (+o.kcal - 4 * (+o.p || 0) - 9 * +o.fat) / 4)); }
+    o.est = true; return o;
+  };
+  /* a food of yours that needs a look: { why, to: the values suggested (with the serving, when the whole food is taken from the usual values) } */
+  LI.checkFood = f => {
+    const x = refOf(f), full = fillFood(f), out = { p: has(f.p) ? +f.p : x ? x.p : 0, kcal: full.kcal, fat: full.fat, carb: full.carb }, why = [];
+    if (!has(f.kcal)) { if (!has(full.kcal)) return { why: 'no calories, and no usual value is known for it — it counts as 0', to: null }; why.push('calories were missing'); }
+    else if ((!has(f.carb) || !has(f.fat)) && has(full.carb) && has(full.fat)) why.push((!has(f.carb) ? 'carbs were' : 'fat was') + ' missing');
+    if (x && has(f.p) && Math.abs(+f.p - x.p) > Math.max(1, x.p * .4)) { why.push('protein ' + r1(+f.p) + ' g looks ' + (+f.p > x.p ? 'too high' : 'too low') + ' for ' + x.serving); Object.assign(out, x); }
+    else if (has(f.kcal) && has(f.fat) && has(f.carb) && Math.abs(kc(f) - +f.kcal) > Math.max(12, +f.kcal * .15)) {
+      why.push('its protein, fat and carbs add up to ' + Math.round(kc(f)) + ' kcal, not ' + Math.round(+f.kcal)); const c = (+f.kcal - 4 * (+f.p || 0) - 9 * +f.fat) / 4; if (c > 0) out.carb = r1(c); else out.kcal = Math.round(kc(f));
+    }
+    return why.length ? { why: why.join('; '), to: out } : null;
+  };
+  let afc = null;   // one list for the whole of a page being drawn
   const allFoods = () => {
-    const mine = (LS().foods || []).map(f => Object.assign({ mine: true }, f));
+    if (afc) return afc; Promise.resolve().then(() => { afc = null; });
+    const mine = (LS().foods || []).map(f => Object.assign({ mine: true }, fillFood(f)));
     const names = new Set(mine.map(f => f.name.toLowerCase()));
-    return mine.concat(DEFAULT_FOODS.filter(f => !names.has(f.name.toLowerCase())));   // your version of a food wins
+    return (afc = mine.concat(DEFAULT_FOODS.filter(f => !names.has(f.name.toLowerCase()))));   // your version of a food wins
   };
   const food = name => { const n = String(name || '').toLowerCase(); return allFoods().find(f => f.name.toLowerCase() === n) || null; };
   const mealItems = (d, k) => { const v = (LS().meals[d] || {})[k]; return Array.isArray(v) ? v : v ? [{ f: String(v), q: 1 }] : []; };
@@ -193,12 +223,12 @@
   /* totals of a list of foods: kcal, protein, fat, carbs, and how many foods have no calories yet */
   const tot = list => list.reduce((a, x) => {
     const f = food(x.f), q = +x.q || 0;
-    if (!f) { a.unk++; return a; }
+    if (!f) { a.unk++; return a; } if (f.est) a.est++;
     a.p += (+f.p || 0) * q;
     if (f.kcal == null || f.kcal === '') a.unk++; else { a.kcal += +f.kcal * q; a.fat += (+f.fat || 0) * q; a.carb += (+f.carb || 0) * q; }
     return a;
-  }, { kcal: 0, p: 0, fat: 0, carb: 0, unk: 0 });
-  const dayTot = d => { const out = { kcal: 0, p: 0, fat: 0, carb: 0, unk: 0 }; MEALS.forEach(m => { const t = tot(mealItems(d, m[0])); Object.keys(out).forEach(k => { out[k] += t[k]; }); }); return out; };
+  }, { kcal: 0, p: 0, fat: 0, carb: 0, unk: 0, est: 0 });
+  const dayTot = d => { const out = { kcal: 0, p: 0, fat: 0, carb: 0, unk: 0, est: 0 }; MEALS.forEach(m => { const t = tot(mealItems(d, m[0])); Object.keys(out).forEach(k => { out[k] += t[k]; }); }); return out; };
   const g1 = n => Math.round(n * 10) / 10;
   const need = () => { const t = LI.targets(); return t ? t.p : 0; };
   /* 1.16: calorie, protein, fat and carb targets from your body and your goal
@@ -254,8 +284,8 @@
       save(v, api) {
         ED.store.checkpoint('Food');
         const old = l.foods.find(f => f.name.toLowerCase() === v.name.toLowerCase());
-        if (old) Object.assign(old, v, { updatedAt: Date.now() }); else l.foods.push(Object.assign({ id: U.uid('fd'), updatedAt: Date.now() }, v));
-        ED.store.commit(); api.close(); ED.ui.toast(v.name + ' is in the food list');
+        if (old) { Object.assign(old, v, { updatedAt: Date.now() }); delete old.okv; } else l.foods.push(Object.assign({ id: U.uid('fd'), updatedAt: Date.now() }, v));
+        afc = null; ED.store.commit(); api.close(); ED.ui.toast(v.name + ' is in the food list');
         if (then) then(v.name);
       },
     });
@@ -356,6 +386,51 @@
     if (same) same.q = (+same.q || 0) + 1; else list.push({ f: v, q: 1 });
     setMeal(d, k, list); ED.store.commit();
   };
+  /* 1.26.17.37: the food picker — search or browse, tap to add, tap again for one more; it stays open until Done */
+  LI.pickFood = (d, k) => {
+    const M = MEALS.find(m => m[0] === k), used = {}; let grp = '', q = '';
+    const seen = day => MEALS.forEach(m => { const v = (day || {})[m[0]]; (Array.isArray(v) ? v : []).forEach(x => { used[x.f] = (used[x.f] || 0) + (m[0] === k ? 3 : 1); }); });
+    for (let i = 0; i < 7; i++) seen(LS().meals[i]); (LS().mealPlans || []).forEach(p => p.kind === 'day' ? seen(p.day) : Object.values(p.meals || {}).forEach(seen));
+    ED.ui.modal({
+      title: 'Add to ' + U.DAYS[d] + ' ' + M[1].toLowerCase(), cls: 'st-modal fq-modal',
+      body: '<input type="search" id="fq-q" class="field" placeholder="Search — dal, paneer, roti…" aria-label="Search foods" autocomplete="off"><div class="fq-chips" role="group" aria-label="Group"></div><ul class="fq-list"></ul>',
+      footer: '<button type="button" class="btn small ghost" data-x="new">' + ED.icon('plus') + 'A food not in the list</button><span class="grow"></span><button type="button" class="btn primary" data-mclose>Done</button>',
+      onMount(el, api) {
+        const list = el.querySelector('.fq-list'), chips = el.querySelector('.fq-chips'), inp = el.querySelector('#fq-q');
+        const draw = () => {
+          const all = allFoods(), cats = Array.from(new Set(all.map(f => f.mine ? 'My foods' : f.cat))), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+          chips.innerHTML = [['', 'Often used']].concat(cats.map(c => [c, c])).map(c => '<button type="button" class="chip-b' + (!q && c[0] === grp ? ' on' : '') + '" data-g="' + e(c[0]) + '" aria-pressed="' + (!q && c[0] === grp) + '">' + e(c[1]) + '</button>').join('');
+          let rows = q ? all.filter(f => words.every(w => (f.name + ' ' + (f.cat || '')).toLowerCase().indexOf(w) >= 0)) : grp ? all.filter(f => (f.mine ? 'My foods' : f.cat) === grp) : all.filter(f => used[f.name]).sort((a, b) => used[b.name] - used[a.name]).slice(0, 24);
+          if (!q && !grp && rows.length < 6) rows = rows.concat(all.filter(f => rows.indexOf(f) < 0).slice(0, 20));
+          const now = mealItems(d, k);
+          list.innerHTML = rows.map(f => { const x = now.find(i => i.f === f.name); return '<li><button type="button" class="fq-row' + (x ? ' on' : '') + '" data-f="' + e(f.name) + '"><span class="fq-n"><b>' + e(f.name) + '</b><span class="hint">' + e(f.serving || '1 serving') + '</span></span><span class="fq-v num"><b>' + (has(f.kcal) ? (f.est ? '≈ ' : '') + Math.round(f.kcal) + ' kcal' : 'no calories') + '</b><span class="hint">' + g1(+f.p || 0) + ' g protein</span></span><span class="fq-a num">' + (x ? fmtq(x.q) + ' ✓' : '＋') + '</span></button></li>'; }).join('') ||
+            '<li class="hint fq-none">No food called “' + e(q) + '”. Use “A food not in the list” below to add it once.</li>';
+        };
+        draw(); inp.addEventListener('input', () => { q = inp.value.trim(); list.scrollTop = 0; draw(); });
+        inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); const b = q && list.querySelector('.fq-row'); if (b) { b.click(); inp.value = q = ''; draw(); } } });
+        chips.addEventListener('click', ev => { const b = ev.target.closest('[data-g]'); if (!b) return; grp = b.dataset.g; q = inp.value = ''; list.scrollTop = 0; draw(); });
+        list.addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (!b) return; const y = list.scrollTop; addFood(d, k, b.dataset.f); draw(); list.scrollTop = y; });
+        el.querySelector('[data-x="new"]').addEventListener('click', () => { api.close(); LI.editFood(q, name => addFood(d, k, name)); });
+        if (window.matchMedia('(pointer: fine)').matches) setTimeout(() => inp.focus(), 40);
+      },
+    });
+  };
+  const addFood = (d, k, name) => { const list = mealItems(d, k), same = list.find(x => x.f === name); if (same) same.q = (+same.q || 0) + 1; else list.push({ f: name, q: 1 }); setMeal(d, k, list); ED.store.commit(); };
+  A['ml-add'] = el => LI.pickFood(+el.dataset.d, el.dataset.m);
+  A['ml-step'] = el => { const d = el.dataset.d, k = el.dataset.m, list = mealItems(d, k), it = list[+el.dataset.i]; if (!it) return; it.q = Math.max(0.5, Math.round(((+it.q || 0) + 0.5 * el.dataset.dir) * 100) / 100); setMeal(d, k, list); ED.store.commit(); };
+  A['ml-prev'] = el => { const d = +el.dataset.d, k = el.dataset.m, src = mealItems((d + 6) % 7, k); if (!src.length) return; ED.store.checkpoint('Copy meal'); setMeal(d, k, src.map(x => ({ f: x.f, q: x.q }))); ED.store.commit(); ED.ui.undoToast('Copied from ' + U.DAYS[(d + 6) % 7]); };
+  A['ml-tab'] = el => { st().mtab = el.dataset.k; ED.app.render(); };
+  /* the review of your own foods */
+  const fixFood = f => { const c = LI.checkFood(f); if (!c || !c.to) return false; Object.assign(f, c.to, { updatedAt: Date.now() }); return true; };
+  const toCheck = () => (LS().foods || []).map(f => [f, f.okv ? null : LI.checkFood(f)]).filter(x => x[1]);
+  A['mv-use'] = el => { const f = (LS().foods || []).find(x => x.id === el.dataset.id); if (!f) return; ED.store.checkpoint('Correct food values'); fixFood(f); afc = null; ED.store.commit(); ED.ui.undoToast('Corrected: ' + f.name); };
+  A['mv-all'] = () => { ED.store.checkpoint('Correct food values'); const n = toCheck().filter(x => fixFood(x[0])).length; afc = null; ED.store.commit(); ED.ui.undoToast(U.plural(n, 'food') + ' corrected'); };
+  A['mv-keep'] = el => { const f = (LS().foods || []).find(x => x.id === el.dataset.id); if (!f) return; f.okv = true; f.updatedAt = Date.now(); ED.store.commit(); ED.ui.toast('Your values for ' + f.name + ' are kept'); };
+  document.addEventListener('input', ev => {
+    if (ev.target.id !== 'mv-q') return; const w = ev.target.value.toLowerCase().trim(); let any = false;
+    U.$$('.mv-sec').forEach(x => { let n = 0; U.$$('.mv-row', x).forEach(y => { const on = !w || y.dataset.n.indexOf(w) >= 0; y.hidden = !on; if (on) n++; }); x.hidden = !n; if (n) any = true; });
+    const z = document.getElementById('mv-none'); if (z) z.hidden = any;
+  });
   CH['ls-fq'] = el => { const d = el.dataset.d, k = el.dataset.m, list = mealItems(d, k), it = list[+el.dataset.i]; if (!it) return; it.q = Math.max(0, +el.value || 0); setMeal(d, k, list); ED.store.commit(); };
   A['ls-fdel'] = el => { const d = el.dataset.d, k = el.dataset.m, list = mealItems(d, k); list.splice(+el.dataset.i, 1); setMeal(d, k, list); ED.store.commit(); };
   A['ls-mday'] = el => { st().mday = +el.dataset.d; ED.app.render(); };
@@ -385,40 +460,37 @@
   const meterRow = (label, have, want, unit, cls) => '<div class="ml-meter ' + (cls || '') + '"><span class="ml-ml">' + label + '</span><span class="ml-bar' + (want && have > want * 1.08 && cls !== 'p' ? ' over' : want && have >= want * 0.92 ? ' ok' : '') + '"><i style="width:' + pct(have, want) + '%"></i></span><span class="num ml-mv">' + Math.round(have) + (want ? ' / ' + want : '') + ' ' + unit + '</span></div>';
   const fmtq = q => (+q === 0.5 ? '½' : +q === 1.5 ? '1½' : String(+q));
   LI.mealMonthLeft = head => {
-    const l = LS(), s = st(), today = new Date().getDay(), t = LI.targets();
-    const wk = wdays(), order = wk.map(k => U.dow(k));
-    const day = s.mday != null ? +s.mday : today;
-    const cats = {}; allFoods().forEach(f => { const c = f.mine ? 'My foods' : f.cat; (cats[c] = cats[c] || []).push(f); });
-    const picker = (d, k) => '<select class="field ls-fpick" data-change="ls-fadd" data-d="' + d + '" data-m="' + k + '" aria-label="Add a food"><option value="">＋ Add food…</option>' +
-      Object.keys(cats).map(c => '<optgroup label="' + e(c) + '">' + cats[c].map(f => opt(f.name, f.name + ' — ' + f.serving + ' · ' + (f.kcal != null && f.kcal !== '' ? Math.round(f.kcal) + ' kcal · ' : '') + g1(f.p) + ' g protein', false)).join('') + '</optgroup>').join('') +
-      '<option value="__new">✎ A food not in the list…</option></select>';
+    const s = st(), today = new Date().getDay(), t = LI.targets();
+    const wk = wdays(), order = wk.map(k => U.dow(k)), day = s.mday != null ? +s.mday : today;
     const strip = '<div class="ml-week" role="group" aria-label="Day">' + order.map(d => {
-      const x = dayTot(d), k = wk.find(z => U.dow(z) === d);
-      return '<button type="button" class="ml-wd' + (d === day ? ' sel' : '') + (d === today ? ' today' : '') + (t && x.p >= t.p * 0.95 ? ' pok' : '') + '" data-act="ls-mday" data-d="' + d + '" aria-pressed="' + (d === day) + '"><b>' + U.DAY3[d] + ' <span class="hint num">' + (k ? +k.slice(8) : '') + '</span></b>' +
-        '<span class="num ml-k">' + Math.round(x.kcal) + '<small> kcal</small></span><span class="num ml-p">' + Math.round(x.p) + ' g P</span>' +
-        (t ? '<span class="ml-mini"><i class="k" style="width:' + pct(x.kcal, t.kcal) + '%"></i></span><span class="ml-mini"><i class="p" style="width:' + pct(x.p, t.p) + '%"></i></span>' : '') + '</button>';
+      const x = dayTot(d), k = wk.find(z => U.dow(z) === d), over = t && x.kcal > t.kcal * 1.08;
+      return '<button type="button" class="ml-wd' + (d === day ? ' sel' : '') + (d === today ? ' today' : '') + (over ? ' over' : '') + '" data-act="ls-mday" data-d="' + d + '" aria-pressed="' + (d === day) + '" title="' + U.DAYS[d] + ': ' + Math.round(x.kcal) + ' kcal, ' + Math.round(x.p) + ' g protein"><b>' + U.DAY3[d] + '</b><span class="hint num">' + (k ? +k.slice(8) : '') + '</span>' +
+        '<span class="num ml-k">' + (x.kcal ? Math.round(x.kcal).toLocaleString('en-IN') : '—') + '</span><span class="ml-mini"><i class="k" style="width:' + (t ? pct(x.kcal, t.kcal) : x.kcal ? 100 : 0) + '%"></i></span></button>';
     }).join('') + '</div>';
-    const dt = dayTot(day);
-    const sum = '<div class="ml-daysum"><div class="ml-dsh"><b>' + U.DAYS[day] + '</b>' + (t ? '<span class="hint">targets from your numbers on the right</span>' : '<span class="hint">enter your weight on the right for targets</span>') + '</div>' +
-      meterRow('Calories', dt.kcal, t && t.kcal, 'kcal', 'k') + meterRow('Protein', dt.p, t && t.p, 'g', 'p') + meterRow('Fat', dt.fat, t && t.fat, 'g', 'f') + meterRow('Carbs', dt.carb, t && t.carb, 'g', 'c') +
-      (dt.unk ? '<p class="hint">' + U.plural(dt.unk, 'food') + ' without calories yet — click “add calories” beside it.</p>' : '') + '</div>';
+    const dt = dayTot(day), left = t ? t.kcal - Math.round(dt.kcal) : 0, share = t ? Math.min(1, dt.kcal / t.kcal) : 0, C = 2 * Math.PI * 42;
+    const ring = '<div class="mr-ring" role="img" aria-label="' + Math.round(dt.kcal) + (t ? ' of ' + t.kcal : '') + ' kcal"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="v' + (t && left < -t.kcal * 0.08 ? ' over' : '') + '" cx="50" cy="50" r="42" stroke-dasharray="' + (share * C).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg><span><b class="num">' + Math.round(dt.kcal).toLocaleString('en-IN') + '</b><i>' + (t ? 'of ' + t.kcal.toLocaleString('en-IN') + ' kcal' : 'kcal') + '</i></span></div>';
+    const say = !dt.kcal && !dt.p ? 'Nothing planned yet. Add foods to a meal below.' : !t ? 'Enter your weight under “My targets” to see how much you need.' :
+      (Math.abs(left) <= t.kcal * 0.08 ? 'Calories are on target' : left > 0 ? left.toLocaleString('en-IN') + ' kcal left for the day' : (-left).toLocaleString('en-IN') + ' kcal over the target') + ', ' + (dt.p >= t.p * 0.95 ? 'and protein is enough.' : 'and protein is ' + Math.round(t.p - dt.p) + ' g short.');
+    const sum = '<section class="ml-daysum">' + ring + '<div class="mr-side"><h3 class="mr-day">' + U.DAYS[day] + (day === today ? ' <span class="mr-now">today</span>' : '') + '</h3><p class="mr-say">' + e(say) + '</p>' +
+      meterRow('Protein', dt.p, t && t.p, 'g', 'p') + meterRow('Carbs', dt.carb, t && t.carb, 'g', 'c') + meterRow('Fat', dt.fat, t && t.fat, 'g', 'f') + '</div>' +
+      (dt.unk || dt.est ? '<p class="hint mr-note">' + (dt.unk ? U.plural(dt.unk, 'food') + ' without calories, counted as 0. ' : '') + (dt.est ? '≈ marks ' + U.plural(dt.est, 'food') + ' with estimated values. ' : '') + '<button type="button" class="link-btn" data-act="ml-tab" data-k="values">Review them</button></p>' : '') + '</section>';
     const meals = MEALS.map(x => {
-      const items = mealItems(day, x[0]), mt = tot(items);
-      return '<section class="ls-meal ml-meal m-' + x[0] + '"><h4 class="ls-gh"><span class="ml-mi" aria-hidden="true">' + MICON[x[0]] + '</span>' + x[1] + ' <span class="hint num">' + Math.round(mt.kcal) + ' kcal · ' + g1(mt.p) + ' g protein · ' + g1(mt.fat) + ' g fat</span></h4>' +
-        '<ul class="ls-list">' + items.map((it, i) => { const f = food(it.f), q = +it.q || 0; const nk = f && f.kcal != null && f.kcal !== ''; return '<li class="ls-row' + (f ? '' : ' unk') + '"><input type="number" class="ls-in ls-q num" min="0" step="0.5" value="' + e(it.q) + '" data-change="ls-fq" data-d="' + day + '" data-m="' + x[0] + '" data-i="' + i + '" aria-label="Servings">' +
-          '<span class="ls-text">× ' + e(it.f) + (f ? ' <span class="hint">(' + e(f.serving) + ')</span>' : '') + (!f || !nk ? ' <button type="button" class="link-btn" data-act="ls-food-new" data-name="' + e(it.f) + '">' + (f ? 'add calories' : 'add its nutrition') + '</button>' : '') + '</span>' +
-          '<span class="num ls-p">' + (nk ? Math.round(f.kcal * q) + ' kcal' : '—') + '</span><span class="num ls-p">' + (f ? g1(f.p * q) + ' g' : '—') + '</span>' +
-          '<button type="button" class="icon-btn sm" data-act="ls-fdel" data-d="' + day + '" data-m="' + x[0] + '" data-i="' + i + '" aria-label="Remove ' + e(it.f) + '">' + ED.icon('x') + '</button></li>'; }).join('') + '</ul>' + picker(day, x[0]) + '</section>';
+      const items = mealItems(day, x[0]), mt = tot(items), at = 'data-d="' + day + '" data-m="' + x[0] + '"', prev = !items.length && mealItems((day + 6) % 7, x[0]).length;
+      return '<section class="mq m-' + x[0] + '"><header class="mq-h"><span class="ml-mi" aria-hidden="true">' + MICON[x[0]] + '</span><h4>' + x[1] + '</h4>' + (items.length ? '<span class="num mq-t"><b>' + Math.round(mt.kcal) + ' kcal</b><span class="hint">' + g1(mt.p) + ' g protein</span></span>' : '') + '</header>' +
+        (items.length ? '<ul class="mq-list">' + items.map((it, i) => {
+          const f = food(it.f), q = +it.q || 0, nk = f && has(f.kcal), ai = at + ' data-i="' + i + '"';
+          return '<li class="mq-row' + (nk ? '' : ' unk') + '"><div class="mq-n"><button type="button" class="mq-name" data-act="ls-food-new" data-name="' + e(it.f) + '" title="See or change its values">' + e(it.f) + '</button><span class="hint">' + (f ? e(f.serving || '1 serving') : 'not in the food list') + (nk ? '' : ' · <button type="button" class="link-btn" data-act="ls-food-new" data-name="' + e(it.f) + '">add calories</button>') + '</span></div>' +
+            '<div class="mq-step"><button type="button" data-act="ml-step" data-dir="-1" ' + ai + ' aria-label="Less ' + e(it.f) + '"' + (q <= 0.5 ? ' disabled' : '') + '>−</button><input type="number" class="num" min="0" step="0.5" value="' + e(it.q) + '" data-change="ls-fq" ' + ai + ' aria-label="Servings of ' + e(it.f) + '"><button type="button" data-act="ml-step" data-dir="1" ' + ai + ' aria-label="More ' + e(it.f) + '">+</button></div>' +
+            '<div class="mq-v num"><b>' + (nk ? (f.est ? '≈ ' : '') + Math.round(f.kcal * q) : '—') + '<small> kcal</small></b><span class="hint">' + (f ? g1((+f.p || 0) * q) + ' g P' : '') + '</span></div>' +
+            '<button type="button" class="icon-btn sm" data-act="ls-fdel" ' + ai + ' aria-label="Remove ' + e(it.f) + '" title="Remove">' + ED.icon('x') + '</button></li>';
+        }).join('') + '</ul>' : '') +
+        '<div class="mq-f"><button type="button" class="btn small" data-act="ml-add" ' + at + '>' + ED.icon('plus') + 'Add food</button>' + (prev ? '<button type="button" class="btn small ghost" data-act="ml-prev" ' + at + '>' + ED.icon('copy') + 'Same as ' + U.DAYS[(day + 6) % 7] + '</button>' : '') + '</div></section>';
     }).join('');
-    const np = (LS().mealPlans || []).length;
-    const tools = '<div class="ls-tools ml-save"><button type="button" class="btn small primary" data-act="mp-save">' + ED.icon('download') + 'Save plan…</button><button type="button" class="btn small" data-act="mp-open">' + ED.icon('list') + 'Saved plans' + (np ? ' (' + np + ')' : '') + '</button></div>' +
-      '<div class="ls-tools"><button type="button" class="btn small ghost" data-act="ls-food-new">' + ED.icon('plus') + 'Add a new food</button>' + ((l.foods || []).length ? '<button type="button" class="btn small ghost" data-act="ls-foods">My foods (' + l.foods.length + ')</button>' : '') +
-      '<button type="button" class="btn small ghost" data-act="ls-mcopy">' + ED.icon('copy') + 'Copy ' + U.DAY3[day] + ' to every day</button><button type="button" class="btn small ghost" data-act="ls-meals-clear">Clear week</button></div>' +
-      '<p class="hint">Values are approximate for usual home portions (IFCT / NIN); change any food with “Add a new food” using the same name. A general guide, not medical advice.</p>';
-    return wrap(head, '<div class="ml-head"><h3 class="ml-title">Meal plan · nutrition</h3><span class="hint">Pick a day, add foods to each meal — calories, protein, fat and carbs add up.</span></div>' + strip + sum + meals + tools, 'ls-mm-l');
+    const tools = '<div class="ls-tools ml-tools"><button type="button" class="btn small primary" data-act="mp-save">' + ED.icon('download') + 'Save this plan</button><button type="button" class="btn small" data-act="ls-mcopy">' + ED.icon('copy') + 'Copy ' + U.DAY3[day] + ' to every day</button><button type="button" class="btn small ghost" data-act="ls-meals-clear">Clear week</button></div>';
+    return wrap(head, strip + sum + meals + tools, 'ls-mm-l');
   };
   LI.mealMonthRight = () => {
-    const l = LS(), t = LI.targets(), days = wdays();
+    const l = LS(), s = st(), t = LI.targets(), days = wdays();
     const f = (k, label, input) => '<label class="ml-f"><span>' + label + '</span>' + input + '</label>';
     const numIn = (k, ph, min, max, step) => '<input type="number" class="field num" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + e(l[k] || '') + '" data-change="ls-prof" data-k="' + k + '" placeholder="' + ph + '">';
     const ex = ED.exercise, burnT = ex && ex.burnOn ? ex.burnOn(U.today()) : 0;
@@ -443,17 +515,34 @@
         (burnT ? '<li>Burned in exercise and steps today: <b>' + burnT + ' kcal</b> (from Exercise). Your activity level already counts usual exercise — eat to the target, not back the burn.</li>' : '') +
         '<li>Never go below ' + (l.sex === 'f' ? '1,200' : '1,500') + ' kcal a day without a doctor. Fat about 25–30% of calories, mostly from nuts, seeds, mustard / groundnut oil, curd; little ghee, butter and fried food.</li></ul>';
     }
-    const rows = days.map(k => { const d = U.dow(k), x = dayTot(d); const cell = (v, w, u, cls) => '<td class="num' + (w ? (cls === 'p' ? (v >= w * 0.95 ? ' ok-text' : ' short') : (v > w * 1.08 ? ' short' : v >= w * 0.9 ? ' ok-text' : '')) : '') + '">' + Math.round(v) + (u || '') + '</td>';
-      return '<tr' + (k === U.today() ? ' class="today"' : '') + '><th class="num">' + U.DAY3[d] + ' ' + +k.slice(8) + '</th>' + MEALS.map(m => '<td>' + e(short(mealItems(d, m[0]))) + '</td>').join('') + cell(x.kcal, t && t.kcal, '', 'k') + cell(x.p, t && t.p, ' g', 'p') + cell(x.fat, t && t.fat, ' g', 'f') + cell(x.carb, t && t.carb, ' g', 'c') + '</tr>'; }).join('');
-    const avg = days.reduce((a, k) => { const x = dayTot(U.dow(k)); a.k += x.kcal / 7; a.p += x.p / 7; return a; }, { k: 0, p: 0 });
-    const body = '<h3 class="gh">My numbers</h3>' + prof + '<h3 class="gh fin-gap">What I need each day</h3>' + targ +
-      '<h3 class="gh fin-gap" id="mp-saved">Saved plans <span class="hint">· use a week or a day again</span></h3>' + LI.mealPlansHtml() +
-      '<h3 class="gh fin-gap">This week’s insights</h3>' + LI.mealInsights() +
-      '<h3 class="gh fin-gap">The week at a glance <span class="hint">· average ' + Math.round(avg.k) + ' kcal and ' + Math.round(avg.p) + ' g protein a day</span></h3>' +
-      '<div class="ml-tablewrap"><table class="mm-table ml-table"><thead><tr><th>Day</th>' + MEALS.map(x => '<th>' + x[1] + '</th>').join('') + '<th>kcal</th><th>Protein</th><th>Fat</th><th>Carbs</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="hint">Green: on target · red: short of protein, or more than 8% over calories or fat.</p>';
-    return '<div class="career ls"><div class="pg-head"><h2 class="pg-title">Targets &amp; weekly chart</h2><button type="button" class="btn small ghost" data-act="ls-mm-copy">' + ED.icon('copy') + 'Copy chart</button></div>' +
-      '<div class="ls-scroll scroll" data-keep-scroll="ls-mm-r">' + body + '</div></div>';
+    const tab = s.mtab || 'week', np = (l.mealPlans || []).length, nc = toCheck().length;
+    const tabs = '<div class="mr-tabs">' + FX().seg('ml-tab', tab, [['week', 'Week'], ['targets', 'My targets'], ['plans', 'Saved plans' + (np ? ' (' + np + ')' : '')], ['values', 'Food values' + (nc ? ' (' + nc + ')' : '')]]) + '</div>';
+    let body;
+    if (tab === 'targets') body = '<h3 class="gh">My numbers</h3>' + prof + '<h3 class="gh fin-gap">What I need each day</h3>' + targ;
+    else if (tab === 'plans') body = '<div id="mp-saved"></div>' + LI.mealPlansHtml();
+    else if (tab === 'values') body = LI.foodValues();
+    else body = '<h3 class="gh">The week at a glance</h3><div class="wg">' + days.map(k => {
+        const d = U.dow(k), x = dayTot(d), any = x.kcal || x.p || x.unk;
+        const chip = !any ? '' : t ? (x.kcal > t.kcal * 1.08 ? '<span class="wg-c bad">' + Math.round(x.kcal - t.kcal) + ' kcal over</span>' : x.kcal < t.kcal * 0.9 ? '<span class="wg-c low">' + Math.round(t.kcal - x.kcal) + ' kcal under</span>' : '<span class="wg-c ok">calories ✓</span>') + (x.p < t.p * 0.95 ? '<span class="wg-c low">protein ' + Math.round(t.p - x.p) + ' g short</span>' : '<span class="wg-c ok">protein ✓</span>') : '';
+        return '<section class="wg-d' + (k === U.today() ? ' today' : '') + '"><button type="button" class="wg-h" data-act="ls-mday" data-d="' + d + '" title="Open ' + U.DAYS[d] + '"><b>' + U.DAY3[d] + ' ' + +k.slice(8) + '</b>' + (any ? '<span class="num">' + Math.round(x.kcal).toLocaleString('en-IN') + ' kcal</span><span class="num hint">P ' + Math.round(x.p) + ' · C ' + Math.round(x.carb) + ' · F ' + Math.round(x.fat) + ' g</span>' : '<span class="hint">nothing planned</span>') + chip + '</button>' +
+          (any ? '<dl>' + MEALS.map(m => { const it = short(mealItems(d, m[0])); return it ? '<dt title="' + m[1] + '"><span aria-hidden="true">' + MICON[m[0]] + '</span><span class="sr-only">' + m[1] + '</span></dt><dd>' + e(it) + '</dd>' : ''; }).join('') + '</dl>' : '') + '</section>';
+      }).join('') + '</div><h3 class="gh fin-gap">How the week adds up</h3>' + LI.mealInsights();
+    return '<div class="career ls"><div class="pg-head"><h2 class="pg-title">Review</h2><button type="button" class="btn small ghost" data-act="ls-mm-copy">' + ED.icon('copy') + 'Copy chart</button></div>' + tabs +
+      '<div class="ls-scroll scroll" data-keep-scroll="ls-mm-r-' + tab + '">' + body + '</div></div>';
+  };
+  /* every food with its values, and what needs a look in your own foods */
+  LI.foodValues = () => {
+    const all = allFoods(), chk = toCheck(), v = x => (has(x.kcal) ? Math.round(x.kcal) + ' kcal' : 'no calories') + ' · ' + g1(+x.p || 0) + ' g protein' + (has(x.carb) ? ' · ' + g1(+x.carb) + ' g carbs' : '') + (has(x.fat) ? ' · ' + g1(+x.fat) + ' g fat' : '');
+    const look = chk.length ? '<section class="mv-look"><div class="mv-lh"><h3>' + U.plural(chk.length, 'food') + ' of yours to check</h3>' + (chk.filter(x => x[1].to).length > 1 ? '<button type="button" class="btn small primary" data-act="mv-all">' + ED.icon('check') + 'Correct all</button>' : '') + '</div><ul>' + chk.map(x => {
+      const f = x[0], c = x[1];
+      return '<li><b>' + e(f.name) + '</b> <span class="hint">' + e(f.serving || '') + '</span><p class="mv-why">' + e(c.why.charAt(0).toUpperCase() + c.why.slice(1)) + '.</p><p class="mv-ch"><span>Now</span> ' + e(v(f)) + '</p>' + (c.to ? '<p class="mv-ch"><span>Usual</span> <b>' + e(v(c.to)) + '</b>' + (c.to.serving && c.to.serving !== f.serving ? ' <span class="hint">for ' + e(c.to.serving) + '</span>' : '') + '</p>' : '') +
+        '<div class="mv-b">' + (c.to ? '<button type="button" class="btn small primary" data-act="mv-use" data-id="' + e(f.id) + '">Use the usual values</button>' : '') + '<button type="button" class="btn small" data-act="ls-food-new" data-name="' + e(f.name) + '">Change by hand</button>' + (has(f.kcal) ? '<button type="button" class="btn small ghost" data-act="mv-keep" data-id="' + e(f.id) + '">Keep mine</button>' : '') + '</div></li>';
+    }).join('') + '</ul></section>' : (LS().foods || []).length ? '<p class="mv-ok">' + ED.icon('check') + 'Your own foods have complete values.</p>' : '';
+    const cats = Array.from(new Set(all.map(f => f.mine ? 'My foods' : f.cat)));
+    return look + '<div class="mv-top"><input type="search" id="mv-q" class="field" placeholder="Search ' + all.length + ' foods" aria-label="Search foods" autocomplete="off"><button type="button" class="btn small" data-act="ls-food-new">' + ED.icon('plus') + 'Add a food</button></div>' +
+      cats.map(c => '<section class="mv-sec"><h4>' + e(c) + '</h4><div class="mv-row mv-hd" data-n="" aria-hidden="true"><span></span><span>kcal</span><span>Protein</span><span>Carbs</span><span>Fat</span></div>' + all.filter(f => (f.mine ? 'My foods' : f.cat) === c).map(f => '<button type="button" class="mv-row" data-n="' + e((f.name + ' ' + c).toLowerCase()) + '" data-act="ls-food-new" data-name="' + e(f.name) + '" title="Change ' + e(f.name) + '"><span><b>' + e(f.name) + '</b><span class="hint">' + e(f.serving || '') + '</span></span><span class="num">' + (has(f.kcal) ? (f.est ? '≈ ' : '') + Math.round(f.kcal) : '—') + '</span><span class="num">' + g1(+f.p || 0) + '</span><span class="num">' + (has(f.carb) ? g1(+f.carb) : '—') + '</span><span class="num">' + (has(f.fat) ? g1(+f.fat) : '—') + '</span></button>').join('') + '</section>').join('') +
+      '<p class="hint" id="mv-none" hidden>No food found. Add it with “Add a food”.</p>' +
+      '<p class="hint">Grams are for one serving. Values are approximate for usual home cooking, from Indian food tables (IFCT 2017, NIN, Indian Nutrient Databank); oil and portion size change them most. Tap a food to use your own values. A general guide, not medical advice.</p>';
   };
   A['ls-mm'] = el => { const d = +el.dataset.dir; st().mw = d ? U.addDays(wstart(), 7 * d) : null; ED.app.render(); };
   A['ls-mm-copy'] = async () => {
@@ -694,5 +783,5 @@
       { label: 'Delete', icon: 'trash', danger: true, onClick: () => { ED.store.checkpoint('Delete meal plan'); LS().mealPlans = PLANS().filter(x => x !== p); ED.store.commit(); ED.ui.undoToast('Deleted: ' + p.name); } },
     ]));
   };
-  A['mp-open'] = () => { const x = document.getElementById('mp-saved'); if (x && x.scrollIntoView) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  A['mp-open'] = () => { st().mtab = 'plans'; ED.app.render(); };
 })();

@@ -387,3 +387,8 @@ details.fold .gh { margin: 0; font-size: 15px; } details.fold > .pw-list, detail
   .vx-table td:nth-child(6) { grid-column: 2 / 4; grid-row: 4; }
   .vx-table select.field { max-width: none; width: 100%; }
 }
+
+/* 1.26.17.37: an amount always fits its card — the size follows the card's width and the number of characters (--ch) */
+.fin-tiles .tile, .fp-tiles .tile { container-type: inline-size; min-width: 0; }
+.fin-tiles .tile-v { white-space: nowrap; font-size: min(22px, calc(100cqi / (var(--ch, 8) * .6))); line-height: 24px; }
+.fp-tiles .tile-v { font-size: min(21px, max(13px, calc(100cqi / (var(--ch, 8) * .6)))); overflow-wrap: anywhere; }

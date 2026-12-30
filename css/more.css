@@ -508,3 +508,24 @@ span.iv-lv { cursor: default; }
 .ex-gh .grow { flex: 1 1 auto; min-width: 0; }
 .ex-gh .icon-btn { opacity: .55; } .ex-gh:hover .icon-btn, .ex-gh .icon-btn:focus-visible { opacity: 1; }
 @media (hover: none) { .ex-gh .icon-btn { opacity: .8; } }
+
+/* 1.26.17.37: a medicine can be paused */
+.hl-mrow { display: flex; align-items: center; gap: 8px; }
+.hl-mrow > .hl-med { flex: 1; min-width: 0; }
+.hl-mrow > .btn { flex: none; }
+.hl-off .hl-med b { color: var(--ink-3); }
+.hl-pz { display: block; font-size: 12px; font-weight: 600; color: var(--warn-ink, var(--ink-2)); }
+/* 1.26.17.37: colour of the day (js/kundli.js) */
+.kd-card { border: 1px solid var(--card-border); border-left: 8px solid var(--c, var(--accent)); border-radius: 12px; background: var(--paper-3); padding: 12px 14px; margin: 2px 0 14px; }
+.kd-none { border-left-width: 1px; } .kd-none .hint { margin: 4px 0 8px; }
+.kd-top { display: flex; align-items: center; gap: 12px; }
+.kd-top > div { display: grid; min-width: 0; }
+.kd-name { font-size: 20px; line-height: 1.25; }
+.kd-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); flex: none; }
+.kd-dot.big { width: 46px; height: 46px; }
+.kd-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0 0; font-size: 13px; }
+.kd-l > span:first-child { flex: 0 0 124px; color: var(--ink-2); font-weight: 600; font-size: 12.5px; }
+.kd-c { display: inline-flex; align-items: center; gap: 5px; }
+.kd-why { margin-top: 8px; font-size: 12.5px; } .kd-why summary { cursor: pointer; color: var(--ink-2); } .kd-why p { margin: 4px 0 0; }
+.kd-foot { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 12px; } .kd-foot .ic { width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
+.kd-chips { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); }

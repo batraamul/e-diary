@@ -419,7 +419,7 @@
       '<input class="field num" data-change="fp-num" data-k="' + k + '" ' + (o.money ? 'inputmode="decimal"' : 'type="number" step="' + (o.step || 1) + '"') + (o.min != null ? ' min="' + o.min + '"' : '') + (o.max != null ? ' max="' + o.max + '"' : '') +
       ' value="' + (v == null || v === '' ? '' : v) + '" placeholder="' + e(o.ph || '0') + '">' + (o.suf ? '<span class="fp-u">' + e(o.suf) + '</span>' : '') + '</span>' + (o.hint ? '<span class="fp-h hint">' + o.hint + '</span>' : '') + '</label>';
   };
-  const tile = (label, value, sub, cls) => '<div class="tile' + (cls ? ' ' + cls : '') + '"><span class="tile-l">' + e(label) + '</span><span class="tile-v">' + e(value) + '</span><span class="tile-s hint">' + sub + '</span></div>';
+  const tile = (label, value, sub, cls) => '<div class="tile' + (cls ? ' ' + cls : '') + '"><span class="tile-l">' + e(label) + '</span><span class="tile-v" style="--ch:' + String(value).length + '">' + e(value) + '</span><span class="tile-s hint">' + sub + '</span></div>';
 
   const view = {
     id: 'finplan', label: 'Financial Plan',

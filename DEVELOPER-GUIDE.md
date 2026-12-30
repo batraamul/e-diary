@@ -794,6 +794,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.36 (sw `e-diary-1.26.17.36`)** — `KEPT` / `ST.keptFor` / `ST.keptGroups` in study.js; `topicOpts` builds the options, `wireTopic` swaps the list in for the `__papers` / `__bits` choices. Only the title is stored, in `session.topic`.
 
+**1.26.17.37 (sw e-diary-1.26.17.37):** `js/kundli.js` (new, `ED.kundli`): `KD.chart(b)` sidereal ascendant and Moon (Lahiri, `ED.panchang`), `KD.dasha`, `KD.day(key)` → `{main, also, avoid, planet, why}`, `KD.fit(item, key)`, `KD.card`, `KD.chips`; details in `wardrobe.kb.z` (base64 of JSON: hidden, not encrypted) and never rendered; places from a list, else Open-Meteo geocoding. `js/lists.js`: `FOODS`/`NUT` corrected, `REF` + `fillFood` (missing values of own foods, `est: true`, at read time only), `LI.checkFood(f)` → `{why, to}`, `f.okv` = keep mine, `LI.pickFood(day, meal)`, `LI.foodValues()`, `ED.state.lists.mtab` = week | targets | plans | values; `allFoods()` is cached for one tick (`afc`). `js/health.js`: `m.pauses = [{from, to, t, why}]`, `HL.pause/resume/paused`; `HL.doses` leaves paused doses out unless ticked. `.fin-tiles`/`.fp-tiles` size the amount with `--ch` and container units.
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.

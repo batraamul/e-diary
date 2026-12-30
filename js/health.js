@@ -10,7 +10,8 @@
    Data: ED.store.data.health = {
      card:   { blood, allergies, conditions, contact, doctor, insurance, notes },
      meds:   [{ id, name, dose, form, times: ['08:00', …], days: [0–6] | null, food, start, end, purpose, doctor, stock, perDose, remind, notes,
-               stockDay, stockUsed0 }]   stock = the count you entered on stockDay; what is left = stock − doses ticked Taken since
+               stockDay, stockUsed0, pauses: [{ from, to, t, why }] }]   pauses (1.26.17.37): days without doses, first and last
+               day included; to empty = until resumed; t = only the dose of that time.   stock = the count you entered on stockDay; what is left = stock − doses ticked Taken since
                (stockUsed0 = what was already ticked that day when you entered it). Worked out from the ticks, so two devices add up.
      taken:  { 'YYYY-MM-DD': { '<medId>@HH:MM': 'taken' | 'skipped' } },
      treats: [{ id, name, kind, doctor, place, start, end, status, next, notes }],
@@ -40,9 +41,43 @@
   const onCycle = (m, k) => { const n = every(m); if (n === 1) return true; const from = m.start || U.key(new Date(m.createdAt || Date.now())); const d = U.diffDays(from, k); return d >= 0 && d % n === 0; };
   const active = (m, k) => (!m.start || k >= m.start) && (!m.end || k <= m.end) && (!m.days || !m.days.length || m.days.indexOf(U.dow(k)) >= 0) && onCycle(m, k);
   HL.everyText = everyText;
+  /* 1.26.17.37: pausing. A pause hides the doses (no reminder, no "Medicines due", no "Buy medicine") and changes nothing else:
+     the medicine, its history and its stock stay. A dose already ticked that day still shows. */
+  const pausedOn = (m, k, t) => (m.pauses || []).some(p => k >= p.from && (!p.to || k <= p.to) && (!p.t || p.t === t));
+  const pauseNow = m => (m.pauses || []).filter(p => !p.to || p.to >= U.today()).sort((a, b) => a.from.localeCompare(b.from));   // running or still to come
+  HL.paused = m => { const k = U.today(); return (m.pauses || []).some(p => !p.t && k >= p.from && (!p.to || k <= p.to)); };      // the whole medicine, today
+  const pauseText = p => (p.from > U.today() ? 'pause from ' + U.fmtDM(p.from) : 'paused') + (p.t ? ' (' + FX.time(p.t) + ' dose)' : '') + (p.to ? p.to === p.from ? ' for ' + (p.to === U.today() ? 'today' : 'that day') : ' until ' + U.fmtDM(p.to) : '') + (p.why ? ' — ' + p.why : '');
+  HL.resume = id => {
+    const m = H().meds.find(x => x.id === id); if (!m) return; const y = U.addDays(U.today(), -1);
+    ED.store.checkpoint('Resume medicine');
+    m.pauses = (m.pauses || []).filter(p => p.from <= y).map(p => !p.to || p.to > y ? Object.assign({}, p, { to: y }) : p); m.updatedAt = Date.now();
+    ED.store.commit(); ED.ui.undoToast(m.name + ' — doses are due again from today');
+  };
+  HL.pause = id => {
+    const m = H().meds.find(x => x.id === id); if (!m) return; const today = U.today(), times = (m.times && m.times.length ? m.times : ['08:00']);
+    FX.form({
+      title: 'Pause · ' + m.name, intro: 'While it is paused its doses are not listed and you are not reminded. If a doctor prescribed it, please ask before stopping — some medicines must not be stopped suddenly.',
+      data: { t: '', len: '', from: today, to: '', why: '' }, ok: 'Pause',
+      fields: (times.length > 1 ? [{ k: 't', label: 'Which dose', type: 'select', options: [['', 'All doses']].concat(times.map(t => [t, 'Only the ' + FX.time(t) + ' dose'])) }] : []).concat([
+        { k: 'len', label: 'For how long', type: 'select', options: [['', 'Until I resume it'], ['1', '1 day'], ['2', '2 days'], ['3', '3 days'], ['5', '5 days'], ['7', '1 week'], ['14', '2 weeks'], ['30', '30 days'], ['date', 'Until a date (choose below)']] },
+        { k: 'from', label: 'First day without it', type: 'date', req: true }, { k: 'to', label: 'Last day without it', type: 'date', hint: 'Only for “Until a date”. The doses come back by themselves the next day.' },
+        { k: 'why', label: 'Reason', ph: 'optional — doctor’s advice, fever, travelling…' }]),
+      check: v => v.len === 'date' && !v.to ? 'Choose the last day without it' : v.len === 'date' && v.to < v.from ? 'The last day is before the first day' : '',
+      save(v, api) {
+        ED.store.checkpoint('Pause medicine'); const p = { from: v.from || today }; if (v.t) p.t = v.t; if (v.why) p.why = v.why;
+        if (v.len === 'date') p.to = v.to; else if (v.len) p.to = U.addDays(p.from, +v.len - 1);
+        m.pauses = (m.pauses || []).concat([p]).slice(-60); m.updatedAt = Date.now();
+        ED.store.commit(); api.close(); ED.ui.undoToast(m.name + ' — ' + pauseText(p));
+      },
+      mount(el) {      // the last day is asked for only when it is needed
+        const len = el.querySelector('select[id$="-len"]'), to = el.querySelector('input[id$="-to"]'), lab = el.querySelector('label[for="' + to.id + '"]');
+        const upd = () => { const on = len.value === 'date'; to.parentNode.hidden = !on; lab.hidden = !on; }; len.addEventListener('change', upd); upd();
+      },
+    });
+  };
   HL.doses = k => {
     const out = [];
-    H().meds.forEach(m => { if (!active(m, k)) return; (m.times && m.times.length ? m.times : ['08:00']).forEach(t => out.push({ m, t, key: m.id + '@' + t, st: ((H().taken[k] || {})[m.id + '@' + t]) || '' })); });
+    H().meds.forEach(m => { if (!active(m, k)) return; (m.times && m.times.length ? m.times : ['08:00']).forEach(t => { const st = ((H().taken[k] || {})[m.id + '@' + t]) || ''; if (!st && pausedOn(m, k, t)) return; out.push({ m, t, key: m.id + '@' + t, st }); }); });
     return out.sort((a, b) => a.t.localeCompare(b.t) || a.m.name.localeCompare(b.m.name));
   };
   /* units used per dose: empty = 1, 0 = not counted (a cream, drops…) */
@@ -88,7 +123,7 @@
       const doses = HL.doses(k), taken = doses.filter(x => x.st === 'taken').length;
       const nextVisit = h.visits.filter(v => v.date >= today).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))[0];
       const bp = last('sys'), wt = last('weight');
-      const low = h.meds.filter(m => (!m.end || m.end >= today) && HL.daysLeft(m) != null && HL.daysLeft(m) <= 5);
+      const low = h.meds.filter(m => (!m.end || m.end >= today) && !HL.paused(m) && HL.daysLeft(m) != null && HL.daysLeft(m) <= 5);
       const tiles = '<div class="tiles xp-tiles">' +
         FX.tile(k === today ? 'Today’s doses' : 'Doses ' + U.fmtDM(k), doses.length ? taken + '/' + doses.length : '—', doses.length ? (doses.length - taken ? (doses.length - taken) + ' still to take or skip' : 'all done') : 'no medicines that day') +
         FX.tile('Next appointment', nextVisit ? e(FX.when(nextVisit.date)) : '—', nextVisit ? e([nextVisit.doctor, FX.dm(nextVisit.date)].filter(Boolean).join(' · ')) : 'none planned') +
@@ -98,12 +133,13 @@
         (k !== today ? '<button type="button" class="btn small ghost" data-act="hl-day" data-dir="0">Today</button>' : '') + '</div>';
       const doseList = doses.length ? '<ul class="hl-doses">' + doses.map(x => '<li class="hl-dose ' + (x.st || 'none') + '"><span class="num hl-t">' + e(FX.time(x.t)) + '</span><span class="hl-dm"><b>' + e(x.m.name) + '</b><span class="hint">' + e(medLine(x.m)) + '</span></span>' +
         '<span class="seg hl-seg" role="group" aria-label="' + e(x.m.name + ' at ' + x.t) + '"><button type="button" data-act="hl-dose" data-k="' + k + '" data-key="' + e(x.key) + '" data-v="taken" aria-pressed="' + (x.st === 'taken') + '">' + ED.icon('check') + 'Taken</button><button type="button" data-act="hl-dose" data-k="' + k + '" data-key="' + e(x.key) + '" data-v="skipped" aria-pressed="' + (x.st === 'skipped') + '">Skipped</button></span></li>').join('') + '</ul>'
-        : '<p class="hint">' + (h.meds.length ? 'No medicines are due on this day.' : 'Add your medicines below to tick them off each day.') + '</p>';
+        : '<p class="hint">' + (h.meds.length ? (h.meds.some(m => active(m, k) && pausedOn(m, k, (m.times || [])[0])) ? 'No doses — what is due on this day is paused.' : 'No medicines are due on this day.') : 'Add your medicines below to tick them off each day.') + '</p>';
       const meds = h.meds.slice().sort((a, b) => (a.end && a.end < today ? 1 : 0) - (b.end && b.end < today ? 1 : 0) || a.name.localeCompare(b.name)).map(m => {
-        const over = m.end && m.end < today, dl = HL.daysLeft(m);
-        return '<li class="' + (over ? 'dim' : '') + '"><button type="button" class="plain-btn xp-li hl-med" data-act="hl-med" data-id="' + e(m.id) + '"><span class="hl-mi" aria-hidden="true">💊</span><span class="grow"><b>' + e(m.name) + '</b> <span class="hint">' + e(medLine(m)) + '</span>' +
-          '<span class="hint hl-sub">' + e((m.times || []).map(FX.time).join(', ')) + (m.days && m.days.length ? ' · ' + e(m.days.map(d => U.DAY3[d]).join(', ')) : '') + (everyText(m) ? ' · ' + e(everyText(m)) : '') + (m.purpose ? ' · for ' + e(m.purpose) : '') + (over ? ' · stopped ' + e(FX.dm(m.end)) : m.end ? ' · until ' + e(FX.dm(m.end)) : '') + (m.remind ? ' · 🔔' : '') + '</span></span>' +
-          (dl != null && !over ? '<span class="hl-stock' + (dl <= 5 ? ' low' : '') + '"><b class="num">' + e(HL.stockLeft(m)) + '</b><span class="hint">' + (dl <= 0 ? 'none left' : '~' + U.plural(dl, 'day')) + '</span></span>' : '') + '</button></li>';
+        const over = m.end && m.end < today, dl = HL.daysLeft(m), pz = over ? [] : pauseNow(m), off = !over && HL.paused(m);
+        return '<li class="hl-mrow' + (over ? ' dim' : '') + (off ? ' hl-off' : '') + '"><button type="button" class="plain-btn xp-li hl-med" data-act="hl-med" data-id="' + e(m.id) + '"><span class="hl-mi" aria-hidden="true">' + (off ? '⏸️' : '💊') + '</span><span class="grow"><b>' + e(m.name) + '</b> <span class="hint">' + e(medLine(m)) + '</span>' +
+          '<span class="hint hl-sub">' + e((m.times || []).map(FX.time).join(', ')) + (m.days && m.days.length ? ' · ' + e(m.days.map(d => U.DAY3[d]).join(', ')) : '') + (everyText(m) ? ' · ' + e(everyText(m)) : '') + (m.purpose ? ' · for ' + e(m.purpose) : '') + (over ? ' · stopped ' + e(FX.dm(m.end)) : m.end ? ' · until ' + e(FX.dm(m.end)) : '') + (m.remind ? ' · 🔔' : '') + '</span>' + pz.map(p => '<span class="hl-pz">⏸ ' + e(pauseText(p)) + '</span>').join('') + '</span>' +
+          (dl != null && !over ? '<span class="hl-stock' + (dl <= 5 ? ' low' : '') + '"><b class="num">' + e(HL.stockLeft(m)) + '</b><span class="hint">' + (dl <= 0 ? 'none left' : '~' + U.plural(dl, 'day')) + '</span></span>' : '') + '</button>' +
+          (over ? '' : (pz.length ? '<button type="button" class="btn small primary" data-act="hl-resume" data-id="' + e(m.id) + '" aria-label="Resume ' + e(m.name) + '">▶ Resume</button>' : '<button type="button" class="btn small" data-act="hl-pause" data-id="' + e(m.id) + '" aria-label="Pause ' + e(m.name) + '">⏸ Pause</button>')) + '</li>';
       }).join('');
       const treats = h.treats.slice().sort((a, b) => (a.status === 'completed' ? 1 : 0) - (b.status === 'completed' ? 1 : 0) || String(a.next || '9999').localeCompare(String(b.next || '9999'))).map(t => '<li class="' + (t.status === 'completed' ? 'dim' : '') + '"><button type="button" class="plain-btn xp-li" data-act="hl-treat" data-id="' + e(t.id) + '"><span class="grow"><b>' + e(t.name) + '</b> <span class="hint">' + e((KINDS.find(x => x[0] === t.kind) || ['', ''])[1]) + '</span>' +
         '<span class="hint hl-sub">' + e([t.doctor, t.place, t.start ? 'since ' + FX.dm(t.start) : ''].filter(Boolean).join(' · ')) + '</span></span><span class="xp-r"><span class="xp-stage">' + e((TSTATUS.find(x => x[0] === t.status) || TSTATUS[0])[1]) + '</span>' + (t.next && t.status !== 'completed' ? '<span class="hint num' + (t.next < today ? ' fin-bad' : '') + '">follow-up ' + e(FX.when(t.next)) + '</span>' : '') + '</span></button></li>').join('');
@@ -177,7 +213,7 @@
     const f = (k, label) => '<div class="hl-cf"><span class="hint">' + e(label) + '</span><b>' + (c[k] ? e(c[k]).replace(/\n/g, '<br>') : '<span class="hint">—</span>') + '</b></div>';
     return '<div class="hl-card"><div class="hl-card-h">' + ED.icon('shield') + '<b>Medical card</b><span class="grow"></span><span class="hint">' + e(D().settings.ownerName || '') + '</span></div>' +
       f('blood', 'Blood group') + f('allergies', 'Allergies') + f('conditions', 'Long-term conditions') +
-      '<div class="hl-cf"><span class="hint">Current medicines</span><b>' + (meds.length ? meds.map(m => e(m.name + (m.dose ? ' ' + m.dose : '') + ((m.times || []).length ? ' × ' + m.times.length + '/day' : ''))).join('<br>') : '<span class="hint">—</span>') + '</b></div>' +
+      '<div class="hl-cf"><span class="hint">Current medicines</span><b>' + (meds.length ? meds.map(m => e(m.name + (m.dose ? ' ' + m.dose : '') + ((m.times || []).length ? ' × ' + m.times.length + '/day' : '') + (HL.paused(m) ? ' (paused now)' : ''))).join('<br>') : '<span class="hint">—</span>') + '</b></div>' +
       f('contact', 'Emergency contact') + f('doctor', 'Family doctor') + f('insurance', 'Health insurance / CGHS no.') + f('notes', 'Other notes') + '</div>' +
       '<div class="row-btns"><button type="button" class="btn small primary" data-act="hl-card">' + ED.icon('pencil') + 'Edit the card</button><button type="button" class="btn small" data-act="hl-card-copy">' + ED.icon('copy') + 'Copy as text</button></div>' +
       (ED.medCards ? ED.medCards.html() : '');   // 1.22: insurance, CGHS, ABHA and hospital cards with photos (js/medcards.js)
@@ -344,7 +380,7 @@
   };
   HL.cardText = () => {
     const c = H().card, today = U.today();
-    const meds = H().meds.filter(m => !m.end || m.end >= today).map(m => m.name + (m.dose ? ' ' + m.dose : '')).join('; ');
+    const meds = H().meds.filter(m => !m.end || m.end >= today).map(m => m.name + (m.dose ? ' ' + m.dose : '') + (HL.paused(m) ? ' (paused now)' : '')).join('; ');
     return ['MEDICAL CARD' + (D().settings.ownerName ? ' — ' + D().settings.ownerName : ''), 'Blood group: ' + (c.blood || '—'), 'Allergies: ' + (c.allergies || '—'), 'Long-term conditions: ' + (c.conditions || '—'), 'Current medicines: ' + (meds || '—'), 'Emergency contact: ' + (c.contact || '—'), 'Family doctor: ' + (c.doctor || '—'), 'Insurance / CGHS: ' + (c.insurance || '—')].concat(c.notes ? ['Notes: ' + c.notes] : []).join('\n');
   };
 
@@ -368,6 +404,8 @@
   A['hl-day'] = el => { const s = st(); const d = +el.dataset.dir; s.day = d === 0 ? U.today() : U.addDays(s.day || U.today(), d); ED.app.renderPage('left'); };
   A['hl-dose'] = el => { const k = el.dataset.k, key = el.dataset.key, v = el.dataset.v; const cur = ((H().taken[k] || {})[key]) || ''; HL.setDose(k, key, cur === v ? '' : v); ED.store.commit(); };
   A['hl-med'] = el => HL.editMed(el.dataset.id || null);
+  A['hl-pause'] = el => HL.pause(el.dataset.id);
+  A['hl-resume'] = el => HL.resume(el.dataset.id);
   A['hl-treat'] = el => HL.editTreat(el.dataset.id || null);
   A['hl-visit'] = el => HL.editVisit(el.dataset.id || null);
   (ED.changes = ED.changes || {})['hl-duetask'] = el => { ED.store.checkpoint('Medicines due task'); if (el.checked) delete H().dueTask; else H().dueTask = false; ED.store.commit(); };

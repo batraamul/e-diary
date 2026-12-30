@@ -22,7 +22,7 @@
   const meds = () => (D().health && Array.isArray(D().health.meds)) ? D().health.meds : [];
   const MTID = (m, r) => 'tk-med-' + m.id + '-' + r.at;
   /* 1.16: a medicine with 5 days of stock or less (Health) needs buying: a task and a bill (amount 0 until you say) */
-  PU.medLow = m => { const today = U.today(); if (m.end && m.end < today) return false; const dl = ED.health && ED.health.daysLeft ? ED.health.daysLeft(m) : null; return dl != null && dl <= 5; };
+  PU.medLow = m => { const today = U.today(); if (m.end && m.end < today) return false; if (ED.health && ED.health.paused && ED.health.paused(m)) return false; const dl = ED.health && ED.health.daysLeft ? ED.health.daysLeft(m) : null; return dl != null && dl <= 5; };
   const TID = id => 'tk-groc-' + id;
   const WTID = id => 'tk-ward-' + id;
   const wTitle = x => 'Buy: ' + String(x.name || 'clothes').trim();
