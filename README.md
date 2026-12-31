@@ -743,6 +743,8 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.52 — Family Board:** *Notes & Life → Family Board*: shopping, bills and events shared with the family. They open a link on their phone and need no diary. The list is encrypted and kept in a small script in your own Google account (set up once).
 
+**1.26.17.53:** the question of the day has a heading; *On this day* also takes pages from about the same day, or your last pages; *Diary page* button on phones.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

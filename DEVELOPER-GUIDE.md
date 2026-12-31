@@ -817,6 +817,7 @@ There is no automated test runner in the package; test by hand in the browser:
 - Simple mode: `settings.simple = { on, keep }`, `ED.shown()` in js/app.js, `VS.used()` in js/visibility.js. Charts: `wide(o)`/`labs(n)` in js/charts.js draw at phone width.
 - `js/gcal2way.js`: `pull()` before each sync, `events.list?updatedMin&showDeleted`, only ids in `gcal.map`; starting point per device in localStorage `e-diary-gpull`; `settings.gcal.two = false` turns it off.
 - Family Board: `js/famcore.js` (window.Fam: AES-GCM with a key from the family code, last-change-wins merge, compare-and-set against the Apps Script made by `Fam.script`, the lists on the screen) is used by `js/boardpage.js` and by the stand-alone `family.html`. Data `data.board`.
+- **1.26.17.53:** `pastDays` looks 3 days either way, then the last 3 pages; `dq-go` scrolls to the notes.
 
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
