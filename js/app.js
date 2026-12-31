@@ -25,6 +25,7 @@
     { id: 'exercise', label: 'Exercise', title: 'Exercise plan, steps and workouts — with your phone / watch data' },
     { id: 'welfare', label: 'Welfare & Help', title: 'Welfare & Help: whom you helped and how' },
     { id: 'pooja', label: 'Pooja & Vrat', title: 'Hindu calendar (Panchang), everyday poojas and vrats' },
+    { id: 'jyotish', label: 'Jyotish & Vastu', title: 'Astrology, numbers, Vastu and season: guidance for the week, month and year, with career and recruitment' },
     { id: 'studyYear', label: 'Study Year', title: 'Study planner · Yearly' },
     { id: 'studyMonth', label: 'Study Month', title: 'Study planner · Monthly' },
     { id: 'studyWeek', label: 'Study Week & Day', title: 'Study planner · Weekly & Daily' },
@@ -49,7 +50,7 @@
   const ALLG = [
     { id: 'planner', label: 'Planner', title: 'Daily & monthly tasks, events and meetings', views: ['daily', 'weekly', 'monthly', 'yearly', 'events', 'matrix', 'bucket'], names: ['Daily', 'Weekly', 'Monthly', 'Yearly', 'Events', 'Eisenhower', 'Bucket List'] },
     { id: 'purpose', label: 'Purpose', title: 'Roles, goals, mission, dreams, manifestation and your ideal day', views: ['roles', 'goals', 'mission', 'dreams', 'manifest', 'idealday'], names: ['Roles', 'Goals', 'Mission', 'Dreams', 'Manifest', 'Ideal Day'] },
-    { id: 'life', label: 'Notes & Life', title: 'Notes & Life Planner: notes, progress, travel, grocery, meals, wardrobe, watch list, welfare, pooja', views: ['career', 'welfare', 'pooja'], names: ['Notes & Life', 'Welfare & Help', 'Pooja & Vrat'] },
+    { id: 'life', label: 'Notes & Life', title: 'Notes & Life Planner: notes, progress, travel, grocery, meals, wardrobe, watch list, welfare, pooja, jyotish', views: ['career', 'welfare', 'pooja', 'jyotish'], names: ['Notes & Life', 'Welfare & Help', 'Pooja & Vrat', 'Jyotish & Vastu'] },
     { id: 'study', label: 'Study', title: 'Study planner', views: ['studyYear', 'studyMonth', 'studyWeek', 'studyRoad'], names: ['Year', 'Month', 'Week & Day', 'Roadmap'] },
     { id: 'money', label: 'Fi\u00adnance', title: 'Money records and the financial plan', views: ['finance', 'renewals', 'meters', 'finplan'], names: ['Money', 'Insurance & Subscriptions', 'Meters & Usage', 'Financial Plan'] },
     { id: 'interview', label: 'Inter\u00adview & Exams', title: 'Interviews, exams, projects, mind maps and Govt jobs', views: ['interview', 'exam', 'projects', 'mindmap', 'jobs'], names: ['Interviews', 'Exam Preparation', 'Projects', 'Mind Maps', 'Govt Jobs'] },
@@ -188,6 +189,8 @@
       this.els.strip.innerHTML = GROUPS_V().map((s, i) => '<button type="button" class="tab' + (i === cur ? ' current' : '') + '" data-sec="' + s.views[0] + '" data-act="tab" data-tab="' + lastIn(s) + '"' + (i === cur ? ' aria-current="page"' : '') + ' title="' + tip(s, i) + '"><span>' + e(s.label.replace(/\u00ad/g, '')) + '</span></button>').join('');
       const curTab = this.els.strip.querySelector('.current');
       if (curTab && curTab.scrollIntoView && this.els.strip.scrollWidth > this.els.strip.clientWidth) { try { curTab.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (err) { /* ignore */ } }
+      /* on a phone the row of pages in the top bar scrolls sideways: bring the open page into view */
+      if (window.innerWidth <= 900) { const sn = document.querySelector('.subnav'), on = sn && sn.querySelector('.on'); if (on && sn.scrollWidth > sn.clientWidth) sn.scrollLeft += on.getBoundingClientRect().left - sn.getBoundingClientRect().left - (sn.clientWidth - on.offsetWidth) / 2; }
     },
 
     saveScroll() {

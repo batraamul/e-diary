@@ -116,6 +116,7 @@
     out.jobs = nested('jobs', ['items', 'sites']) || undefined;
     // 1.16: Pooja & Vrat, Exercise, Welfare & Help
     out.pooja = nested('pooja', ['daily', 'custom', 'texts'], { skip: 1, vratEnd: 1, japa: 2, japaNow: 1 }) || undefined;
+    out.jyotish = nested('jyotish', ['people']) || undefined;   // 1.26.17.40: Jyotish & Vastu
     out.exercise = nested('exercise', ['log'], { steps: 1, ticks: 2, watch: 1 }) || undefined;
     out.welfare = nested('welfare', ['list']) || undefined;
     // 1.26.0: Insurance & Subscriptions

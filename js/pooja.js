@@ -339,7 +339,7 @@
       '<h3 class="gh fin-gap">' + e(U.MONTHS[m - 1] + ' ' + y) + ' <span class="hint">· S = Shukla, K = Krishna, E = Ekadashi</span><span class="grow"></span><button type="button" class="icon-btn sm" data-act="pj-month" data-dir="-1" aria-label="Previous month">' + ED.icon('chevL') + '</button><button type="button" class="icon-btn sm" data-act="pj-month" data-dir="1" aria-label="Next month">' + ED.icon('chevR') + '</button></h3>' + monthGrid(k) +
       '<h3 class="gh fin-gap">Coming up <span class="hint">· festivals, Ekadashi, Purnima, Amavasya and your vrats</span></h3>' + upHtml +
       '<p class="hint pj-note">Worked out on this device for ' + e(x.place) + ' (change the city in Settings → Weather). Tithi at sunrise (udaya tithi); a festival can fall a day apart in your local almanac when a tithi changes near sunrise or sunset.</p>';
-    return FX().page('pj', 'Hindu calendar · पंचांग', '', body, 'pj-l');
+    return FX().page('pj', 'Hindu calendar · पंचांग', ED.jyotish && ED.shown('jyotish') ? '<button type="button" class="btn small" data-act="jy-go0">🪔 Jyotish &amp; Vastu</button>' : '', body, 'pj-l');
   };
 
   /* ---------------- right page: my poojas, vrats, settings ---------------- */
