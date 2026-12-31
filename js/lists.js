@@ -148,7 +148,7 @@
       addForm('groc', grocCats(g)) +
       '<div class="ls-tools"><button type="button" class="btn small" data-act="ls-usual" data-kind="groc">' + ED.icon('checkSq') + 'Add usual staples</button>' +
       '<button type="button" class="btn small ghost" data-act="ls-clear-done">Remove bought</button><button type="button" class="btn small ghost" data-act="ls-uncheck" data-kind="groc">Untick all</button>' +
-      '<button type="button" class="btn small ghost" data-act="ls-copy" data-kind="groc">' + ED.icon('copy') + 'Copy list</button></div>' +
+      '<button type="button" class="btn small ghost" data-act="ls-copy" data-kind="groc">' + ED.icon('copy') + 'Copy list</button><button type="button" class="btn small ghost" data-act="fam-share">' + ED.icon('users') + 'Family Board</button></div>' +
       (g.items.length ? groups(g.items, grocCats(g), 'groc') : '<p class="hint">Add items above, or start with the usual staples and change them.</p>'), 'ls-groc-l');
   };
   /* ---------------- meal planner with protein ----------------
@@ -371,6 +371,7 @@
   A['ls-trip'] = el => { st().trip = el.dataset.id; ED.app.render(); };
   A['ls-trip-new'] = () => LI.editTrip(null);
   A['ls-trip-edit'] = () => { const t = trip(); if (t) LI.editTrip(t.id); };
+  A['fam-share'] = async () => { ED.go.tab('board'); if (await ED.lazyLoad('board')) setTimeout(() => ED.actions['fam-pull'](), 500); };
   A['ls-groc-new'] = () => LI.editGroc(null);
   A['ls-groc-edit'] = () => { const g = glist(); if (g) LI.editGroc(g.id); };
   A['ls-clear-done'] = () => { const g = glist(); if (!g) return; const n = g.items.filter(i => i.done).length; if (!n) { ED.ui.toast('Nothing ticked as bought'); return; } ED.store.checkpoint('Remove bought'); g.items = g.items.filter(i => !i.done); touch(g); ED.store.commit(); ED.ui.undoToast(U.plural(n, 'item') + ' removed'); };

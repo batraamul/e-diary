@@ -24,6 +24,7 @@
     { id: 'manifest', label: 'Manifest', title: 'Daily manifestation journal: gratitude, sankalpa, see the steps, one action, evening reflection' },
     { id: 'career', label: 'Notes & Life', title: 'Notes & Life Planner: notes, progress, travel, grocery, meals, wardrobe' },
     { id: 'exercise', label: 'Exercise', title: 'Exercise plan, steps and workouts — with your phone / watch data' },
+    { id: 'board', label: 'Family Board', title: 'Family Board: shopping, bills and events shared with the family' },
     { id: 'welfare', label: 'Welfare & Help', title: 'Welfare & Help: whom you helped and how' },
     { id: 'pooja', label: 'Pooja & Vrat', title: 'Hindu calendar (Panchang), everyday poojas and vrats' },
     { id: 'jyotish', label: 'Jyotish & Vastu', title: 'Astrology, numbers, Vastu and season: guidance for the week, month and year, with career and recruitment' },
@@ -54,7 +55,7 @@
   const ALLG = [
     { id: 'planner', label: 'Planner', title: 'Daily & monthly tasks, events and meetings', views: ['daily', 'weekly', 'monthly', 'yearly', 'events', 'review', 'matrix', 'bucket'], names: ['Daily', 'Weekly', 'Monthly', 'Yearly', 'Events', 'Review', 'Eisenhower', 'Bucket List'] },
     { id: 'purpose', label: 'Purpose', title: 'Roles, goals, mission, dreams, manifestation and your ideal day', views: ['roles', 'goals', 'mission', 'dreams', 'manifest', 'idealday'], names: ['Roles', 'Goals', 'Mission', 'Dreams', 'Manifest', 'Ideal Day'] },
-    { id: 'life', label: 'Notes & Life', title: 'Notes & Life Planner: notes, progress, travel, grocery, meals, wardrobe, watch list, welfare, pooja, jyotish', views: ['career', 'welfare', 'pooja', 'jyotish'], names: ['Notes & Life', 'Welfare & Help', 'Pooja & Vrat', 'Jyotish & Vastu'] },
+    { id: 'life', label: 'Notes & Life', title: 'Notes & Life Planner: notes, progress, travel, grocery, meals, wardrobe, watch list, welfare, pooja, jyotish', views: ['career', 'board', 'welfare', 'pooja', 'jyotish'], names: ['Notes & Life', 'Family Board', 'Welfare & Help', 'Pooja & Vrat', 'Jyotish & Vastu'] },
     { id: 'study', label: 'Study', title: 'Study planner', views: ['studyYear', 'studyMonth', 'studyWeek', 'studyRoad', 'papers'], names: ['Year', 'Month', 'Week & Day', 'Roadmap', 'My Papers'] },
     { id: 'money', label: 'Fi\u00adnance', title: 'Money records and the financial plan', views: ['finance', 'renewals', 'meters', 'finplan'], names: ['Money', 'Insurance & Subscriptions', 'Meters & Usage', 'Financial Plan'] },
     { id: 'interview', label: 'Inter\u00adview & Exams', title: 'Interviews, exams, projects, mind maps and Govt jobs', views: ['interview', 'exam', 'projects', 'mindmap', 'jobs', 'apps'], names: ['Interviews', 'Exam Preparation', 'Projects', 'Mind Maps', 'Govt Jobs', 'Applications'] },
@@ -64,7 +65,9 @@
   ED.ALLGROUPS = ALLG;
   /* 1.22: pages hidden in Settings → Pages & parts are left out of the tabs (their data stays). The Daily page always shows. */
   ED.hidden = () => { const d = ED.store && ED.store.data; return (d && d.settings && d.settings.hidden) || {}; };
-  ED.shown = id => id === 'daily' || !ED.hidden()[id];
+  /* 1.26.17.50: Simple mode shows only the pages in settings.simple.keep; nothing else changes (js/visibility.js) */
+  ED.simple = () => { const s = ED.store && ED.store.data && ED.store.data.settings && ED.store.data.settings.simple; return s && s.on && s.keep ? s.keep : null; };
+  ED.shown = id => { if (id === 'daily') return true; if (ED.hidden()[id]) return false; const k = ED.simple(); return !k || !!k[id]; };
   const GROUPS_V = () => ALLG.map(g => { const ix = g.views.map((v, i) => i).filter(i => ED.shown(g.views[i])); return ix.length === g.views.length ? g : Object.assign({}, g, { views: ix.map(i => g.views[i]), names: g.names ? ix.map(i => g.names[i]) : g.names }); }).filter(g => g.views.length);
   Object.defineProperty(ED, 'GROUPS', { get: GROUPS_V, configurable: true });
   const groupOf = id => GROUPS_V().find(g => g.views.indexOf(id) >= 0) || GROUPS_V()[0];
@@ -150,6 +153,7 @@
         '<button type="button" class="tool" data-act="search" title="Search (/ or Ctrl+K)" aria-label="Search">' + ED.icon('search') + '</button>' +
         '<button type="button" class="tool opt' + (s.showCompleted ? '' : ' on') + '" data-act="toggle-completed" aria-pressed="' + !s.showCompleted + '" title="' + (s.showCompleted ? 'Hide completed tasks' : 'Show completed tasks') + '" aria-label="' + (s.showCompleted ? 'Hide completed tasks' : 'Show completed tasks') + '">' + ED.icon(s.showCompleted ? 'eye' : 'eyeOff') + '</button>' +
         '<button type="button" class="tool opt" data-act="goto-achievements" title="Achievements" aria-label="Achievements">' + ED.icon('trophy') + '</button>' +
+        (ED.simple() ? '<button type="button" class="tool tool-all" data-act="vs-simple" title="Simple mode is on. Show all pages">' + ED.icon('grid') + '<span>All pages</span></button>' : '') +
         '<button type="button" class="tool" data-act="sync" id="sync-tool" title="' + e(sync.label) + '" aria-label="Backup and sync: ' + e(sync.label) + '">' + ED.icon(sync.icon || 'cloud') + '<span class="dot ' + e(sync.cls) + '"></span></button>' +
         (ED.look ? '<button type="button" class="tool opt" data-act="look" title="Diary look: colour, texture, pages" aria-label="Diary look">' + ED.icon('palette') + '</button>' : '') +
         '<button type="button" class="tool" data-act="theme" title="Theme: ' + tLabel + ' (click to change)">' + ED.icon(tIcon) + '<span class="tool-label">' + tLabel + '</span></button>' +
@@ -216,6 +220,7 @@
       const focusId = active && active.id && this.els.spread && this.els.spread.contains(active) && !active.isContentEditable ? active.id : null;
       this.saveScroll();
       if (mounted && mounted.unmount) mounted.unmount();
+      if (ED.visibility && ED.visibility.visit) ED.visibility.visit(ED.state.tab);
       document.title = (v.label || 'Diary').replace(/\u00ad/g, '') + ' · ' + (S().diaryTitle || 'E-Diary');
       this.els.top.innerHTML = this.topbar();
       this.els.notices.innerHTML = this.notices();
@@ -670,6 +675,7 @@
       ED.store.on(type => { if (type === 'change') { ED.cover.remember(); ED.cover.refresh(); } });
       if (ED.cover.el) setTimeout(() => ED.cover.open(), ED.cover.enabled() ? 650 : 0);
     }
+    try { if (ED.dayflow) ED.dayflow.init(); } catch (err) { console.error('[e-diary] dayflow', err); }
     try { if (ED.reminders) ED.reminders.start(); } catch (err) { console.error('[e-diary] start', err); }
     try { if (ED.lock) ED.lock.startIdle(); } catch (err) { console.error('[e-diary] start', err); }
     try { if (ED.sync) ED.sync.init(); } catch (err) { console.error('[e-diary] start', err); }

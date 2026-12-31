@@ -30,6 +30,8 @@
     return 'M' + x + ' ' + y1 + 'V' + (y0 + r) + 'Q' + x + ' ' + y0 + ' ' + (x + r) + ' ' + y0 + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y0 + ' ' + (x + w) + ' ' + (y0 + r) + 'V' + y1 + 'Z';
   };
 
+  /* 1.26.17.50: on a phone a chart is drawn about as wide as it is shown, so its labels are not shrunk with it */
+  const phone = () => window.innerWidth <= 600, wide = o => phone() ? Math.max(300, Math.min(420, window.innerWidth - 60)) : o.w || 640, labs = n => phone() ? Math.max(3, Math.min(n, 6)) : n;
   function figure(o, svg) {
     return '<figure class="chart' + (o.cls ? ' ' + o.cls : '') + '"><figcaption><span class="gh">' + e(o.title) + '</span>' + (o.legend || '') + '</figcaption>' +
       (o.tools ? '<div class="chart-tools">' + o.tools + '</div>' : '') +
@@ -47,7 +49,7 @@
   /* ---------- columns: value per period, optional "planned" drawn as a pale track behind ---------- */
   CH.columns = o => {
     const data = o.data;
-    const W = o.w || 640, H = o.h || 220, L = o.left || 40, R = 10, T = 16, B = 28;
+    const W = wide(o), H = o.h || 220, L = o.left || 40, R = 10, T = 16, B = 28;
     const top = Math.max(o.fine ? 0.5 : 1, ...data.map(d => Math.max(d.value || 0, d.total || 0)));
     const max = o.fine ? fineMax(top) : niceMax(top);
     const band = (W - L - R) / Math.max(1, data.length);
@@ -56,7 +58,7 @@
     const fmt = o.fmt || compact;
     let g = '';
     [0, max / 2, max].forEach(t => { g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + e(fmt(t)) + '</text>'; });
-    const every = Math.max(1, Math.ceil(data.length / (o.maxLabels || 8)));
+    const every = Math.max(1, Math.ceil(data.length / labs(o.maxLabels || 8)));
     data.forEach((d, i) => {
       const x = L + band * i + (band - bw) / 2;
       const cur = i === o.cur;
@@ -76,7 +78,7 @@
   /* ---------- paired columns: two series side by side per period (e.g. income vs expenses) ---------- */
   CH.pairs = o => {
     const data = o.data;
-    const W = o.w || 640, H = o.h || 220, L = o.left || 44, R = 10, T = 16, B = 28;
+    const W = wide(o), H = o.h || 220, L = o.left || 44, R = 10, T = 16, B = 28;
     const max = niceMax(Math.max(1, ...data.map(d => Math.max(d.a || 0, d.b || 0))));
     const band = (W - L - R) / Math.max(1, data.length);
     const bw = Math.max(3, Math.min(16, band * 0.32));
@@ -84,7 +86,7 @@
     const fmt = o.fmt || compact;
     let g = '';
     [0, max / 2, max].forEach(t => { g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + e(fmt(t)) + '</text>'; });
-    const every = Math.max(1, Math.ceil(data.length / (o.maxLabels || 12)));
+    const every = Math.max(1, Math.ceil(data.length / labs(o.maxLabels || 12)));
     data.forEach((d, i) => {
       const cx = L + band * i + band / 2;
       g += '<g class="col' + (i === o.cur ? ' cur' : '') + '" tabindex="0" role="img" aria-label="' + e(d.long + ': ' + d.tip) + '" data-tip="' + e(d.tip) + '" data-tipl="' + e(d.long) + '">' +
@@ -101,7 +103,7 @@
   CH.groups = o => {
     const data = o.data, ser = o.series;   // data: [{label, long, values:[…], tip}], series: [{name, color}]
     const k = ser.length;
-    const W = o.w || 640, H = o.h || 230, L = o.left || 46, R = 10, T = 16, B = 28;
+    const W = wide(o), H = o.h || 230, L = o.left || 46, R = 10, T = 16, B = 28;
     const max = niceMax(Math.max(1, ...data.map(d => Math.max(...d.values.map(v => v || 0)))));
     const band = (W - L - R) / Math.max(1, data.length);
     const bw = Math.max(2, Math.min(14, (band * 0.8 - (k - 1) * 2) / k));
@@ -109,7 +111,7 @@
     const fmt = o.fmt || compact;
     let g = '';
     [0, max / 2, max].forEach(t => { g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + e(fmt(t)) + '</text>'; });
-    const every = Math.max(1, Math.ceil(data.length / (o.maxLabels || 12)));
+    const every = Math.max(1, Math.ceil(data.length / labs(o.maxLabels || 12)));
     data.forEach((d, i) => {
       const cx = L + band * i + band / 2, x0 = cx - (k * bw + (k - 1) * 2) / 2;
       g += '<g class="col' + (i === o.cur ? ' cur' : '') + '" tabindex="0" role="img" aria-label="' + e((d.long || d.label) + ': ' + d.tip) + '" data-tip="' + e(d.tip) + '" data-tipl="' + e(d.long || d.label) + '">' +
@@ -125,7 +127,7 @@
   CH.lines = o => {
     const labels = o.labels, series = o.series;
     const n = labels.length;
-    const W = o.w || 640, H = o.h || 230, L = o.left || 40, R = 16, T = 16, B = 28;
+    const W = wide(o), H = o.h || 230, L = o.left || 40, R = 16, T = 16, B = 28;
     const all = [];
     series.forEach(s => s.points.forEach(v => { if (v != null) all.push(v); }));
     const rg = o.range;                  // a shaded spread between two series, e.g. bad case to good case: {lo, hi, color, name}
@@ -164,7 +166,7 @@
       }
     });
     if (o.marks) o.marks.forEach(m => { if (m.i == null || m.i < 0 || m.i >= n) return; const cx = x(m.i), cy = y(0); g += '<path class="ln-mark" d="M' + cx + ' ' + (cy - 7) + 'L' + (cx + 5) + ' ' + cy + 'L' + cx + ' ' + (cy + 7) + 'L' + (cx - 5) + ' ' + cy + 'Z"' + (m.color ? ' style="fill:' + m.color + '"' : '') + '/>'; });
-    const every = Math.max(1, Math.ceil(n / (o.maxLabels || 9)));
+    const every = Math.max(1, Math.ceil(n / labs(o.maxLabels || 9)));
     const band = n <= 1 ? (W - L - R) : (W - L - R) / (n - 1);
     labels.forEach((lb, i) => {
       const tip = series.map(s => s.name + ': ' + (s.points[i] == null ? '—' : (o.tipFmt || fmt)(s.points[i]))).join(' · ') +

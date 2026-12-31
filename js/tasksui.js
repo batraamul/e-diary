@@ -136,6 +136,7 @@
       { sep: true },
     ].concat(M.STATUSES.map(s => ({ label: s.label, html: TU.statusIcon(s.id), checked: s.id === o.st, onClick: setSt(s.id) })));
     items.push({ sep: true });
+    if (ED.dayflow && M.isPending(o.st)) items.push({ label: 'Focus timer…', icon: 'watch', onClick: () => ED.dayflow.focusOn('t', t.id, o.k || U.today()) });
     if (o.k || t.date) {
       const from = o.k || t.date;
       items.push({ label: 'Forward to tomorrow', icon: 'forward', onClick: () => { ED.store.checkpoint('Forward'); const nt = M.moveOcc(o, U.addDays(from < today ? today : from, 1)); ED.store.commit(); ED.ui.toast('Moved to ' + U.relDay(nt.date)); } });

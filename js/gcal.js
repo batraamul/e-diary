@@ -142,6 +142,7 @@
     if (!res.ok) { const er = new Error(parseErr(txt) || 'Google Calendar error ' + res.status); er.code = res.status; throw er; }
     return txt ? JSON.parse(txt) : null;
   }
+  GC.api = (m, u, b) => api(m, u, b); GC.hash = b => fnv(JSON.stringify(b));
   const parseErr = t => { try { const j = JSON.parse(t); return (j.error && (j.error.message || j.error.status)) || ''; } catch (err) { return ''; } };
   const calPath = c => '/calendars/' + encodeURIComponent(c || 'primary') + '/events';
   async function pool(jobs, n) {
@@ -407,6 +408,7 @@
       else { GC.state = 'expired'; GC.pending = GC.toDo(); refresh(); if (manual) GC.connect(); return; }
     }
     GC.busy = true; GC.againSync = null;
+    if (ED.gcal2 && ED.gcal2.on()) { try { await ED.gcal2.pull(manual); } catch (err) { if (err && err.code === 401) { GC.busy = false; GC.state = 'expired'; GC.pending = GC.toDo(); refresh(); return; } console.warn('[e-diary] Google Calendar, reading changes', err); } }   // first what changed there (js/gcal2way.js)
     const cal = G().calendarId || 'primary';
     const mapOf = op => op.rem ? (D().gcal.rem = D().gcal.rem || {}) : D().gcal.map;       // read afresh after each write (undo may swap the data meanwhile)
     const ops = GC.plan();
@@ -742,7 +744,7 @@
     const sw = (id, on, label, hint) => '<div class="set-row"><label class="switch" for="' + id + '"><input id="' + id + '" type="checkbox"' + (on ? ' checked' : '') + '><span class="track"></span><span>' + e(label) + '</span></label>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
     const waiting = inClaude && GC.mcpState === 'waiting';
     return '<h3 class="set-h">Google Calendar</h3>' +
-      '<p class="hint">Link Google Calendar and the diary keeps a copy of your dated plans there — on your phone, with Google’s reminders. Dragging a task to a time or to “All day”, ticking it done, or deleting it updates Google within a few seconds. Changes made in Google are not copied back. Example entries are never copied.</p>' +
+      '<p class="hint">Link Google Calendar and the diary keeps a copy of your dated plans there — on your phone, with Google’s reminders. Dragging a task to a time or to “All day”, ticking it done, or deleting it updates Google within a few seconds. ' + (inClaude ? 'Changes made in Google are not copied back. ' : 'A new time, date or title given in Google Calendar comes back into the diary (not for repeating items). ') + 'Example entries are never copied.</p>' +
       (inClaude ? '<p class="hint">Here in Claude the diary writes through your <b>Google Calendar connector</b> (claude.ai Settings → Connectors) — no Client ID needed. Claude asks you once to allow it for this page.</p>' : '') +
       (why ? '<div class="notice">' + ED.icon('info') + '<span class="grow">' + e(why) + '</span></div>' : '') +
       '<div class="gc-status ' + (g.on ? GC.state : 'off') + '">' + ED.icon('calendar') + '<span class="grow">' + (waiting ? 'Checking Claude’s connectors…' : statusLine) + (count ? '<span class="hint"> · ' + count + ' items in Google</span>' : '') + '</span>' +
@@ -762,6 +764,7 @@
       sw('gc-holidays', g.holidays, 'Holidays added from the holiday list', 'Google Calendar has its own holiday calendars, so this is off unless you want them twice.') +
       sw('gc-study', g.study, 'Study sessions that have a start time', 'Give the slots a time in Study → Plan → Plan settings.') +
       '</div>' +
+      (inClaude ? '' : sw('gc-two', g.two !== false, 'Bring back changes made in Google Calendar', 'For items this diary has put there. The later change wins. Removing one in Google never deletes it here.')) +
       sw('gc-auto', g.auto !== false, 'Send a task to Google Calendar as soon as I drop it on a time or on “All day events”', inClaude ? 'Works through your Google Calendar connector, even before you link everything above.' : 'Needs the Client ID below; the first drag asks Google to sign you in.') +
       sw('gc-offer', g.offer !== false, 'Otherwise, offer “Add to Google Calendar” after a drag', '') +
       (ED.calrem ? ED.calrem.settingsHtml() : '') +
@@ -781,7 +784,7 @@
     const on = (sel, ev, fn) => { const x = b.querySelector(sel); if (x) x.addEventListener(ev, fn); };
     on('#gc-id', 'change', ev => { g.clientId = ev.target.value.trim(); ED.store.commit(); });
     on('#gc-cal', 'change', ev => { g.calendarId = ev.target.value.trim() || 'primary'; ED.store.commit(); });
-    [['#gc-pick', 'pick'], ['#gc-tasks', 'tasks'], ['#gc-untimed', 'untimed'], ['#gc-events', 'events'], ['#gc-holidays', 'holidays'], ['#gc-study', 'study'], ['#gc-offer', 'offer'], ['#gc-auto', 'auto']].forEach(x => on(x[0], 'change', ev => { g[x[1]] = ev.target.checked; ED.store.commit(); if (x[1] === 'pick') { if (g.on) GC.sync(true); ED.settings.refresh(); } }));
+    [['#gc-pick', 'pick'], ['#gc-tasks', 'tasks'], ['#gc-untimed', 'untimed'], ['#gc-events', 'events'], ['#gc-holidays', 'holidays'], ['#gc-study', 'study'], ['#gc-offer', 'offer'], ['#gc-auto', 'auto'], ['#gc-two', 'two']].forEach(x => on(x[0], 'change', ev => { g[x[1]] = ev.target.checked; ED.store.commit(); if (x[1] === 'pick') { if (g.on) GC.sync(true); ED.settings.refresh(); } }));
     if (ED.calrem) ED.calrem.bind(b);
     b.addEventListener('click', async ev => {
       const x = ev.target.closest('[data-gc]'); if (!x) return;

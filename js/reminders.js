@@ -39,7 +39,7 @@
 
     fire(title, body, tag, onOpen) {
       beep();
-      ED.ui.toast(title + (body ? ' — ' + body : ''), { icon: 'bell', timeout: 0, kind: 'alarm', action: onOpen ? 'Open' : null, onAction: onOpen });
+      const shown = ED.ui.toast(title + (body ? ' — ' + body : ''), { icon: 'bell', timeout: 0, kind: 'alarm', action: onOpen ? 'Open' : null, onAction: onOpen });
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
           const n = new Notification(title, { body: body || '', tag, icon: 'icons/icon-192.png', requireInteraction: true });
@@ -50,6 +50,7 @@
           }
         }
       }
+      return shown;
     },
 
     check() {

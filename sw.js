@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.47';   // Study: small calendar of the plan; Events and progress bars repaired
+const VERSION = 'e-diary-1.26.17.52';   // the day (does it fit, plan, start, close, focus), diary questions, year book, Simple mode, two-way Google Calendar, Family Board
 const ASSETS = [
   './',
   './index.html',
@@ -85,6 +85,12 @@ const ASSETS = [
   './js/reviewpage.js',
   './js/familypage.js',
   './js/docx.js',
+  './js/dayflow.js',
+  './js/dayplan.js',
+  './js/gcal2way.js',
+  './js/boardpage.js',
+  './js/famcore.js',
+  './family.html',
   './js/jyotishcalc.js',
   './js/jyotishtext.js',
   './js/jyotishpage.js',

@@ -733,6 +733,16 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.47 — Every day of the plan:** a study plan of up to 10 weeks shows as a small calendar with dates; longer plans keep small squares and are no longer stretched. Repaired: choosing a day or month in Planner → Events, progress bars on many pages, and long plan names under the *Plan* button (Events and the bars had been wrong since 1.26.17.39). When the hours left cannot be studied in the days left, Study insights says so instead of asking for them.
 
+**1.26.17.48 — The day:** the Daily page shows how much time is planned and how much is free, and says when a day is too full (tap it for the next seven days; set *My hours* there). *Plan my day* puts tasks and study into free times for you to approve. *Start the day*: old tasks, your three, does it fit. *Close the day* (from 8:30 PM): what is left, the best thing today, three for tomorrow. *Focus timer* on every task and study session: rounds, breaks, and the real time is recorded.
+
+**1.26.17.49 — Diary pages:** a question of the day in English or Hindi, *On this day* from earlier years (and a week, one, three and six months ago), and a *Year book* of all pages to print or as a Word file (☰ on the Daily page, or Planner → Review).
+
+**1.26.17.50 — Simple mode:** Settings → Pages & parts → *Show only the pages I use*; *All pages* at the top brings the rest back. Chart labels on the phone are larger.
+
+**1.26.17.51 — Google Calendar both ways:** a new time, date, length or title given in Google Calendar to an item of the diary comes back into the diary; the later change wins. Removing it in Google never deletes it here. Repeating items are left out.
+
+**1.26.17.52 — Family Board:** *Notes & Life → Family Board*: shopping, bills and events shared with the family. They open a link on their phone and need no diary. The list is encrypted and kept in a small script in your own Google account (set up once).
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

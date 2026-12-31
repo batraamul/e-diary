@@ -135,6 +135,8 @@
     out.apps = nested('apps', ['list', 'posts', 'macp', 'quals', 'trains', 'awards'], { rec: 1 }) || undefined;   // 1.26.17.43
     out.papers = nested('papers', ['list']) || undefined;
     out.review = nested('review', [], { weeks: 1, years: 1 }) || undefined;   // 1.26.17.44
+    out.dayflow = nested('dayflow', ['focus'], { days: 1 }) || undefined;   // 1.26.17.48
+    out.board = nested('board', ['list']) || undefined;
     out.trash = nested('trash', ['list']) || undefined;           // 1.26.17.42: Recently deleted
     // 1.24: the long-term study roadmap; letter service settings (letters themselves are inside the encrypted vault)
     out.roadmap = nested('roadmap', ['subjects']) || undefined;

@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const ED = window.ED, U = ED.util, e = U.esc, P = (ED.pages = ED.pages || {}), job = {}, bad = {}, want = {};
-  const DEF = [['apps', 'Applications', 'appspage', 'Service record and bio-data'], ['papers', 'My Papers', 'paperspage', 'The paper'], ['review', 'Review', 'reviewpage', 'The year'], ['family', 'Family Sheet', 'familypage', 'The sheet']];
+  const DEF = [['apps', 'Applications', 'appspage', 'Service record and bio-data'], ['papers', 'My Papers', 'paperspage', 'The paper'], ['review', 'Review', 'reviewpage', 'The year'], ['family', 'Family Sheet', 'familypage', 'The sheet'], ['board', 'Family Board', 'boardpage', 'With the family']];
   const load = d => job[d[0]] || (job[d[0]] = new Promise(done => { const x = document.createElement('script'), end = ok => { x.remove(); bad[d[0]] = !ok; if (!ok) job[d[0]] = null; if (ok && want[d[0]] && P[d[0]].open) P[d[0]].open(want[d[0]]); want[d[0]] = null; if (ED.state.tab === d[0]) ED.app.render(); done(ok); }; x.src = 'js/' + d[2] + '.js'; x.onload = () => end(!!P[d[0]]); x.onerror = () => end(false); document.head.appendChild(x); }));
   const wait = (d, t) => '<div class="xp"><div class="pg-head st-head"><h2 class="pg-title">' + e(t) + '</h2></div><p class="hint">' + (bad[d[0]] ? 'This page could not be fetched. Connect to the internet once and <button type="button" class="link-btn" data-act="lz-load" data-id="' + d[0] + '">try again</button>; after that it works offline.' : 'Opening…') + '</p></div>';
   ED.views = ED.views || {};

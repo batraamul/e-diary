@@ -38,6 +38,7 @@
         '</header>' +
         (ED.leaves ? ED.leaves.dailyStrip(k) : '') +
         (ED.pooja && ED.pooja.dailyStrip ? ED.pooja.dailyStrip(k) : '') +
+        (ED.dayflow && part('daily.load') ? ED.dayflow.strip(k) : '') +      // 1.26.17.48: does the day fit (js/dayflow.js)
         '<form class="addtask" data-form="quick-add">' +
         '<input class="addtask-in" id="quick-add" type="text" placeholder="Add Task" autocomplete="off" aria-label="Add a task. Start with A1, B2 or C3 to set its priority; end with @9:30 to set a time.">' +
         '<button type="button" class="add-btn" data-act="task-new" aria-label="New task with details" title="New task with details">' + ED.icon('plus') + '</button>' +
@@ -94,6 +95,7 @@
         '</div>' +
         '<div class="dnotes">' +
         '<div class="dn-head"><span class="dn-title">Daily Notes</span><span class="dn-status hint" id="dn-status"></span></div>' +
+        (ED.dayflow && (!ED.part || ED.part('daily.question')) ? ED.dayflow.noteLine(k) : '') +
         '<div class="dn-editor" id="daily-notes"></div>' +
         '</div>' +
         (ED.watermark ? ED.watermark.stripHtml(k) : '') +
@@ -160,6 +162,7 @@
       }
     },
 
+    flushNotes() { if (notesCtl) notesCtl.flush(); },
     unmount() { if (notesCtl) { notesCtl.flush(); notesCtl = null; } },
 
     menu(anchor) {
@@ -172,6 +175,9 @@
         { sep: true },
         { label: 'New event…', icon: 'calendar', onClick: () => ED.editors.event({ create: { date: k } }) },
         { label: 'Add a habit to track…', icon: 'repeat', onClick: () => ED.habits.edit(null) },
+        { label: 'My hours…', icon: 'clock', onClick: () => ED.actions['df-hours']() },
+        { label: 'Focus timer', icon: 'watch', onClick: () => ED.actions['df-focus']({ dataset: {} }) },
+        { label: 'Year book…', icon: 'book', onClick: () => ED.actions['yb-open']() },
         { label: 'Habit tracker', icon: 'chart', onClick: () => ED.actions['hb-tracker']({ dataset: { m: U.firstOfMonth(k) } }) },
         { label: 'Copy day as text', icon: 'copy', onClick: async () => { const ok = await U.copy(V.dayText(k)); ED.ui.toast(ok ? 'Copied' : 'Could not copy'); } },
       ];
