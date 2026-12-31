@@ -494,7 +494,7 @@
       return '<div class="pr-tr"><span class="pr-tl" title="' + e(s.title) + '">' + (i + 1) + '. ' + e(s.title) + '</span><span class="pr-tt">' + now + '<i class="pr-tb s-' + e(s.status || 'todo') + '" style="left:' + x(s0) + ';width:max(6px,calc(' + x(s1) + ' - ' + x(s0) + '))"></i></span></div>';
     }).join('');
     const ms = p.milestones.filter(m => U.isKey(m.due)).map(m => '<i class="pr-dm' + (m.done ? ' done' : '') + '" style="left:' + x(m.due) + '" title="' + e(m.title + ' · ' + U.fmtShort(m.due)) + '"></i>').join('');
-    return '<div class="pr-time"><div class="pr-tr pr-thead"><span class="pr-tl"></span><span class="pr-tt">' + months.map(k => '<span class="pr-mo" style="left:' + x(k) + '">' + U.MON[+k.slice(5, 7) - 1] + (k.slice(5, 7) === '01' || k === months[0] ? ' ' + k.slice(0, 4) : '') + '</span>').join('') + '</span></div>' +
+    return '<div class="pr-time"><div class="pr-tr pr-thead"><span class="pr-tl"></span><span class="pr-tt">' + months.map(k => '<span class="pr-mo" style="left:' + x(k) + '">' + (parseFloat(x(k)) > 94 ? '' : U.MON[+k.slice(5, 7) - 1]) + (k.slice(5, 7) === '01' || k === months[0] ? ' ' + k.slice(0, 4) : '') + '</span>').join('') + '</span></div>' +
       '<div class="pr-tr"><span class="pr-tl"><b>Milestones</b></span><span class="pr-tt">' + now + ms + '</span></div>' + rows + '</div>' +
       '<div class="pr-key hint"><span><i class="pr-tb s-todo"></i> to do</span><span><i class="pr-tb s-doing"></i> in progress</span><span><i class="pr-tb s-done"></i> done</span><span><i class="pr-dm"></i> milestone</span>' + (now ? '<span><i class="pr-now k"></i> today</span>' : '') + '</div>';
   }

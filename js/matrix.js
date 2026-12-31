@@ -36,6 +36,7 @@
       const st = t.status || 'open';
       if (!(M.isPending(st) || st === 'delegated')) return;
       if (!t.date) { add(t, null, st); return; }
+      if (t.noCarry && t.date !== today) return;   // 1.26.17.54: doses, vrats and visits belong to their own day
       if (t.date <= ahead) add(t, t.date, st, t.date < today);
     });
     if (c.rep) M.idx().rep.forEach(t => {

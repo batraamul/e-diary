@@ -143,7 +143,7 @@
         return '<button type="button" class="id-b' + (h < 26 ? ' tiny' : h < 44 ? ' small' : '') + (live ? ' live' : '') + '" style="top:' + ((y0 - w0) * PX) + 'px;height:' + Math.max(MINH - 2, h - 2) + 'px;' + (cols > 1 ? 'left:calc(6px + (100% - 10px) * ' + col + ' / ' + cols + ');right:auto;width:calc((100% - 10px) / ' + cols + ' - 3px);' : '') + '--c:' + c[3] + '" data-act="id-edit" data-id="' + e(b.id) + '" title="' + e(ft(b.from) + ' – ' + ft(b.to) + ' · ' + b.what) + '">' +
           '<span class="id-bi" aria-hidden="true">' + c[2] + '</span><span class="id-bt"><b>' + e(b.what || c[1]) + '</b><span class="num">' + e(ft(b.from)) + ' – ' + e(ft(b.to)) + ' · ' + hm(l) + '</span></span></button>';
       }).join('');
-      const nowLine = showNow && n >= w0 ? '<div class="id-nowl" style="top:' + ((n - w0) * PX) + 'px"><span>' + e(ft(U.fromMin(n))) + '</span></div>' : '';
+      const nowLine = showNow && n >= w0 ? '<div class="id-nowl" style="top:' + ((n - w0) * PX) + 'px"><span>' + e(ft(U.fromMin(n)).replace(/\s*[AP]M$/i, '')) + '</span></div>' : '';
       const bad = overlaps(list);
       tl = (bad.length ? '<div class="notice warn">' + ED.icon('info') + '<span class="grow">' + e(bad.slice(0, 3).map(x => '“' + x[0].what + '” and “' + x[1].what + '” overlap').join('; ')) + '.</span></div>' : '') +
         '<div class="id-tl" style="height:' + H + 'px"><div class="id-hours">' + hours + '</div><div class="id-lane">' + bl + nowLine + '</div></div>';

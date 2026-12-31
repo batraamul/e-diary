@@ -1215,7 +1215,7 @@
       '<label class="lbl" for="ri-use">Notes</label><textarea id="ri-use" class="field" rows="3" placeholder="Summary, next step, reviewer comments, eligibility…">' + e(d.use || '') + '</textarea>' +
       '</div></form>';
     ED.ui.modal({
-      title: x ? c0.name : 'Add a ' + c0.one, cls: 'st-modal', body,
+      title: x ? c0.name : (/^[aeio]/i.test(c0.one) ? 'Add an ' : 'Add a ') + c0.one, cls: 'st-modal', body,
       footer: (x ? '<button type="button" class="btn danger" data-x="del">' + ED.icon('trash') + 'Delete</button>' : '') + '<span class="grow"></span><button type="button" class="btn" data-mclose>Cancel</button><button type="button" class="btn primary" data-x="save">Save</button>',
       onMount(el, api) {
         const $ = k => el.querySelector('#ri-' + k);

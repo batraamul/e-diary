@@ -117,6 +117,15 @@
     });
   });
 
+  /* a field that has to be filled in: the cursor goes there, it is marked until something is typed, and a word says why (1.26.17.54) */
+  UI.need = (el, msg) => {
+    if (!el) return false;
+    el.classList.add('need'); el.setAttribute('aria-invalid', 'true'); el.focus();
+    el.addEventListener('input', () => { el.classList.remove('need'); el.removeAttribute('aria-invalid'); }, { once: true });
+    if (msg) UI.toast(msg);
+    return false;
+  };
+
   /* ---------------- toasts ---------------- */
   UI.toast = (msg, o) => {
     o = o || {};

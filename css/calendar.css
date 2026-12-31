@@ -37,7 +37,7 @@
 .mc-day.drop-hover span { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 
 /* ---------- time grid (daily side + calendar panel) ---------- */
-.tl { position: relative; display: grid; grid-template-columns: 34px 1fr; }
+.tl { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); }
 .tl-hours, .cp-hours { position: relative; }
 .tl-hr, .cp-hr {
   height: 44px; position: relative;
@@ -60,7 +60,7 @@
   box-shadow: inset 3px 0 0 var(--c), 0 1px 2px rgba(0,0,0,.12);
 }
 .tg-item b { flex: 0 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.tg-item span { flex: none; color: var(--ink-2); font-size: 11.5px; white-space: nowrap; }
+.tg-item span { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
 .tg-item:hover { z-index: 3; box-shadow: inset 3px 0 0 var(--c), 0 3px 10px rgba(0,0,0,.2); }
 .tg-task { background: var(--paper-3); box-shadow: inset 0 0 0 1px var(--card-border), inset 3px 0 0 var(--c); }
 .tg-task.st-cancelled b { text-decoration: line-through; color: var(--ink-3); }
@@ -69,6 +69,7 @@
 @supports not (background: color-mix(in srgb, red 10%, white)) { .tg-ev, .tg-study { background: var(--paper-3); } }
 .tg-study { background: color-mix(in srgb, var(--c) 14%, var(--paper-3)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), inset 3px 0 0 var(--c); }
 .tg-study.done b { color: var(--ink-2); }
+.tg-many { align-content: flex-start; } .tg-many span { flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; } .tg-many .tg-w { flex: 1 1 100%; min-width: 0; margin-top: 2px; overflow-wrap: anywhere; }
 /* drag to move / resize (js/tgdrag.js) */
 .tg-item[data-tg] { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .tg-rs {
@@ -123,7 +124,7 @@ body.tg-drag-on .tg-item.tg-resizing, body.tg-drag-on.tg-resize-on * { cursor: n
 
 .cp-multi { display: flex; flex-direction: column; min-height: 0; flex: 1; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--card-bg); }
 .cp-row { display: grid; grid-template-columns: 42px repeat(var(--n), minmax(0, 1fr)); }
-.cp-gut { border-right: 1px solid var(--rule); font-size: 11.5px; color: var(--ink-3); display: flex; align-items: center; justify-content: center; text-align: center; }
+.cp-gut { border-right: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); display: flex; align-items: center; justify-content: center; text-align: center; }
 .cp-heads { border-bottom: 1px solid var(--rule); }
 .cp-dh {
   border: 0; border-left: 1px solid var(--rule); background: transparent; color: var(--ink);
@@ -134,7 +135,7 @@ body.tg-drag-on .tg-item.tg-resizing, body.tg-drag-on.tg-resize-on * { cursor: n
 .cp-dh.today { color: var(--accent); }
 .cp-dh.sel { box-shadow: inset 0 -3px 0 var(--accent); }
 .cp-allday { border-bottom: 1px solid var(--rule); background: var(--accent); }
-.cp-allday .cp-gut { color: rgba(255,255,255,.9); border-right-color: rgba(255,255,255,.35); font-weight: 600; }
+.cp-allday .cp-gut { color: var(--accent-ink); border-right-color: rgba(255,255,255,.35); font-weight: 600; }
 .cp-ad { min-height: 30px; padding: 3px; display: flex; flex-direction: column; gap: 3px; border-left: 1px solid rgba(255,255,255,.35); }
 .cp-allday > .cp-ad:nth-child(2) { border-left: 0; }
 .cp-ad.drop-hover { background: rgba(255,255,255,.25); }
@@ -163,7 +164,7 @@ body.tg-drag-on .tg-item.tg-resizing, body.tg-drag-on.tg-resize-on * { cursor: n
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-word;
 }
 .cp-li:hover { background: var(--well); }
-.cp-li .code { color: var(--prio-c); font-weight: 650; font-size: 12px; margin-right: 4px; }
+.cp-li .code { color: var(--ink-2); font-weight: 650; font-size: 12px; margin-right: 4px; }
 .cp-li .mini-b { display: none; }
 .cp-li.st-cancelled .ttl, .cp-li.st-forwarded .ttl { color: var(--ink-3); text-decoration: line-through; }
 .cp-li.st-done .ttl { color: var(--ink-3); }
@@ -184,7 +185,7 @@ body.tg-drag-on .tg-item.tg-resizing, body.tg-drag-on.tg-resize-on * { cursor: n
 .m-cell.other { background: var(--well); }
 .m-cell.other .m-num { color: var(--ink-3); }
 .m-cell.today { background: var(--today-cell); }
-.m-cell.today .m-num { background: var(--now); color: #fff; }
+.m-cell.today .m-num { background: var(--bad-fill); color: #fff; }
 .m-cell.sel { box-shadow: inset 0 0 0 2px var(--accent); }
 .m-cell.drop-hover { background: var(--accent-soft); }
 .m-num {
@@ -207,7 +208,7 @@ body.tg-drag-on .tg-item.tg-resizing, body.tg-drag-on.tg-resize-on * { cursor: n
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
   background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--ink); box-shadow: inset 2px 0 0 var(--c);
 }
-.m-ev.allday { background: var(--c); color: #fff; box-shadow: none; font-weight: 600; }
+.m-ev.allday { background: color-mix(in srgb, var(--c), #000 20%); color: #fff; box-shadow: none; font-weight: 600; }
 @supports not (background: color-mix(in srgb, red 10%, white)) { .m-ev { background: var(--well); } }
 
 /* expanded calendar (full spread) */
@@ -228,12 +229,14 @@ body.tg-drag-on .tg-item.tg-resizing, body.tg-drag-on.tg-resize-on * { cursor: n
   .cp-title { font-size: 17px; }
   .cp-dh { font-size: 12px; padding: 6px 2px; }
   .cp-dh-w { display: block; font-weight: 500; color: var(--ink-2); }
-  .cp-row { grid-template-columns: 30px repeat(var(--n), minmax(0, 1fr)); }
+  .cp-row { grid-template-columns: 30px repeat(var(--n), minmax(98px, 1fr)); }
+  .cp-heads, .cp-allday, .cp-grid, .cp-lists { overflow-x: auto; scrollbar-width: none; } .cp-heads::-webkit-scrollbar, .cp-allday::-webkit-scrollbar, .cp-lists::-webkit-scrollbar { display: none; }
+  .cp-gut { position: sticky; left: 0; z-index: 4; background: var(--paper); } .cp-allday .cp-gut { background: var(--accent); }
   .m-wd { font-size: 12px; }
   .m-grid { grid-template-rows: repeat(6, minmax(64px, auto)); }
   .m-num { font-size: 13px; }
-  .m-t, .m-ev { font-size: 10.5px; }
-  .cp-list { font-size: 11.5px; padding: 4px 3px; }
+  .m-t, .m-ev { font-size: 11.5px; }
+  .cp-list { font-size: 12px; padding: 4px 3px; }
 }
 
 /* week headers: "Sun, 20" when columns are narrow, "Sun, Sep 20" when there is room */

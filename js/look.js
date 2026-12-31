@@ -264,8 +264,10 @@
     v['--accent-soft'] = rgba(a, 0.12); v['--focus'] = a; v['--selected'] = mix(a, '#000000', 0.08); v['--today-cell'] = mix(a, '#ffffff', 0.86);
     v['--chart-track'] = mix(a, '#ffffff', 0.78); v['--banner-1'] = mix(a, '#ffffff', 0.45); v['--banner-2'] = a;
     v['--info-bg'] = mix(a, '#ffffff', 0.9); v['--info-ink'] = mix(a, '#000000', 0.55); v['--info-bd'] = mix(a, '#ffffff', 0.7);
-    dk['--accent'] = mix(a, '#ffffff', 0.32); dk['--accent-2'] = mix(a, '#ffffff', 0.55); dk['--accent-ink'] = '#0b1220'; dk['--accent-soft'] = rgba(mix(a, '#ffffff', 0.32), 0.18);
-    dk['--focus'] = mix(a, '#ffffff', 0.5); dk['--selected'] = mix(a, '#000000', 0.1); dk['--today-cell'] = mix(a, '#1f2226', 0.74); dk['--chart-track'] = mix(a, '#1f2226', 0.68);
+    let dl = 0.32; while (dl < 0.8 && LK.contrast(mix(a, '#ffffff', dl), '#322e27') < 5) dl += 0.02;   // 1.26.17.54: a dark accent is lightened until it can be read on the dark paper
+    const da = mix(a, '#ffffff', dl);
+    dk['--accent'] = da; dk['--accent-2'] = mix(a, '#ffffff', Math.max(0.55, dl + 0.12)); dk['--accent-ink'] = '#0b1220'; dk['--accent-soft'] = rgba(da, 0.18);
+    dk['--focus'] = mix(a, '#ffffff', Math.max(0.5, dl)); dk['--selected'] = mix(a, '#000000', 0.1); dk['--today-cell'] = mix(a, '#1f2226', 0.74); dk['--chart-track'] = mix(da, '#1f2226', 0.7);
     dk['--banner-1'] = mix(a, '#000000', 0.25); dk['--banner-2'] = mix(a, '#000000', 0.62);
     dk['--info-bg'] = mix(a, '#1f2226', 0.78); dk['--info-ink'] = mix(a, '#ffffff', 0.78); dk['--info-bd'] = mix(a, '#1f2226', 0.55);
     // paper

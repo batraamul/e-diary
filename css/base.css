@@ -19,9 +19,9 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-a { color: var(--accent); }
+a { color: var(--accent); color: color-mix(in srgb, var(--accent), var(--ink) 16%); }
 h1, h2, h3, h4 { margin: 0; font-weight: 600; text-wrap: balance; }
-p { margin: 0; }
+:where(p) { margin: 0; }
 ul, ol { margin: 0; padding: 0; }
 
 .sr-only {
@@ -65,7 +65,7 @@ ul, ol { margin: 0; padding: 0; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover { filter: brightness(1.06); }
 .btn.danger { color: var(--danger); }
-.btn.danger.solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger.solid { background: var(--bad-fill); border-color: var(--bad-fill); color: #fff; }
 .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
 .btn.ghost:hover { background: var(--well); }
 .btn.small { min-height: 28px; padding: 4px 10px; font-size: 13px; }
@@ -98,7 +98,7 @@ ul, ol { margin: 0; padding: 0; }
 .add-btn .ic { width: 22px; height: 22px; stroke-width: 2.6; }
 
 .link-btn {
-  border: 0; background: none; padding: 0; color: var(--accent);
+  border: 0; background: none; padding: 0; color: var(--accent); color: color-mix(in srgb, var(--accent), var(--ink) 16%);
   font-weight: 500; cursor: pointer; text-align: left;
 }
 .link-btn:hover { text-decoration: underline; }
@@ -162,7 +162,7 @@ label.lbl, .lbl { display: block; font-size: 12.5px; font-weight: 600; letter-sp
 /* coloured text from user-chosen category/role colours */
 .tinted { color: var(--c, var(--ink)); }
 @supports (color: color-mix(in srgb, red, white)) {
-  .tinted { color: color-mix(in srgb, var(--c, var(--ink)), #fff var(--tint-mix)); }
+  .tinted { color: color-mix(in srgb, color-mix(in srgb, var(--c, var(--ink)), #fff var(--tint-mix)), var(--ink) 12%); }
 }
 
 /* empty states */

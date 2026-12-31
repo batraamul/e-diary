@@ -202,7 +202,7 @@
         FX().tile('List checked', j.fetchedAt ? e(U.fmtDM(U.key(new Date(j.fetchedAt)))) : '—', ED.env.claude || (DIR.handle && DIR.perm === 'granted') ? 'refreshed every Monday' : 'link the jobs folder') + '</div>';
       const sel = (k, label, opts) => '<select class="field" data-change="jb-filter" data-k="' + k + '" aria-label="' + e(label) + '">' + opts.map(o => FX().opt(o[0], o[1], (s[k] || '') === o[0])).join('') + '</select>';
       const filters = '<div class="xp-filters jb-filters">' +
-        sel('show', 'Show', [['open', 'Open (not dismissed)'], ['interested', 'Interested'], ['applied', 'Applied'], ['no', 'Not for me'], ['closed', 'Closed'], ['all', 'Everything']]) +
+        sel('show', 'Show', [['open', 'Open jobs'], ['interested', 'Interested'], ['applied', 'Applied'], ['no', 'Not for me'], ['closed', 'Closed'], ['all', 'Everything']]) +
         sel('area', 'Area', [['', 'All areas']].concat(AREAS.map(a => [a, a]))) +
         sel('level', 'Level', [['', 'Any level'], ['13A', 'Level 13A'], ['14', 'Level 14']]) +
         sel('mode', 'Way in', [['', 'Any way in'], ['Direct', 'Direct recruitment'], ['Deputation', 'Deputation'], ['Lateral', 'Lateral entry'], ['Contract', 'Contract']]) +

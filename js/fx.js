@@ -20,6 +20,9 @@
 
   FX.tile = (label, value, sub, cls) => '<div class="tile' + (cls ? ' ' + cls : '') + '"><span class="tile-l">' + e(label) + '</span><span class="tile-v">' + value + '</span><span class="tile-s hint">' + (sub || '') + '</span></div>';
 
+  /* a page with nothing on it yet: what it will show, and the button that starts it (1.26.17.54) */
+  FX.empty = (icon, title, text, act, label, data) => '<div class="empty">' + ED.icon(icon) + '<div><b>' + title + '</b>' + (text ? '<br>' + text : '') + '</div>' + (act ? '<button type="button" class="btn" data-act="' + act + '"' + (data || '') + '>' + ED.icon('plus') + e(label) + '</button>' : '') + '</div>';
+
   /* "today", "tomorrow", "in 5 days", "3 days ago" */
   FX.when = k => {
     if (!k) return '';

@@ -77,7 +77,7 @@
       const hours = Array.from({ length: 24 }, (_, h) => '<div class="tl-hr' + (h >= S().activeFrom && h < S().activeTo ? ' active' : '') + '"><span class="num">' + U.pad(h) + '</span></div>').join('');
       const now = k === U.today() ? '<div class="now-line" style="top:' + (U.nowMin() / 60 * HOUR) + 'px"><i></i></div>' : '';
       return '<div class="tl" style="height:' + (24 * HOUR) + 'px"><div class="tl-hours">' + hours + '</div>' +
-        '<div class="tl-col" data-date="' + k + '" data-drop="time" data-act="slot">' + ED.calpanel.layout(items) + now + '</div></div>';
+        '<div class="tl-col" data-date="' + k + '" data-drop="time" data-act="slot">' + ED.calpanel.layout(items, 3) + now + '</div></div>';
     },
 
     quoteHtml(k) {

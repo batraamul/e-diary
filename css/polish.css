@@ -1,0 +1,95 @@
+/* ==========================================================================
+   E-Diary — the finish (1.26.17.54): what all pages share. Loaded last.
+   Like a printed ring binder: the colour of the index tab is carried onto its pages as a short bar under each
+   heading, and nothing lies under the rings. Themes and looks are not touched: only their colours are used here.
+   ========================================================================== */
+.spread { --sec: var(--tab-daily); }
+.spread[data-grp="purpose"] { --sec: var(--tab-roles); } .spread[data-grp="life"] { --sec: var(--tab-career); } .spread[data-grp="study"] { --sec: var(--tab-study); } .spread[data-grp="money"] { --sec: var(--tab-finance); }
+.spread[data-grp="interview"] { --sec: var(--tab-interview); } .spread[data-grp="health"] { --sec: var(--tab-health); } .spread[data-grp="vault"] { --sec: var(--tab-vault); }
+
+/* ---------- top bar: one row ---------- */
+.brand-sub .bs-s { display: none; }
+.subnav .sub { padding: 8px 13px; }
+@media (min-width: 1181px) {
+  .topbar { gap: 14px; }
+  .subnav { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; gap: 3px; } .subnav::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 1700px) { .brand-sub .bs-l { display: none; } .brand-sub .bs-s { display: inline; } .tools .tool-label { display: none; } .tools .tool { padding: 0 7px; } .tools .tool-all { padding: 0 11px; } }
+@media (max-width: 1400px) { .subnav .sub { padding: 7px 10px; font-size: 13px; } }
+@media (min-width: 901px) and (max-width: 1180px) { .topbar { flex-wrap: wrap; justify-content: space-between; } .subnav { order: 3; flex-basis: 100%; justify-content: safe center; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+
+/* ---------- pages: clear of the rings ---------- */
+@media (min-width: 1181px) and (min-height: 601px) {
+  .spine .ring { width: 80px; }
+  .page-left .page-inner { padding-right: 37px; } .page-right .page-inner { padding-left: 37px; }
+}
+
+/* ---------- headings ---------- */
+.page .pg-head { position: relative; min-height: 40px; margin-bottom: 14px; padding-bottom: 9px; border-bottom: 1px solid var(--rule-strong); }
+.page .pg-head::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 52px; height: 3px; border-radius: 2px; background: var(--sec); background: color-mix(in srgb, var(--sec), #fff var(--tint-mix)); }
+.page .pg-title { font-size: clamp(22px, 1.95vw, 28px); font-weight: 620; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.page .pg-sub { font-size: 20px; }
+.gh { font-size: 15.5px; font-weight: 680; }
+.gh > .hint, .lbl .hint { font-weight: 450; }
+
+/* ---------- running text ---------- */
+:where(.page-inner p.hint:not(:last-child)) { margin-bottom: 10px; } :where(.page-inner :is(div, ul, ol, table) + p.hint) { margin-top: 8px; }
+.hint { font-size: 13px; }
+
+/* ---------- number tiles: the last row is always full ---------- */
+.tiles { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
+.tiles > .tile { flex: 1 1 112px; min-width: 0; gap: 1px; padding: 10px 13px 11px; border-radius: 10px; }
+.tiles:has(> .tile:nth-child(5):last-child) > .tile, .tiles:has(> .tile:nth-child(6):last-child) > .tile, .tiles:has(> .tile:nth-child(9):last-child) > .tile { flex-basis: 30%; }
+.tiles:has(> .tile:nth-child(7):last-child) > .tile, .tiles:has(> .tile:nth-child(8):last-child) > .tile { flex-basis: 22%; }
+.tile-l { font-size: 13px; font-weight: 550; } .tile-v { font-size: 22px; font-weight: 680; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+
+/* ---------- buttons and fields ---------- */
+.btn { border-radius: 9px; } .btn.small { min-height: 30px; } .btn.primary { box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+.btn .ic { opacity: .85; } .btn.primary .ic { opacity: 1; }
+.row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+/* ---------- nothing here yet: says what the page will show, in a dashed box like an unused form ---------- */
+.page div.empty { margin: 4px 0 14px; padding: 28px 24px; border: 1.5px dashed var(--rule-strong); border-radius: 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.page div.empty b { color: var(--ink); font-size: 15.5px; } .page div.empty > div { max-width: 52ch; } .page div.empty .btn .ic { width: 1.25em; height: 1.25em; stroke-width: 1.7; opacity: .85; } .page div.empty > .ic { width: 36px; height: 36px; color: var(--sec); color: color-mix(in srgb, var(--sec), #fff var(--tint-mix)); opacity: .85; }
+
+/* ---------- small things that repeat on many pages ---------- */
+p > .link-btn, .hint > .link-btn, .st-grid > span > .link-btn { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.page .scroll > h3.gh:not(:first-child):not(.fin-gap), .page .scroll > h4.ls-gh:not(:first-child) { margin-top: 18px; }
+.life-seg { display: flex; flex-wrap: nowrap !important; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .life-seg::-webkit-scrollbar { display: none; } .life-seg button { flex: 1 0 auto; padding: 5px; white-space: nowrap; } .life-seg .ic { width: 15px; height: 15px; margin-right: 2px; } @media (min-width: 1181px) and (max-width: 1420px) { .life-seg .ic { display: none; } }
+.st-how { margin: 0 0 12px; font-size: 13.5px; } .st-how summary { cursor: pointer; color: var(--ink-2); font-weight: 550; } .st-how ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.5; }
+.fin-pg { min-width: 104px; } .fin-pg > .hint { display: block; margin-top: 3px; white-space: nowrap; } .fin-pg > :first-child { display: block; width: 100%; }
+.page .notice { margin: 0 0 14px; }
+.page .notice.info { border-radius: 10px; }
+
+/* ---------- windows ---------- */
+.addtask-in.need { box-shadow: 0 2px 0 var(--bad) !important; } .addtask-in.need::placeholder { color: var(--bad-ink); }
+.need:not(.addtask-in) { border-color: var(--bad) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent) !important; outline: none !important; }
+.mbody .field + .hint, .mbody .hint + .btn, .mbody .hint + .row-btns, .mbody .hint + .btn-row { margin-top: 6px; }
+.mtitle { font-size: 21px; font-weight: 680; letter-spacing: -.01em; padding-top: 16px; }
+body:has(.mlayer.open .mfoot) #toast-root { bottom: max(84px, calc(74px + env(safe-area-inset-bottom, 0px))); }
+
+/* ---------- phone ---------- */
+@media (max-width: 640px) {
+  .tiles > .tile, .tiles:has(> .tile:nth-child(5):last-child) > .tile, .tiles:has(> .tile:nth-child(6):last-child) > .tile, .tiles:has(> .tile:nth-child(7):last-child) > .tile, .tiles:has(> .tile:nth-child(8):last-child) > .tile, .tiles:has(> .tile:nth-child(9):last-child) > .tile { flex-basis: 42%; }
+  .page .pg-title { font-size: 22px; } .btn.small { min-height: 34px; } .page div.empty { padding: 22px 16px; }
+  .spb-c { max-width: 100%; min-width: 0; } .st-sub { overflow-wrap: anywhere; }
+  .sp-s { flex-wrap: wrap; row-gap: 2px; } .sp-s .sp-sm { flex: 1 0 100%; padding-left: 32px; }
+  .xr-week { display: flex; flex-wrap: wrap; } .xr-week .xr-wd { flex: 1 1 22%; }
+  /* tables: a budget line becomes two short rows, others scroll sideways in their own box */
+  .st-scroll > .st-table:not(.fin-bt) { display: block; max-width: 100%; overflow-x: auto; }
+  .fin-bt, .fin-bt tbody { display: block; } .fin-bt thead { display: none; }
+  .fin-bt tr { display: grid; grid-template-columns: minmax(0, 1fr) auto 34px; align-items: center; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); } .fin-bt td { padding: 0; border: 0; }
+  .fin-bt td:nth-child(1) { grid-column: 1; grid-row: 1; } .fin-bt td:nth-child(2) { grid-column: 2; grid-row: 1; } .fin-bt td:nth-child(5) { grid-column: 3; grid-row: 1; } .fin-bt td:nth-child(4) { grid-column: 1; grid-row: 2; } .fin-bt td:nth-child(3) { grid-column: 2 / 4; grid-row: 2; text-align: right; font-weight: 600; }
+  .fin-bt .fin-bin { width: 104px; }
+  .fl-goal .btn, .fp-r .btn { white-space: normal; text-align: left; } .chart .legend { flex-wrap: wrap; }
+  .st-card-h { flex-wrap: wrap; } .st-card-h .st-min { order: 9; flex: 1 0 100%; padding-left: 38px; margin-top: -6px; }
+  .sm-h { position: static; order: 2; padding-left: 2px; font-size: 10.5px; line-height: 1; } .sm-num { order: 1; } .sm-items { order: 3; flex-direction: row; flex-wrap: wrap; gap: 3px; padding: 2px; } .sm-items .sc { flex: none; padding: 0; border: 0; background: none; box-shadow: none; } .sm-cell.full .sm-num::after { content: none; } .sm-cell.full .sm-h { color: var(--good-ink); font-weight: 700; } .sm-items .sc-t { display: none; } .sm-items .sc-tick { width: 14px; height: 14px; margin: 0; border-color: var(--c); }
+  .pj-mk { top: 1px; right: 1px; font-size: 9.5px; }
+  .hz-tick, .bk-tick, .bk-chk input, .xr-it .hz-tick { width: 26px; height: 26px; }
+  .xi-hx span:nth-child(even) { display: none; } .st-row-t { min-height: 28px; } .hb-dlist .hb-name { min-height: 32px; }
+  .te-num { width: 56px; } .wm-ynav { gap: 2px; } .wm-ynav .btn { padding-inline: 6px; }
+  .df-dd { gap: 3px; } .df-dd button { width: 32px; height: 32px; }
+  .st-dayp-h { grid-template-columns: auto minmax(0, 1fr); } .st-dayp-h > :nth-child(3) { grid-column: 1 / -1; justify-self: start; margin-top: 4px; } .st-dayp-h .dl-my { font-size: 21px; }
+  .spread[data-view="studyYear"] .page-left .pg-head { flex-wrap: wrap; } .spread[data-view="studyYear"] .page-left .pg-head > :first-child { flex: 1 1 100%; }
+  .hb-nav { flex-wrap: wrap; }
+}

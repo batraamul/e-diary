@@ -147,7 +147,7 @@
       const allday = days.map(k => '<div class="cp-ad" data-drop="allday" data-date="' + k + '" title="Drop a task or event here to make it all-day">' + CP.allDayChips(k, s) + '</div>').join('');
 
       const hours = Array.from({ length: 24 }, (_, h) => '<div class="cp-hr' + (h >= S().activeFrom && h < S().activeTo ? ' active' : '') + '"><span>' + U.pad(h) + '</span></div>').join('');
-      const cols = days.map(k => '<div class="cp-col' + (k === today ? ' today' : '') + '" data-date="' + k + '" data-drop="time" data-act="slot">' + CP.layout(CP.timedItems(k, s)) +
+      const cols = days.map(k => '<div class="cp-col' + (k === today ? ' today' : '') + '" data-date="' + k + '" data-drop="time" data-act="slot">' + CP.layout(CP.timedItems(k, s), days.length > 3 ? 2 : days.length > 1 ? 3 : 5) +
         (k === today ? '<div class="now-line" style="top:' + (U.nowMin() / 60 * HOUR) + 'px"><i></i></div>' : '') + '</div>').join('');
 
       const lists = days.map(k => {
@@ -155,7 +155,7 @@
         return '<div class="cp-list scroll" data-drop="day" data-date="' + k + '">' + CP.catLists(occs, k) + (s.filter ? '' : CP.studyList(k)) + '</div>';
       }).join('');
 
-      return '<div class="cp-multi" style="--n:' + n + '">' +
+      return '<div class="cp-multi" style="--n:' + n + '" data-k="' + host + days[0] + n + '">' +
         '<div class="cp-row cp-heads"><div class="cp-gut"></div>' + heads + '</div>' +
         '<div class="cp-row cp-allday"><div class="cp-gut"><span>All day</span></div>' + allday + '</div>' +
         '<div class="cp-grid scroll" data-keep-scroll="cp-grid-' + host + '" data-autoscroll="' + (S().dayStart * HOUR) + '"><div class="cp-row cp-canvas" style="height:' + (24 * HOUR) + 'px"><div class="cp-gut cp-hours">' + hours + '</div>' + cols + '</div></div>' +
@@ -208,24 +208,27 @@
       });
       if (ED.study && !(s && s.filter)) ED.study.timedOn(k).forEach(x => {
         const a = U.toMin(x.time), b = a + Math.max(15, x.s.min || 60);
-        items.push({ a, b, html: pos => '<div class="tg-item tg-study' + (x.s.done ? ' done' : '') + '" style="' + pos + ';--c:' + e(x.color) + '" data-act="study-open" data-tg="study" data-sid="' + e(x.s.id) + '" data-k="' + k + '" data-a="' + a + '" data-b="' + b + '" title="Study: ' + e(x.track + ' — ' + (x.s.topic || '')) + '">' +
+        items.push({ a, b, st: x, k, html: pos => '<div class="tg-item tg-study' + (x.s.done ? ' done' : '') + '" style="' + pos + ';--c:' + e(x.color) + '" data-act="study-open" data-tg="study" data-sid="' + e(x.s.id) + '" data-k="' + k + '" data-a="' + a + '" data-b="' + b + '" title="Study: ' + e(x.track + ' — ' + (x.s.topic || '')) + '">' +
           '<b>' + (x.s.done ? '✓ ' : '') + e(x.short) + '</b><span class="num tg-when">' + e(U.fmtTime(x.time, h12)) + '</span><span>' + e(ED.study.topicText(x.s) || '') + '</span>' + rs + '</div>' });
       });
       return items;
     },
 
-    /* side-by-side lanes for overlapping items */
-    layout(items) {
-      items.sort((x, y) => x.a - y.a || y.b - x.b);
+    /* many study sessions at the same time: one block that opens the day in the Study planner (1.26.17.54) */
+    bundle(l) {
+      const h12 = S().h12, a = Math.min(...l.map(x => x.a)), b = Math.max(...l.map(x => x.b)), n = {}, dn = l.filter(x => x.st.s.done).length; l.forEach(x => { n[x.st.short] = (n[x.st.short] || 0) + 1; });
+      const what = Object.keys(n).sort((x, y) => n[y] - n[x]).map(x => x + (n[x] > 1 ? ' ×' + n[x] : '')).join(', '), when = U.fmtTime(U.fromMin(a), h12) + ' – ' + U.fmtTime(U.fromMin(Math.min(b, 1439)), h12);
+      return { a, b, html: pos => '<button type="button" class="tg-item tg-study tg-many" style="' + pos + ';--c:' + e(l[0].st.color) + '" data-act="study-day" data-date="' + l[0].k + '" data-go="studyWeek" title="' + e(l.length + ' study sessions, ' + when + ': ' + what + '. Click to open the day in the Study planner') + '"><b>' + l.length + ' study sessions</b><span class="num tg-when">' + e(when) + '</span>' + (dn ? '<span>' + dn + ' done</span>' : '') + '<span class="tg-w">' + e(what) + '</span></button>' };
+    },
+    /* side-by-side lanes for overlapping items; max = how many can be read next to each other */
+    layout(items, max) {
+      const order = (x, y) => x.a - y.a || y.b - x.b; items.sort(order);
       const out = [];
       let cluster = [], end = -1;
       const flush = () => {
-        const lanes = [];
-        cluster.forEach(it => {
-          let li = lanes.findIndex(l => l <= it.a);
-          if (li < 0) { li = lanes.length; lanes.push(0); }
-          lanes[li] = it.b; it.lane = li;
-        });
+        const place = () => { const l = []; cluster.forEach(it => { let li = l.findIndex(z => z <= it.a); if (li < 0) { li = l.length; l.push(0); } l[li] = it.b; it.lane = li; }); return l; };
+        let lanes = place(); const st = max && lanes.length > max ? cluster.filter(x => x.st) : [];
+        if (st.length > 1) { cluster = cluster.filter(x => !x.st).concat(CP.bundle(st)).sort(order); lanes = place(); }
         cluster.forEach(it => {
           const w = 100 / lanes.length;
           const pos = 'top:' + (it.a / 60 * HOUR) + 'px;height:' + Math.max(18, (it.b - it.a) / 60 * HOUR - 2) + 'px;left:calc(' + (it.lane * w) + '% + 2px);width:calc(' + w + '% - 4px)';
@@ -291,6 +294,14 @@
 
     /* scroll time grids to the configured hour the first time they appear */
     afterRender(root) {
+      // on a phone the days keep a readable width and the board moves sideways, all four rows together (1.26.17.54)
+      U.$$('.cp-multi', root).forEach(m => {
+        const rows = U.$$('.cp-heads,.cp-allday,.cp-grid,.cp-lists', m), g = m.querySelector('.cp-grid'); if (!g || g.scrollWidth <= g.clientWidth + 2) return;
+        const set = (x, but) => rows.forEach(r => { if (r !== but && Math.abs(r.scrollLeft - x) > 1) r.scrollLeft = x; });
+        rows.forEach(r => r.addEventListener('scroll', () => { if (r.scrollWidth > r.clientWidth + 2) { CP._x = r.scrollLeft; CP._xk = m.dataset.k; set(r.scrollLeft, r); } }, { passive: true }));
+        const day = m.querySelector('.cp-dh.sel') || m.querySelector('.cp-dh.today');
+        set(CP._x != null && CP._xk === m.dataset.k ? CP._x : day ? Math.max(0, day.offsetLeft - 30 - (g.clientWidth - 30 - day.offsetWidth) / 2) : 0);
+      });
       U.$$('.cp-grid[data-autoscroll]', root).forEach(g => {
         if (g.dataset.scrolled) return;
         const key = g.dataset.keepScroll;

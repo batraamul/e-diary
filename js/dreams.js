@@ -29,7 +29,7 @@
     if (x.status === 'done') return 'achieved' + (x.doneOn ? ' ' + U.fmtShort(x.doneOn) : '');
     if (y == null) return x.age != null ? 'at ' + x.age : '';
     if (y < 0) return 'at ' + x.age + ' · ' + Math.round(-y) + ' yr ago';
-    return 'at ' + x.age + ' · ' + (at ? at.slice(0, 4) : '') + ' · ' + (y < 1 ? Math.max(1, Math.round(y * 12)) + ' months to go' : (Math.round(y * 10) / 10) + ' years to go');
+    return 'at ' + x.age + ' · ' + (at ? at.slice(0, 4) : '') + ' · ' + (y < 1 ? U.plural(Math.max(1, Math.round(y * 12)), 'month') + ' to go' : (Math.round(y * 10) / 10) + (Math.round(y * 10) / 10 === 1 ? ' year to go' : ' years to go'));
   };
   const sorted = () => DD().list.slice().sort((a, b) => (a.status === 'done' ? 1 : 0) - (b.status === 'done' ? 1 : 0) || (a.age == null ? 999 : a.age) - (b.age == null ? 999 : b.age) || String(a.title).localeCompare(String(b.title)));
   const pick = () => { const s = st(), l = DD().list; let x = l.find(d => d.id === s.sel); if (!x) { x = sorted().find(d => d.status !== 'done') || sorted()[0] || null; s.sel = x ? x.id : null; } return x; };
@@ -97,7 +97,7 @@
     const areas = C.meters({ title: 'Dreams by area of life', rows: byA.map(x => ({ label: x.a[2] + ' ' + x.a[1], value: x.n, color: x.a[3], valueLabel: x.n + (x.w ? ' · ' + x.w + ' achieved' : ''), tip: U.plural(x.n, 'dream') })), max: Math.max(...byA.map(x => x.n), 1) });
     const dec = {}; l.forEach(d => { if (d.age != null) { const k = Math.floor(d.age / 10) * 10; dec[k] = (dec[k] || 0) + 1; } });
     const decades = Object.keys(dec).sort((a, b) => a - b);
-    const decHtml = decades.length ? C.columns({ title: 'Dreams by decade of life', h: 140, left: 30, color: 'var(--s7)', data: decades.map(k => ({ label: k + 's', long: 'In your ' + k + 's', value: dec[k], tip: U.plural(dec[k], 'dream') })), cur: now != null ? decades.indexOf(String(Math.floor(now / 10) * 10)) : null }) : '';
+    const decHtml = decades.length ? C.columns({ title: 'Dreams by decade of life', w: 300, h: 140, left: 30, color: 'var(--s7)', data: decades.map(k => ({ label: k + 's', long: 'In your ' + k + 's', value: dec[k], tip: U.plural(dec[k], 'dream') })), cur: now != null ? decades.indexOf(String(Math.floor(now / 10) * 10)) : null }) : '';
     const won = l.filter(d => d.status === 'done');
     const wonHtml = won.length ? '<h3 class="gh fin-gap">Achieved 🏆</h3><ul class="xp-list">' + won.map(d => '<li><button type="button" class="plain-btn xp-li" data-act="dr-sel" data-id="' + e(d.id) + '"><span>' + area(d.area)[2] + '</span><span class="grow"><b>' + e(d.title) + '</b><span class="hint"> ' + e(d.doneOn ? U.fmtShort(d.doneOn) : '') + '</span></span></button></li>').join('') + '</ul>' : '';
     const missing = AREAS.filter(a => !l.some(d => d.area === a[0])).slice(0, 4);

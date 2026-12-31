@@ -818,6 +818,13 @@ There is no automated test runner in the package; test by hand in the browser:
 - `js/gcal2way.js`: `pull()` before each sync, `events.list?updatedMin&showDeleted`, only ids in `gcal.map`; starting point per device in localStorage `e-diary-gpull`; `settings.gcal.two = false` turns it off.
 - Family Board: `js/famcore.js` (window.Fam: AES-GCM with a key from the family code, last-change-wins merge, compare-and-set against the Apps Script made by `Fam.script`, the lists on the screen) is used by `js/boardpage.js` and by the stand-alone `family.html`. Data `data.board`.
 - **1.26.17.53:** `pastDays` looks 3 days either way, then the last 3 pages; `dq-go` scrolls to the notes.
+- **1.26.17.54:**
+  - *Three tasks:* `DF.top(k)` → `[{ id, o | s, done, title, code, min, note }]`, `DF.setTop(k, ids, name)`, `DF.openItem(x, k)`; card `.d3` in the Daily strip (`d3-open`, `d3-edit`, `d3-menu`). `W.three(k, { swap })` in js/dayplan.js is the list used by *Start the day*, *Close the day* and the window of its own; it redraws on store changes and keeps typed text (`data-keep`).
+  - *Look:* `css/polish.css` is loaded last: section colour `--sec` from `.spread[data-grp]`, `.pg-head`, `.tiles`, `div.empty` (`FX.empty(icon, title, text, act, label, data)`), windows, phone rules. No text below 11 px; `:where(p) { margin: 0 }`. Text in a chosen colour: `color-mix(in srgb, X, #fff var(--tint-mix))`; white letters on `--good-fill` / `--bad-fill`, on `--accent` always `--accent-ink`.
+  - *Charts:* `CH.wide(o)` = the width shown, `stepOf(labels, width, max)` = every how many places a label stands, `xl()` keeps labels inside the picture.
+  - *Calendars:* `CP.bundle(l)` joins many study sessions at one time, `CP.layout(items, max)`; on a phone `.cp-heads/.cp-allday/.cp-grid/.cp-lists` scroll sideways together (`CP.afterRender`). `ED.studyEdit.clashNote(k)`.
+  - *Fields:* `ED.ui.need(el, msg)` marks a field that has to be filled in. `app.render()` scrolls the window to the top when the view changes (phones). Print rules in css/binder.css need `!important` against `#ed-look`.
+  - *Names that clashed:* meters `mt-` → `mu-` (Events use `mt-`), Simple mode `sm-` → `vs-` (Study month uses `sm-`), food values `mv-` → `fv-` (Live value uses `mv-`). Look for a free prefix before adding a page.
 
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 

@@ -142,7 +142,7 @@
   /* ---------------- actions ---------------- */
   F['hz-add'] = form => {
     const inp = form.querySelector('input'), text = inp.value.trim(), lvl = form.dataset.lvl;
-    if (!text) { inp.focus(); return; }
+    if (!text) { ED.ui.need(inp); return; }
     const p = M.parseQuick(text); if (!p.title) return;
     M.addTask(Object.assign({ title: p.title, prio: p.prio || S().defaultPrio, num: p.num || 0, date: null, lvl }, lvl === 'year' ? { planY: yearOf() } : { planW: weekOf() }));
     inp.value = ''; ED.store.commit();

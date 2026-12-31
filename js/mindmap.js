@@ -167,7 +167,7 @@
     },
     right() {
       const m = map();
-      if (!m) return '<div class="career ls mm-right"><div class="pg-head"><h2 class="pg-title">Map</h2></div><p class="hint">Make a mind map on the left. Put the project or topic in the middle, the main parts around it, and break each part down until every end point is something you can do.</p></div>';
+      if (!m) return '<div class="career ls mm-right"><div class="pg-head"><h2 class="pg-title">Map</h2></div>' + ED.fx.empty('share', 'Your map opens here', 'Put the project or topic in the middle and the main parts around it. Break each part down until every end point is something you can do.', 'mm-new', 'New mind map', ' data-tpl="blank"') + '</div>';
       const sel = node(m, st().node) ? st().node : (root(m) || {}).id;
       const z = st().zoom || 1;
       const r = root(m), p = r ? prog(m, r.id) : { done: 0, n: 0 };

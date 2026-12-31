@@ -745,6 +745,15 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.53:** the question of the day has a heading; *On this day* also takes pages from about the same day, or your last pages; *Diary page* button on phones.
 
+**1.26.17.54 — Your three tasks, a clearer look, a full check:**
+- **My three** can be changed at any time. On the Daily page each of them has ⋯ (edit, put another in its place, move up or down, take out, delete) and **Change** opens the whole list. *Start the day* and *Close the day* show the chosen ones on top with the same buttons; search and *Show all* reach every task of the day. Choosing a fourth asks which one to take out.
+- **Look:** all pages share one heading with the colour of their section, one size of cards and numbers, darker and larger small text, a top bar in one row, calmer calendars and a clearer dark mode. Charts are drawn for the width they are shown in, and their labels no longer touch.
+- **Phone:** another page now opens at its top (before, it opened as far down as the last page was); the week board slides sideways with days of a readable width; tables of Finance and Study fit or slide in their own box; the study month shows its ticks in two columns.
+- **Study:** many sessions at one time appear as one block with their number, and one line offers *Give them their own times*.
+- **Print:** *Print this day* leaves out the buttons and the cover.
+- **Windows:** buttons stand on the right everywhere, a name that is missing is marked, *Settings* keeps its size.
+- **Repaired:** the search for a fund and the rows for shares in *Live value*, the right page of *Events*, the calendar of *Study → Month*, meters in the search, sessions hidden at the right edge of the day, insurance amounts cut off.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

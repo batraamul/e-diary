@@ -65,7 +65,7 @@
     const s = st(), list = shown();
     const rows = list.map(x => '<li class="wf-row s-' + e(x.status || 'done') + '"><button type="button" class="plain-btn xp-li" data-act="wf-edit" data-id="' + e(x.id) + '">' +
       '<span class="xp-date">' + (x.date ? '<b>' + +x.date.slice(8) + '</b><span>' + U.MON[+x.date.slice(5, 7) - 1] + ' ' + x.date.slice(2, 4) + '</span>' : '<b>—</b>') + '</span>' +
-      '<span class="grow wf-m"><b>' + e(x.person || 'Someone') + '</b>' + (x.rel ? ' <span class="hint">· ' + e(x.rel) + '</span>' : '') + '<span class="wf-how">' + e(kindLabel(x.kind)) + (x.how ? ' — ' + e(x.how) : '') + '</span>' +
+      '<span class="grow wf-m"><span><b>' + e(x.person || 'Someone') + '</b>' + (x.rel ? ' <span class="hint">' + e(x.rel) + '</span>' : '') + '</span><span class="wf-how">' + e(kindLabel(x.kind)) + (x.how ? ' — ' + e(x.how) : '') + '</span>' +
       (x.follow && x.status !== 'done' && x.status !== 'returned' ? '<span class="hint">' + ED.icon('calendar') + ' follow up ' + e(FX().when(x.follow)) + '</span>' : '') + '</span>' +
       (+x.amount ? '<span class="num wf-amt">' + e(money(+x.amount)) + '</span>' : '') + '<span class="chip wf-st">' + e((STATUS.find(y => y[0] === x.status) || STATUS[0])[1]) + '</span></button></li>').join('');
     const body = '<p class="hint">A quiet record of whom you helped and how — to follow up, to remember, and to see where your time and money went.</p>' +

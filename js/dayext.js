@@ -69,14 +69,14 @@
   A['dx-go'] = el => { if (U.isKey(el.dataset.k)) ED.go.day(el.dataset.k); };
 
   /* ---------------- cancelling with a reason ---------------- */
-  DX.askReason = (title, cur) => new Promise(resolve => {
+  DX.askReason = (title, cur, ok) => new Promise(resolve => {
     let out = null;
     ED.ui.modal({
       title, cls: 'small',
       body: '<div class="dx-rs">' + DX.reasons().map(r => '<button type="button" class="rs-chip' + (cur === r ? ' on' : '') + '" data-r="' + e(r) + '">' + e(r) + '</button>').join('') + '</div>' +
         '<label class="lbl" for="dx-other">Or in your own words</label><input id="dx-other" class="field" placeholder="Reason (optional)" value="' + e(cur && DX.reasons().indexOf(cur) < 0 ? cur : '') + '">' +
         '<p class="hint">Change the list in Settings → General.</p>',
-      footer: '<span class="grow"></span><button type="button" class="btn" data-mclose>Keep it</button><button type="button" class="btn danger solid" data-x="ok">Cancel the task</button>',
+      footer: '<span class="grow"></span><button type="button" class="btn" data-mclose>Keep it</button><button type="button" class="btn danger solid" data-x="ok">' + (ok || 'Cancel the task') + '</button>',
       onMount(el, api) {
         el.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { out = b.dataset.r; api.close(); }));
         el.querySelector('[data-x="ok"]').addEventListener('click', () => { out = el.querySelector('#dx-other').value.trim() || ''; api.close(); });
@@ -127,7 +127,7 @@
   A['dx-dayoff'] = async el => {
     const k = el.dataset.k, open = M.tasksOn(k).filter(o => M.isPending(o.st) && !o.carried);
     if (!open.length) { ED.ui.toast('No open tasks on this day'); return; }
-    const r = await DX.askReason('Day off — cancel ' + U.plural(open.length, 'open task') + ' on ' + U.fmtShort(k), '');
+    const r = await DX.askReason('Day off — cancel ' + U.plural(open.length, 'open task') + ' on ' + U.fmtShort(k), '', open.length > 1 ? 'Cancel these tasks' : '');
     if (r == null) return;
     ED.store.checkpoint('Day off');
     open.forEach(o => { M.setOccStatus(o, 'cancelled'); DX.setReason(o, r); });

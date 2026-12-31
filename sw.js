@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.53';   // the day (does it fit, plan, start, close, focus), diary questions, year book, Simple mode, two-way Google Calendar, Family Board
+const VERSION = 'e-diary-1.26.17.54';   // three tasks that can be changed, one look for all pages, faults found by the full check
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const ASSETS = [
   './css/research.css',
   './css/projects.css',
   './css/mobile.css',
+  './css/polish.css',
   './js/util.js',
   './js/xlsx.js',
   './js/icons.js',

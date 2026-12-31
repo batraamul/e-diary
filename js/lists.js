@@ -99,7 +99,7 @@
   };
   LI.travelRight = () => {
     const t = trip();
-    if (!t) return '<div class="career ls"><div class="pg-head"><h2 class="pg-title">Packing list</h2></div><p class="hint">Create a trip on the left to start its list.</p></div>';
+    if (!t) return '<div class="career ls"><div class="pg-head"><h2 class="pg-title">Packing list</h2></div>' + ED.fx.empty('compass', 'What to carry', 'Plan a trip on the left. Its packing list, with quantities and what is left to buy, opens here.') + '</div>';
     const done = t.items.filter(i => i.done).length;
     return '<div class="career ls"><div class="pg-head"><h2 class="pg-title">What to carry</h2><span class="hint num">' + done + '/' + t.items.length + ' packed</span></div>' + bar(done, t.items.length) +
       addForm('trip', tripCats(t)) +
@@ -318,7 +318,7 @@
   F['ls-add'] = f => {
     const kind = f.dataset.kind, o = owner(kind); if (!o) return;
     const v = n => (f.elements[n] ? f.elements[n].value.trim() : '');
-    if (!v('text')) { f.elements.text.focus(); return; }
+    if (!v('text')) { ED.ui.need(f.elements.text); return; }
     o.items.push({ id: U.uid(kind === 'trip' ? 'ti' : 'gi'), text: v('text'), qty: v('qty'), cat: v('cat') || 'Other', unit: kind === 'groc' ? v('unit') : undefined, price: kind === 'groc' && v('price') ? num(v('price')) : undefined, done: false });
     touch(o); ED.store.commit();
     setTimeout(() => { const x = document.querySelector('form[data-form="ls-add"] [name="text"]'); if (x) x.focus(); }, 30);
@@ -424,13 +424,13 @@
   /* the review of your own foods */
   const fixFood = f => { const c = LI.checkFood(f); if (!c || !c.to) return false; Object.assign(f, c.to, { updatedAt: Date.now() }); return true; };
   const toCheck = () => (LS().foods || []).map(f => [f, f.okv ? null : LI.checkFood(f)]).filter(x => x[1]);
-  A['mv-use'] = el => { const f = (LS().foods || []).find(x => x.id === el.dataset.id); if (!f) return; ED.store.checkpoint('Correct food values'); fixFood(f); afc = null; ED.store.commit(); ED.ui.undoToast('Corrected: ' + f.name); };
-  A['mv-all'] = () => { ED.store.checkpoint('Correct food values'); const n = toCheck().filter(x => fixFood(x[0])).length; afc = null; ED.store.commit(); ED.ui.undoToast(U.plural(n, 'food') + ' corrected'); };
-  A['mv-keep'] = el => { const f = (LS().foods || []).find(x => x.id === el.dataset.id); if (!f) return; f.okv = true; f.updatedAt = Date.now(); ED.store.commit(); ED.ui.toast('Your values for ' + f.name + ' are kept'); };
+  A['fv-use'] = el => { const f = (LS().foods || []).find(x => x.id === el.dataset.id); if (!f) return; ED.store.checkpoint('Correct food values'); fixFood(f); afc = null; ED.store.commit(); ED.ui.undoToast('Corrected: ' + f.name); };
+  A['fv-all'] = () => { ED.store.checkpoint('Correct food values'); const n = toCheck().filter(x => fixFood(x[0])).length; afc = null; ED.store.commit(); ED.ui.undoToast(U.plural(n, 'food') + ' corrected'); };
+  A['fv-keep'] = el => { const f = (LS().foods || []).find(x => x.id === el.dataset.id); if (!f) return; f.okv = true; f.updatedAt = Date.now(); ED.store.commit(); ED.ui.toast('Your values for ' + f.name + ' are kept'); };
   document.addEventListener('input', ev => {
-    if (ev.target.id !== 'mv-q') return; const w = ev.target.value.toLowerCase().trim(); let any = false;
-    U.$$('.mv-sec').forEach(x => { let n = 0; U.$$('.mv-row', x).forEach(y => { const on = !w || y.dataset.n.indexOf(w) >= 0; y.hidden = !on; if (on) n++; }); x.hidden = !n; if (n) any = true; });
-    const z = document.getElementById('mv-none'); if (z) z.hidden = any;
+    if (ev.target.id !== 'fv-q') return; const w = ev.target.value.toLowerCase().trim(); let any = false;
+    U.$$('.fv-sec').forEach(x => { let n = 0; U.$$('.fv-row', x).forEach(y => { const on = !w || y.dataset.n.indexOf(w) >= 0; y.hidden = !on; if (on) n++; }); x.hidden = !n; if (n) any = true; });
+    const z = document.getElementById('fv-none'); if (z) z.hidden = any;
   });
   CH['ls-fq'] = el => { const d = el.dataset.d, k = el.dataset.m, list = mealItems(d, k), it = list[+el.dataset.i]; if (!it) return; it.q = Math.max(0, +el.value || 0); setMeal(d, k, list); ED.store.commit(); };
   A['ls-fdel'] = el => { const d = el.dataset.d, k = el.dataset.m, list = mealItems(d, k); list.splice(+el.dataset.i, 1); setMeal(d, k, list); ED.store.commit(); };
@@ -534,15 +534,15 @@
   /* every food with its values, and what needs a look in your own foods */
   LI.foodValues = () => {
     const all = allFoods(), chk = toCheck(), v = x => (has(x.kcal) ? Math.round(x.kcal) + ' kcal' : 'no calories') + ' · ' + g1(+x.p || 0) + ' g protein' + (has(x.carb) ? ' · ' + g1(+x.carb) + ' g carbs' : '') + (has(x.fat) ? ' · ' + g1(+x.fat) + ' g fat' : '');
-    const look = chk.length ? '<section class="mv-look"><div class="mv-lh"><h3>' + U.plural(chk.length, 'food') + ' of yours to check</h3>' + (chk.filter(x => x[1].to).length > 1 ? '<button type="button" class="btn small primary" data-act="mv-all">' + ED.icon('check') + 'Correct all</button>' : '') + '</div><ul>' + chk.map(x => {
+    const look = chk.length ? '<section class="fv-look"><div class="fv-lh"><h3>' + U.plural(chk.length, 'food') + ' of yours to check</h3>' + (chk.filter(x => x[1].to).length > 1 ? '<button type="button" class="btn small primary" data-act="fv-all">' + ED.icon('check') + 'Correct all</button>' : '') + '</div><ul>' + chk.map(x => {
       const f = x[0], c = x[1];
-      return '<li><b>' + e(f.name) + '</b> <span class="hint">' + e(f.serving || '') + '</span><p class="mv-why">' + e(c.why.charAt(0).toUpperCase() + c.why.slice(1)) + '.</p><p class="mv-ch"><span>Now</span> ' + e(v(f)) + '</p>' + (c.to ? '<p class="mv-ch"><span>Usual</span> <b>' + e(v(c.to)) + '</b>' + (c.to.serving && c.to.serving !== f.serving ? ' <span class="hint">for ' + e(c.to.serving) + '</span>' : '') + '</p>' : '') +
-        '<div class="mv-b">' + (c.to ? '<button type="button" class="btn small primary" data-act="mv-use" data-id="' + e(f.id) + '">Use the usual values</button>' : '') + '<button type="button" class="btn small" data-act="ls-food-new" data-name="' + e(f.name) + '">Change by hand</button>' + (has(f.kcal) ? '<button type="button" class="btn small ghost" data-act="mv-keep" data-id="' + e(f.id) + '">Keep mine</button>' : '') + '</div></li>';
-    }).join('') + '</ul></section>' : (LS().foods || []).length ? '<p class="mv-ok">' + ED.icon('check') + 'Your own foods have complete values.</p>' : '';
+      return '<li><b>' + e(f.name) + '</b> <span class="hint">' + e(f.serving || '') + '</span><p class="fv-why">' + e(c.why.charAt(0).toUpperCase() + c.why.slice(1)) + '.</p><p class="fv-ch"><span>Now</span> ' + e(v(f)) + '</p>' + (c.to ? '<p class="fv-ch"><span>Usual</span> <b>' + e(v(c.to)) + '</b>' + (c.to.serving && c.to.serving !== f.serving ? ' <span class="hint">for ' + e(c.to.serving) + '</span>' : '') + '</p>' : '') +
+        '<div class="fv-b">' + (c.to ? '<button type="button" class="btn small primary" data-act="fv-use" data-id="' + e(f.id) + '">Use the usual values</button>' : '') + '<button type="button" class="btn small" data-act="ls-food-new" data-name="' + e(f.name) + '">Change by hand</button>' + (has(f.kcal) ? '<button type="button" class="btn small ghost" data-act="fv-keep" data-id="' + e(f.id) + '">Keep mine</button>' : '') + '</div></li>';
+    }).join('') + '</ul></section>' : (LS().foods || []).length ? '<p class="fv-ok">' + ED.icon('check') + 'Your own foods have complete values.</p>' : '';
     const cats = Array.from(new Set(all.map(f => f.mine ? 'My foods' : f.cat)));
-    return look + '<div class="mv-top"><input type="search" id="mv-q" class="field" placeholder="Search ' + all.length + ' foods" aria-label="Search foods" autocomplete="off"><button type="button" class="btn small" data-act="ls-food-new">' + ED.icon('plus') + 'Add a food</button></div>' +
-      cats.map(c => '<section class="mv-sec"><h4>' + e(c) + '</h4><div class="mv-row mv-hd" data-n="" aria-hidden="true"><span></span><span>kcal</span><span>Protein</span><span>Carbs</span><span>Fat</span></div>' + all.filter(f => (f.mine ? 'My foods' : f.cat) === c).map(f => '<button type="button" class="mv-row" data-n="' + e((f.name + ' ' + c).toLowerCase()) + '" data-act="ls-food-new" data-name="' + e(f.name) + '" title="Change ' + e(f.name) + '"><span><b>' + e(f.name) + '</b><span class="hint">' + e(f.serving || '') + '</span></span><span class="num">' + (has(f.kcal) ? (f.est ? '≈ ' : '') + Math.round(f.kcal) : '—') + '</span><span class="num">' + g1(+f.p || 0) + '</span><span class="num">' + (has(f.carb) ? g1(+f.carb) : '—') + '</span><span class="num">' + (has(f.fat) ? g1(+f.fat) : '—') + '</span></button>').join('') + '</section>').join('') +
-      '<p class="hint" id="mv-none" hidden>No food found. Add it with “Add a food”.</p>' +
+    return look + '<div class="fv-top"><input type="search" id="fv-q" class="field" placeholder="Search ' + all.length + ' foods" aria-label="Search foods" autocomplete="off"><button type="button" class="btn small" data-act="ls-food-new">' + ED.icon('plus') + 'Add a food</button></div>' +
+      cats.map(c => '<section class="fv-sec"><h4>' + e(c) + '</h4><div class="fv-row fv-hd" data-n="" aria-hidden="true"><span></span><span>kcal</span><span>Protein</span><span>Carbs</span><span>Fat</span></div>' + all.filter(f => (f.mine ? 'My foods' : f.cat) === c).map(f => '<button type="button" class="fv-row" data-n="' + e((f.name + ' ' + c).toLowerCase()) + '" data-act="ls-food-new" data-name="' + e(f.name) + '" title="Change ' + e(f.name) + '"><span><b>' + e(f.name) + '</b><span class="hint">' + e(f.serving || '') + '</span></span><span class="num">' + (has(f.kcal) ? (f.est ? '≈ ' : '') + Math.round(f.kcal) : '—') + '</span><span class="num">' + g1(+f.p || 0) + '</span><span class="num">' + (has(f.carb) ? g1(+f.carb) : '—') + '</span><span class="num">' + (has(f.fat) ? g1(+f.fat) : '—') + '</span></button>').join('') + '</section>').join('') +
+      '<p class="hint" id="fv-none" hidden>No food found. Add it with “Add a food”.</p>' +
       '<p class="hint">Grams are for one serving. Values are approximate for usual home cooking, from Indian food tables (IFCT 2017, NIN, Indian Nutrient Databank); oil and portion size change them most. Tap a food to use your own values. A general guide, not medical advice.</p>';
   };
   A['ls-mm'] = el => { const d = +el.dataset.dir; st().mw = d ? U.addDays(wstart(), 7 * d) : null; ED.app.render(); };
@@ -617,7 +617,7 @@
   };
   F['sk-add'] = f => {
     const v = n => (f.elements[n] ? f.elements[n].value.trim() : '');
-    if (!v('name')) { f.elements.name.focus(); return; }
+    if (!v('name')) { ED.ui.need(f.elements.name); return; }
     ED.store.checkpoint('Home stock');
     STK().push({ id: U.uid('sk'), name: v('name'), kind: v('kind') === 'use' ? 'use' : 'groc', have: v('have') === '' ? '' : num(v('have')), unit: v('unit'), by: U.isKey(v('by')) ? v('by') : '', buy: v('buy'), cat: v('cat'), updatedAt: Date.now() });
     ED.store.commit();
@@ -756,8 +756,8 @@
     const tiles = '<div class="tiles xp-tiles ml-itiles">' + FX().tile('Average', Math.round(avg.k).toLocaleString('en-IN') + ' <small>kcal</small>', t ? (avg.k > t.kcal * 1.08 ? Math.round(avg.k - t.kcal) + ' over the target' : avg.k < t.kcal * 0.9 ? Math.round(t.kcal - avg.k) + ' under the target' : 'on target ✓') : 'a day', t && avg.k > t.kcal * 1.08 ? 'warn' : '') +
       FX().tile('Protein', Math.round(avg.p) + ' <small>g a day</small>', t ? onP + '/' + n + ' days on target' : '', t && onP < n / 2 ? 'warn' : '') +
       FX().tile('Calories on target', t ? onK + '/' + n : '—', t ? 'days within 8%' : 'enter your numbers') + FX().tile('Variety', String(foods.size), 'different foods this week') + '</div>';
-    const kc = C.columns({ title: 'Calories by day', h: 150, left: 44, color: '#f59e0b', data: per.map(r => ({ label: U.DAY3[r.d], long: U.fmtLong(r.k), value: Math.round(r.x.kcal), total: t ? t.kcal : null, tip: Math.round(r.x.kcal) + ' kcal' + (t ? ' (target ' + t.kcal + ')' : '') })), cur: per.findIndex(r => r.k === U.today()), sub: t ? 'Pale bar: your daily calorie target.' : '' });
-    const pc = C.columns({ title: 'Protein by day (g)', h: 150, left: 44, color: 'var(--s2)', fine: false, data: per.map(r => ({ label: U.DAY3[r.d], long: U.fmtLong(r.k), value: Math.round(r.x.p), total: t ? t.p : null, tip: Math.round(r.x.p) + ' g protein' + (t ? ' (need ' + t.p + ' g)' : '') })), cur: per.findIndex(r => r.k === U.today()), sub: t ? 'Pale bar: the protein you need.' : '' });
+    const kc = C.columns({ title: 'Calories by day', w: 280, h: 150, left: 44, color: '#f59e0b', data: per.map(r => ({ label: U.DAY3[r.d], long: U.fmtLong(r.k), value: Math.round(r.x.kcal), total: t ? t.kcal : null, tip: Math.round(r.x.kcal) + ' kcal' + (t ? ' (target ' + t.kcal + ')' : '') })), cur: per.findIndex(r => r.k === U.today()), sub: t ? 'Pale bar: your daily calorie target.' : '' });
+    const pc = C.columns({ title: 'Protein by day (g)', w: 280, h: 150, left: 44, color: 'var(--s2)', fine: false, data: per.map(r => ({ label: U.DAY3[r.d], long: U.fmtLong(r.k), value: Math.round(r.x.p), total: t ? t.p : null, tip: Math.round(r.x.p) + ' g protein' + (t ? ' (need ' + t.p + ' g)' : '') })), cur: per.findIndex(r => r.k === U.today()), sub: t ? 'Pale bar: the protein you need.' : '' });
     // where the calories come from (week average) against the usual ranges
     const kP = avg.p * 4, kF = avg.f * 9, kC = avg.c * 4, kT = kP + kF + kC || 1;
     const pp = Math.round(kP / kT * 100), pf = Math.round(kF / kT * 100), pcb = Math.max(0, 100 - pp - pf);

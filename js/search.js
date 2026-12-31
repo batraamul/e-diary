@@ -44,7 +44,7 @@
       ['wallet', 'Account', L(fi, 'accounts'), x => x.name, ['name', 'institution', 'notes', 'last4'], x => [x.institution], x => tab('finance', () => ED.finance.editAccount(x.id))],
       ['receipt', 'Monthly bill', L(fi, 'bills'), x => x.name, ['name', 'notes'], x => [x.dueDay && 'day ' + x.dueDay + ' of the month'], x => tab('finance', () => ED.finance.editBill(x.id))],
       ['piggy', 'Savings goal', L(fi, 'goals'), x => x.name, ['name', 'notes'], () => [], x => tab('finance', () => ED.finance.editGoal(x.id))],
-      ['thermo', 'Meter or vehicle', L(me, 'list'), x => x.name, ['name', 'no', 'notes', 'place'], () => [], x => { tab('meters'); A('mt-sel')({ dataset: { id: x.id } }); }],
+      ['thermo', 'Meter or vehicle', L(me, 'list'), x => x.name, ['name', 'no', 'notes', 'place'], () => [], x => { tab('meters'); A('mu-sel')({ dataset: { id: x.id } }); }],
       ['cap', 'Exam', L(d.exam, 'list'), x => x.name, ['name', 'notes', 'venue', 'body'], x => [dt(x.date)], x => tab('exam', () => ED.exam.edit(x.id))],
       ['cap', 'Exam topic', L(d.exam, 'topics'), x => x.name, ['name', 'subj', 'notes'], x => [x.subj], x => tab('exam', () => ED.exam.editTopic(x.id))],
       ['doc', 'Health report', L(d.health, 'reports'), x => x.test, ['test', 'result', 'lab', 'notes'], x => [dt(x.date), x.lab], x => { ED.state.hl = Object.assign(ED.state.hl || {}, { tab: 'reports' }); tab('health', () => ED.health.editReport(x.id)); }],

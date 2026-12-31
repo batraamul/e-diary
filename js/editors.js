@@ -534,7 +534,7 @@
       '<div class="se-row"><label class="lbl" for="' + P + '-desc">What this role means to you</label><textarea id="' + P + '-desc" class="field" rows="3">' + e(r ? r.desc || '' : '') + '</textarea></div>',
       (el, P) => {
         const name = el.querySelector('#' + P + '-name').value.trim();
-        if (!name) { el.querySelector('#' + P + '-name').focus(); return false; }
+        if (!name) return ED.ui.need(el.querySelector('#' + P + '-name'), 'Type a name first');
         const x = r || { id: U.uid('role'), order: D().roles.length ? Math.max.apply(null, D().roles.map(q => q.order || 0)) + 1 : 0 };
         x.name = name; x.icon = el.querySelector('#' + P + '-icon').dataset.value || '';
         x.color = ED.ui.readSwatch(el, P + '-c') || '#1f6fe0';
@@ -566,7 +566,7 @@
       (v ? '<p class="hint">Link goals to this value from the goal editor.</p>' : ''),
       (el, P) => {
         const t = el.querySelector('#' + P + '-t').value.trim();
-        if (!t) { el.querySelector('#' + P + '-t').focus(); return false; }
+        if (!t) return ED.ui.need(el.querySelector('#' + P + '-t'), 'Type a title first');
         const x = v || { id: U.uid('val'), order: D().values.length };
         x.title = t; x.color = ED.ui.readSwatch(el, P + '-c') || '#9b1d16'; x.desc = el.querySelector('#' + P + '-d').value.trim();
         if (!v) D().values.push(x);
@@ -593,7 +593,7 @@
       '<div class="se-row"><span class="lbl">Colour (used for task titles)</span>' + ED.ui.swatches(P + '-c', c ? c.color : '#1f6fe0') + '</div>',
       (el, P) => {
         const n = el.querySelector('#' + P + '-n').value.trim();
-        if (!n) { el.querySelector('#' + P + '-n').focus(); return false; }
+        if (!n) return ED.ui.need(el.querySelector('#' + P + '-n'), 'Type a name first');
         const x = c || { id: U.uid('cat') };
         x.name = n; x.icon = el.querySelector('#' + P + '-icon').dataset.value || ''; x.color = ED.ui.readSwatch(el, P + '-c') || '#1f6fe0';
         if (!c) D().categories.push(x);
@@ -632,7 +632,7 @@
     };
     const commitFields = (el, P) => {
       const title = el.querySelector('#' + P + '-t').value.trim();
-      if (!title) { el.querySelector('#' + P + '-t').focus(); return false; }
+      if (!title) return ED.ui.need(el.querySelector('#' + P + '-t'), 'Type a title first');
       draft.title = title;
       draft.desc = el.querySelector('#' + P + '-d').value.trim();
       draft.startDate = el.querySelector('#' + P + '-s').value || null;

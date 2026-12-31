@@ -19,7 +19,10 @@
     const G = []; P.forEach(p => { const g = G[G.length - 1]; if (g && p.at - g[0].at < GAP) g.push(p); else G.push([p]); });
     const dt = d => d ? ' <span>' + e(U.fmtDM(d)) + (String(d).slice(0, 4) !== yr ? ' ' + String(d).slice(0, 4) : '') + '</span>' : '';
     const ticks = P.map(p => '<i class="tick ' + p.cls + '" style="left:' + p.at.toFixed(1) + '%"></i>').join('');
-    const labels = G.map(g => { const a = g[0].at; return '<span class="pin' + (a < 12 ? ' lft' : a > 88 ? ' rgt' : '') + '" style="left:' + a.toFixed(1) + '%">' + g.map(p => '<em class="' + p.cls + '"><b>' + e(p.lab) + '</b>' + dt(p.d) + '</em>').join('') + '</span>'; }).join('');
+    // each block stands under its mark but never on the block before it (1.26.17.54): the width is estimated from the text
+    if (CH.wide({}) < 430) return '<div class="sp-line sp-ll" role="img" aria-label="Plan start, today, plan end and the forecast finish"><i class="bar"></i><i class="done" style="width:' + x(pins[1][1]) + '"></i>' + ticks + '<span class="sp-lk">' + P.map(p => '<em class="' + p.cls + '"><b>' + e(p.lab) + '</b>' + dt(p.d) + '</em>').join('') + '</span></div>';
+    const W = Math.max(220, CH.wide({}) - 90), txt = p => p.lab + (p.d ? ' ' + U.fmtDM(p.d) + (String(p.d).slice(0, 4) !== yr ? ' ' + String(p.d).slice(0, 4) : '') : ''), wd = g => Math.min(100, Math.max(...g.map(p => txt(p).length)) * 660 / W); let edge = -9;
+    const labels = G.map(g => { const a = g[0].at, w = wd(g), r = a > 88, l = Math.min(100 - w, Math.max(0, edge + 2, r ? a - w : a < 12 ? a : a - w / 2)); edge = l + w; return '<span class="pin' + (r ? ' rgt' : ' lft') + '" style="' + (r ? 'right:' + Math.max(0, 100 - a).toFixed(1) : 'left:' + l.toFixed(1)) + '%">' + g.map(p => '<em class="' + p.cls + '"><b>' + e(p.lab) + '</b>' + dt(p.d) + '</em>').join('') + '</span>'; }).join('');
     return '<div class="sp-line" role="img" aria-label="Plan start, today, plan end and the forecast finish" style="--rows:' + Math.max(...G.map(g => g.length)) + '"><i class="bar"></i><i class="done" style="width:' + x(pins[1][1]) + '"></i>' + ticks + labels + '</div>';
   };
   const fm = m => ST.fmtMin ? ST.fmtMin(m) : Math.round(m) + ' min';
@@ -65,7 +68,7 @@
     return '<section class="sp-card" aria-label="Today in your study plan">' + flow +
       '<div class="sp-today">' + ring + '<div class="sp-tt"><span class="sp-tl">Today</span><b>' + (list.length ? U.plural(list.length, 'session') + ' · ' + fm(pm) : 'A free day') + '</b><span class="hint">' + (list.length ? done.length + ' done · ' + fm(dm) + ' covered' : 'nothing planned') + '</span></div>' +
       (which !== 'week' || ED.state.study && ED.state.study.day && ED.state.study.day !== today ? '<button type="button" class="btn small ghost sp-open" data-act="study-day" data-date="' + today + '" data-go="studyWeek">' + ED.icon('today') + 'Open today</button>' : '') + '</div>' +
-      nextHtml + lateHtml + acts + how + '</section>';
+      (which !== 'week' && ED.studyEdit && ED.studyEdit.clashNote ? ED.studyEdit.clashNote(today) : '') + nextHtml + lateHtml + acts + how + '</section>';
   };
 
   /* ---------------- the Insights tab ---------------- */

@@ -42,8 +42,8 @@
       '<div class="bk-tags"><span class="chip bk-st bk-' + e(x.status || 'dream') + '">' + e(sName(x.status)) + '</span>' + (x.target ? '<span class="hint' + (overdue(x) ? ' err-text' : '') + '">' + ED.icon('flag') + 'by ' + e(tgt(x)) + '</span>' : '') +
       (x.cost ? '<span class="hint">₹' + e(Number(x.cost).toLocaleString('en-IN')) + '</span>' : '') + (x.status === 'done' && x.doneOn ? '<span class="hint">done ' + e(U.fmtShort(x.doneOn)) + '</span>' : '') + '</div>' +
       (x.why ? '<p class="hint bk-why">' + e(x.why) + '</p>' : '') +
-      (steps.length ? '<div class="ls-bar"><i style="width:' + Math.round(p * 100) + '%"></i></div><ul class="bk-steps">' + steps.map(s => '<li><label class="chip-check"><input type="checkbox" data-change="bk-step" data-id="' + e(x.id) + '" data-s="' + e(s.id) + '"' + (s.done ? ' checked' : '') + '><span>' + e(s.text) + '</span></label>' +
-        (s.taskId ? '<span class="hint">' + ED.icon('checkSq') + 'in planner</span>' : (s.done ? '' : '<button type="button" class="link-btn hint" data-act="bk-task" data-id="' + e(x.id) + '" data-s="' + e(s.id) + '">make a task</button>')) + '</li>').join('') + '</ul>' : '') +
+      (steps.length ? '<div class="ls-bar"><i style="width:' + Math.round(p * 100) + '%"></i></div><ul class="bk-steps">' + steps.map(s => '<li class="' + (s.done ? 'done' : '') + '"><label class="bk-chk"><input type="checkbox" data-change="bk-step" data-id="' + e(x.id) + '" data-s="' + e(s.id) + '"' + (s.done ? ' checked' : '') + '><span>' + e(s.text) + '</span></label>' +
+        (s.taskId ? '<span class="hint" title="This step is a task in the planner">' + ED.icon('checkSq') + 'in planner</span>' : (s.done ? '' : '<button type="button" class="btn small ghost" data-act="bk-task" data-id="' + e(x.id) + '" data-s="' + e(s.id) + '" title="Make a planner task of this step" aria-label="Make a task: ' + e(s.text) + '">' + ED.icon('plus') + 'Task</button>')) + '</li>').join('') + '</ul>' : '') +
       '</article>';
   };
 

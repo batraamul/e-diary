@@ -118,7 +118,7 @@
       ev.preventDefault();
       if (busy) return;
       const pass = inp.value;
-      if (!pass) { inp.focus(); return; }
+      if (!pass) { ED.ui.need(inp); return; }
       busy = true; msg.className = 'lk-msg'; msg.textContent = 'Unlocking…'; $('.lk-go').disabled = true;
       try {
         const salt = unb64(env.__lock.salt), iter = env.__lock.iter || ITER;

@@ -30,7 +30,7 @@
   /* ink */
   --ink: #16181c;
   --ink-2: #4c5159;
-  --ink-3: #8a8f97;
+  --ink-3: #5f656e;   /* 1.26.17.54: readable on every paper (was #8a8f97) */
   --ink-inverse: #ffffff;
 
   /* accents */
@@ -127,7 +127,7 @@
     --well: rgba(255, 255, 255, 0.03);
     --ink: #eceef1;
     --ink-2: #b7bcc4;
-    --ink-3: #828892;
+    --ink-3: #a0a6b0;
     --ink-inverse: #121417;
     --accent: #5b9dff;
     --accent-2: #8cc7ff;
@@ -194,7 +194,7 @@
   --well: rgba(255, 255, 255, 0.03);
   --ink: #eceef1;
   --ink-2: #b7bcc4;
-  --ink-3: #828892;
+  --ink-3: #a0a6b0;
   --ink-inverse: #121417;
   --accent: #5b9dff;
   --accent-2: #8cc7ff;
@@ -242,7 +242,7 @@
 }
 
 /* category / role colours are user data; soften them on dark paper */
-:root { --tint-mix: 0%; }
+:root { --tint-mix: 0%; --good-fill: #0a7d0a; --bad-fill: #c62828; }   /* the two fills that carry white letters, the same in light and dark */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-ed-theme="light"]) { --tint-mix: 45%; }
 }

@@ -134,11 +134,11 @@
       if (c.mode && c.mode !== 'notes' && ED.part && !ED.part('life.' + c.mode)) c.mode = 'notes';   // 1.22: hidden in Settings → Pages & parts
       const nb = c.nb === 'all' ? null : M.notebook(c.nb);
       const head = '<div class="pg-head"><h2 class="pg-title">Notes &amp; Life Planner</h2>' +
-        '<div class="seg" role="group" aria-label="View"><button type="button" data-act="career-mode" data-mode="notes" aria-pressed="' + (['graph', 'travel', 'grocery', 'meals', 'wardrobe', 'watch'].indexOf(c.mode) < 0) + '">' + ED.icon('doc') + ' Notes</button>' +
+        '<div class="seg life-seg" role="group" aria-label="View"><button type="button" data-act="career-mode" data-mode="notes" aria-pressed="' + (['graph', 'travel', 'grocery', 'meals', 'wardrobe', 'watch'].indexOf(c.mode) < 0) + '">' + ED.icon('doc') + ' Notes</button>' +
         (!ED.part || ED.part('life.graph') ? '<button type="button" data-act="career-mode" data-mode="graph" aria-pressed="' + (c.mode === 'graph') + '">' + ED.icon('chart') + ' Progress</button>' : '') +
-        (!ED.part || ED.part('life.travel') ? '<button type="button" data-act="career-mode" data-mode="travel" aria-pressed="' + (c.mode === 'travel') + '">' + ED.icon('compass') + ' Travel &amp; Tour</button>' : '') +
+        (!ED.part || ED.part('life.travel') ? '<button type="button" data-act="career-mode" data-mode="travel" aria-pressed="' + (c.mode === 'travel') + '">' + ED.icon('compass') + ' Travel</button>' : '') +
         (!ED.part || ED.part('life.grocery') ? '<button type="button" data-act="career-mode" data-mode="grocery" aria-pressed="' + (c.mode === 'grocery') + '">' + ED.icon('list') + ' Grocery</button>' : '') +
-        (!ED.part || ED.part('life.meals') ? '<button type="button" data-act="career-mode" data-mode="meals" aria-pressed="' + (c.mode === 'meals') + '">' + ED.icon('calendar') + ' Weekly meals</button>' : '') +
+        (!ED.part || ED.part('life.meals') ? '<button type="button" data-act="career-mode" data-mode="meals" aria-pressed="' + (c.mode === 'meals') + '">' + ED.icon('calendar') + ' Meals</button>' : '') +
         (ED.wardrobe && (!ED.part || ED.part('life.wardrobe')) ? '<button type="button" data-act="career-mode" data-mode="wardrobe" aria-pressed="' + (c.mode === 'wardrobe') + '">' + ED.icon('user') + ' Wardrobe</button>' : '') +
         (ED.watch && (!ED.part || ED.part('life.watch')) ? '<button type="button" data-act="career-mode" data-mode="watch" aria-pressed="' + (c.mode === 'watch') + '">' + ED.icon('eye') + ' Watch list</button>' : '') + '</div></div>';
       if (c.mode === 'meals' && ED.lists) return ED.lists.mealMonthLeft(head);

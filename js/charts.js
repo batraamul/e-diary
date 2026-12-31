@@ -30,8 +30,12 @@
     return 'M' + x + ' ' + y1 + 'V' + (y0 + r) + 'Q' + x + ' ' + y0 + ' ' + (x + r) + ' ' + y0 + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y0 + ' ' + (x + w) + ' ' + (y0 + r) + 'V' + y1 + 'Z';
   };
 
-  /* 1.26.17.50: on a phone a chart is drawn about as wide as it is shown, so its labels are not shrunk with it */
-  const phone = () => window.innerWidth <= 600, wide = o => phone() ? Math.max(300, Math.min(420, window.innerWidth - 60)) : o.w || 640, labs = n => phone() ? Math.max(3, Math.min(n, 6)) : n;
+  /* a chart is drawn about as wide as it is shown, so its labels are not shrunk with it: on a phone since 1.26.17.50, on a computer since 1.26.17.54 */
+  const phone = () => window.innerWidth <= 600, page = () => Math.max(430, Math.round((window.innerWidth > 1180 ? (window.innerWidth - 142) / 2 : window.innerWidth - 60) - 104));
+  const wide = o => phone() ? Math.max(270, Math.min(420, window.innerWidth - 100)) : Math.min(o.w || 640, page()), labs = n => phone() ? Math.max(3, Math.min(n, 6)) : Math.max(3, Math.floor(n * Math.min(1, page() / 640)));
+  /* 1.26.17.54: every how many places a label is written, so that two of them never touch, and a label that stays inside the picture at both ends */
+  const LW = 6.5, stepOf = (l, w, max) => Math.max(1, Math.ceil(l.length / labs(max)), Math.ceil(l.length * (Math.max(...l.map(t => String(t == null ? '' : t).length)) * LW + 10) / w));
+  const xl = (x, y, t, W, cls) => { const h = String(t).length * LW / 2, l = x - h < 1, r = x + h > W - 1; return '<text class="' + (cls || 'xl') + '" x="' + (l ? 1 : r ? W - 1 : x) + '" y="' + y + '" text-anchor="' + (l ? 'start' : r ? 'end' : 'middle') + '">' + e(t) + '</text>'; };
   function figure(o, svg) {
     return '<figure class="chart' + (o.cls ? ' ' + o.cls : '') + '"><figcaption><span class="gh">' + e(o.title) + '</span>' + (o.legend || '') + '</figcaption>' +
       (o.tools ? '<div class="chart-tools">' + o.tools + '</div>' : '') +
@@ -44,7 +48,7 @@
   }
   const legend = items => '<span class="legend">' + items.map(it => '<i class="lg-' + it.kind + '" style="--c:' + it.color + '"></i>' + e(it.label)).join(' ') + '</span>';
 
-  const CH = (ED.charts = { niceMax, fineMax, compact, table, legend, figure });
+  const CH = (ED.charts = { niceMax, fineMax, compact, table, legend, figure, wide, labs });
 
   /* ---------- columns: value per period, optional "planned" drawn as a pale track behind ---------- */
   CH.columns = o => {
@@ -58,7 +62,7 @@
     const fmt = o.fmt || compact;
     let g = '';
     [0, max / 2, max].forEach(t => { g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + e(fmt(t)) + '</text>'; });
-    const every = Math.max(1, Math.ceil(data.length / labs(o.maxLabels || 8)));
+    const every = stepOf(data.map(d => d.label), W - L - R, o.maxLabels || 8);
     data.forEach((d, i) => {
       const x = L + band * i + (band - bw) / 2;
       const cur = i === o.cur;
@@ -66,8 +70,8 @@
         '<rect class="hit" x="' + (L + band * i) + '" y="' + T + '" width="' + band + '" height="' + (H - T - B) + '"/>' +
         (d.total != null ? '<path class="b-total" d="' + barPath(x, y(d.total), y(0), bw) + '"/>' : '') +
         '<path class="b-done" d="' + barPath(x, y(Math.max(0, d.value || 0)), y(0), bw) + '"' + (o.color ? ' style="fill:' + o.color + '"' : '') + '/>' +
-        (cur && o.capCur ? '<text class="cap" x="' + (x + bw / 2) + '" y="' + (y(Math.max(d.value || 0, d.total || 0)) - 6) + '" text-anchor="middle">' + e(o.capCur(d)) + '</text>' : '') +
-        ((data.length - 1 - i) % every === 0 ? '<text class="xl" x="' + (x + bw / 2) + '" y="' + (H - 9) + '" text-anchor="middle">' + e(d.label) + '</text>' : '') +
+        (cur && o.capCur ? xl(x + bw / 2, y(Math.max(d.value || 0, d.total || 0)) - 6, o.capCur(d), W, 'cap') : '') +
+        ((data.length - 1 - i) % every === 0 ? xl(x + bw / 2, H - 9, d.label, W) : '') +
         '</g>';
     });
     g += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
@@ -86,14 +90,14 @@
     const fmt = o.fmt || compact;
     let g = '';
     [0, max / 2, max].forEach(t => { g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + e(fmt(t)) + '</text>'; });
-    const every = Math.max(1, Math.ceil(data.length / labs(o.maxLabels || 12)));
+    const every = stepOf(data.map(d => d.label), W - L - R, o.maxLabels || 12);
     data.forEach((d, i) => {
       const cx = L + band * i + band / 2;
       g += '<g class="col' + (i === o.cur ? ' cur' : '') + '" tabindex="0" role="img" aria-label="' + e(d.long + ': ' + d.tip) + '" data-tip="' + e(d.tip) + '" data-tipl="' + e(d.long) + '">' +
         '<rect class="hit" x="' + (L + band * i) + '" y="' + T + '" width="' + band + '" height="' + (H - T - B) + '"/>' +
         '<path class="b-a" d="' + barPath(cx - bw - 1, y(Math.max(0, d.a || 0)), y(0), bw) + '"/>' +
         '<path class="b-b" d="' + barPath(cx + 1, y(Math.max(0, d.b || 0)), y(0), bw) + '"/>' +
-        ((data.length - 1 - i) % every === 0 ? '<text class="xl" x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle">' + e(d.label) + '</text>' : '') + '</g>';
+        ((data.length - 1 - i) % every === 0 ? xl(cx, H - 9, d.label, W) : '') + '</g>';
     });
     g += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
     return figure(o, '<svg viewBox="0 0 ' + W + ' ' + H + '" class="wk-chart pairs" role="group" aria-label="' + e(o.title) + '">' + g + '</svg>');
@@ -111,13 +115,13 @@
     const fmt = o.fmt || compact;
     let g = '';
     [0, max / 2, max].forEach(t => { g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + e(fmt(t)) + '</text>'; });
-    const every = Math.max(1, Math.ceil(data.length / labs(o.maxLabels || 12)));
+    const every = stepOf(data.map(d => d.label), W - L - R, o.maxLabels || 12);
     data.forEach((d, i) => {
       const cx = L + band * i + band / 2, x0 = cx - (k * bw + (k - 1) * 2) / 2;
       g += '<g class="col' + (i === o.cur ? ' cur' : '') + '" tabindex="0" role="img" aria-label="' + e((d.long || d.label) + ': ' + d.tip) + '" data-tip="' + e(d.tip) + '" data-tipl="' + e(d.long || d.label) + '">' +
         '<rect class="hit" x="' + (L + band * i) + '" y="' + T + '" width="' + band + '" height="' + (H - T - B) + '"/>' +
         d.values.map((v, j) => '<path class="b-g" style="fill:' + ser[j].color + '" d="' + barPath(x0 + j * (bw + 2), y(Math.max(0, v || 0)), y(0), bw) + '"/>').join('') +
-        ((data.length - 1 - i) % every === 0 ? '<text class="xl" x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle">' + e(d.label) + '</text>' : '') + '</g>';
+        ((data.length - 1 - i) % every === 0 ? xl(cx, H - 9, d.label, W) : '') + '</g>';
     });
     g += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
     return figure(o, '<svg viewBox="0 0 ' + W + ' ' + H + '" class="wk-chart pairs" role="group" aria-label="' + e(o.title) + '">' + g + '</svg>');
@@ -166,7 +170,7 @@
       }
     });
     if (o.marks) o.marks.forEach(m => { if (m.i == null || m.i < 0 || m.i >= n) return; const cx = x(m.i), cy = y(0); g += '<path class="ln-mark" d="M' + cx + ' ' + (cy - 7) + 'L' + (cx + 5) + ' ' + cy + 'L' + cx + ' ' + (cy + 7) + 'L' + (cx - 5) + ' ' + cy + 'Z"' + (m.color ? ' style="fill:' + m.color + '"' : '') + '/>'; });
-    const every = Math.max(1, Math.ceil(n / labs(o.maxLabels || 9)));
+    const every = stepOf(labels, W - L - R, o.maxLabels || 9);
     const band = n <= 1 ? (W - L - R) : (W - L - R) / (n - 1);
     labels.forEach((lb, i) => {
       const tip = series.map(s => s.name + ': ' + (s.points[i] == null ? '—' : (o.tipFmt || fmt)(s.points[i]))).join(' · ') +
@@ -174,7 +178,7 @@
       g += '<g class="col" tabindex="0" role="img" aria-label="' + e(lb + ': ' + tip) + '" data-tip="' + e(tip) + '" data-tipl="' + e((o.long && o.long[i]) || lb) + '">' +
         '<rect class="hit" x="' + (x(i) - band / 2) + '" y="' + T + '" width="' + band + '" height="' + (H - T - B) + '"/>' +
         '<line class="xh" x1="' + x(i) + '" x2="' + x(i) + '" y1="' + T + '" y2="' + y(min) + '"/>' +
-        ((n - 1 - i) % every === 0 ? '<text class="xl" x="' + x(i) + '" y="' + (H - 9) + '" text-anchor="middle">' + e(lb) + '</text>' : '') + '</g>';
+        ((n - 1 - i) % every === 0 ? xl(x(i), H - 9, lb, W) : '') + '</g>';
     });
     g += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
     return figure(o, '<svg viewBox="0 0 ' + W + ' ' + H + '" class="wk-chart lines" role="group" aria-label="' + e(o.title) + '">' + g + '</svg>');

@@ -139,6 +139,8 @@
     }
     return out;
   };
+  /* one line above the sessions of a day, with the way out (js/dayplan.js puts them into the free time of the day) */
+  SE.clashNote = k => { if (k < U.today()) return ''; const m = SE.clashes(k), n = ST.on(k).filter(s => !s.done && m.has(s.id)).length; return n ? '<p class="st-cl">' + ED.icon('info') + '<span>' + U.plural(n, 'session') + ' share a time with another one.</span><button type="button" class="btn small" data-act="df-plan" data-k="' + k + '">Give them their own times</button></p>' : ''; };
   /* mark every listed session that clashes — after each render, wherever sessions are shown */
   let marking = false;
   SE.mark = root => {
@@ -151,7 +153,7 @@
         if (!byDay.has(s.date)) byDay.set(s.date, SE.clashes(s.date));
         const c = byDay.get(s.date).get(s.id);
         el.classList.toggle('st-clash', !!c);
-        if (c) { const msg = '⚠ Same time as ' + c.map(z => ST.short(ST.track(z.trackId))).join(', ') + ' — give one of them another time'; el.setAttribute('data-clash', msg); if (!el.title || el.dataset.clashT) { el.title = msg; el.dataset.clashT = '1'; } }
+        if (c) { const nm = Array.from(new Set(c.map(z => ST.short(ST.track(z.trackId))))), msg = 'Same time as ' + (c.length > 2 || nm.length < c.length ? U.plural(c.length, 'other session') : nm.join(' and ')); el.setAttribute('data-clash', msg); if (!el.title || el.dataset.clashT) { el.title = msg; el.dataset.clashT = '1'; } }
         else { el.removeAttribute('data-clash'); if (el.dataset.clashT) { el.removeAttribute('title'); delete el.dataset.clashT; } }
       });
     } finally { marking = false; }

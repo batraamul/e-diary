@@ -89,7 +89,7 @@
       const tab = st().tab || 'syl', x = sel();
       const seg = FX.seg('ex-tab', tab, [['syl', 'Syllabus'], ['rev', 'Revision'], ['mock', 'Mock tests']]);
       const pick = EX().list.length > 1 ? '<select class="field ex-pick" data-change="ex-pick" aria-label="Exam">' + exams().map(y => FX.opt(y.id, y.name || 'Exam', x && y.id === x.id)).join('') + '</select>' : '';
-      const body = !x ? '<p class="hint">Add an exam on the left first.</p>' : tab === 'rev' ? revision(x) : tab === 'mock' ? mocks(x) : syllabus(x);
+      const body = !x ? FX.empty('cap', { rev: 'Revision', mock: 'Mock tests', syl: 'The syllabus, topic by topic' }[tab] || 'Syllabus', { rev: 'Topics you have finished come back here after 1, 3, 7, 15 and 30 days.', mock: 'Your scores with a line to the target.', syl: 'Paste the syllabus once and tick each topic as you learn, revise and test it.' }[tab] || '', 'ex-new', 'Add an exam') : tab === 'rev' ? revision(x) : tab === 'mock' ? mocks(x) : syllabus(x);
       return '<div class="xp ex-r"><div class="pg-head"><h2 class="pg-title">' + (tab === 'rev' ? 'Revision' : tab === 'mock' ? 'Mock tests' : 'Syllabus') + '</h2>' + seg + '</div>' + (pick ? '<div class="ex-pickrow">' + pick + '</div>' : '') +
         '<div class="st-scroll scroll" data-keep-scroll="ex-r-' + tab + '">' + body + '</div></div>';
     },
@@ -303,7 +303,7 @@
     // 1.26.9: an empty subject means the exam itself (it used to be 'General'), and the box no longer carries a subject over from another exam
     const subj = f.elements.subj.value.trim() || (x.name || 'General').trim();
     const names = f.elements.topics.value.split(/\n+/).map(s => s.replace(/^[\s•\-–*\d.)]+/, '').trim()).filter(Boolean);
-    if (!names.length) { f.elements.topics.focus(); return; }
+    if (!names.length) { ED.ui.need(f.elements.topics); return; }
     const have = new Set(topicsOf(x.id).filter(t => (t.subj || 'General') === subj).map(t => t.name.toLowerCase()));
     const add = names.filter((n, i) => names.indexOf(n) === i && !have.has(n.toLowerCase()));
     ED.store.checkpoint('Add topics');

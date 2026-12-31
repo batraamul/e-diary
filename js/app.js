@@ -146,7 +146,7 @@
       const sync = ED.sync ? ED.sync.status() : { cls: '', label: 'Saved' };
       return '<button type="button" class="brand" data-act="open-settings" data-tab="general" title="Diary settings">' + ED.brandSVG() +
         '<span class="brand-text"><span class="brand-title">' + e(s.diaryTitle || 'My E-Diary') + '</span>' +
-        '<span class="brand-sub">' + (s.ownerName ? e(s.ownerName) + ' · ' : '') + e(U.fmtLong(U.today())) + '</span></span></button>' +
+        '<span class="brand-sub"><span class="bs-l">' + (s.ownerName ? e(s.ownerName) + ' · ' : '') + e(U.fmtLong(U.today())) + '</span><span class="bs-s">' + (s.ownerName ? e(String(s.ownerName).split(',')[0]) + ' · ' : '') + e(U.DAY3[U.dow(U.today())] + ', ' + U.fmtShort(U.today())) + '</span></span></span></button>' +
         this.subnav() +
         '<div class="tools">' +
         '<button type="button" class="tool" data-act="goto-today" title="Go to today (T)">' + ED.icon('today') + '<span class="tool-label">Today</span></button>' +
@@ -226,7 +226,7 @@
       this.els.notices.innerHTML = this.notices();
       this.tabs();
       this.els.spread.classList.toggle('cal-full', !!ED.state.calFull);
-      this.els.spread.dataset.view = v.id;
+      this.els.spread.dataset.view = v.id; this.els.spread.dataset.grp = (ALLG.find(x => x.views.indexOf(v.id) >= 0) || ALLG[0]).id;   // the section's colour under each page heading (css/polish.css)
       const L = this.els.left, R = this.els.right;
       const turn = anim && ED.cover ? ED.cover.beginTurn(anim) : null;
       // 1.24.6: a page that fails to draw shows what went wrong instead of stopping the whole diary
@@ -237,6 +237,7 @@
       if (ED.watermark) { try { ED.watermark.paint(v.id); } catch (err) { console.warn('[e-diary] picture of the day', err); } }
       if (ED.birthdays) { try { ED.birthdays.paint(v.id); } catch (err) { console.warn('[e-diary] birthdays', err); } }   // 1.26.15
       this.restoreScroll();
+      if (mounted && mounted !== v && window.scrollY > 0) window.scrollTo(0, 0);   // phones scroll the whole page: another page starts at its top (1.26.17.54)
       mounted = v;
       if (v.mount) { try { v.mount(L, R); } catch (err) { console.error('[e-diary] mount ' + v.id, err); ED.lastRenderError = (err && err.message) || String(err); } }
       if (turn) { anim = ''; try { turn(); } catch (err) { console.warn(err); } }
@@ -443,6 +444,8 @@
       const f = ev.target.closest('form[data-form]');
       if (!f) return;
       ev.preventDefault();
+      // an Add button pressed with nothing written: show where to write (1.26.17.54)
+      if (/^(hz-add|rm-tadd|iv-doc-add|dr-step|ap-log|pp-log)$/.test(f.dataset.form)) { const i = f.querySelector('input[type="text"],input:not([type]),textarea'); if (i && !i.value.trim()) { ED.ui.need(i); return; } }
       if (F[f.dataset.form]) F[f.dataset.form](f, ev);
     });
     document.addEventListener('contextmenu', ev => {
@@ -480,7 +483,7 @@
         else if (ED.state.tab === 'roles') A['role-new']();
         else if (ED.state.tab === 'career') A['note-new']();
         else if (ED.state.tab === 'finance') A['fin-add']();
-        else if (ED.state.tab === 'meters') A[ED.store.data.meters && (ED.store.data.meters.list || []).length ? 'mt-all' : 'mt-edit']({ dataset: {} });
+        else if (ED.state.tab === 'meters') A[ED.store.data.meters && (ED.store.data.meters.list || []).length ? 'mu-all' : 'mu-edit']({ dataset: {} });
         else if (ED.state.tab === 'vault') A['vault-new']();
         else if (ED.state.tab.indexOf('study') === 0) { if (ED.study.plan()) A['study-add']({ dataset: {} }); else ED.study.importFile(); }
         else ED.editors.task({ create: { date: ED.state.date } });

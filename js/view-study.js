@@ -146,7 +146,7 @@
       }
       const heat = CH.heat({ title: 'Every day of the plan', days: hd, weekStart: 1, act: 'study-day', go: 'studyWeek', sub: 'Stronger colour = more of that day’s planned hours studied. Click a day to open it.' });
       return '<div class="study st-year">' +
-        '<div class="pg-head st-head"><div class="st-titles"><h2 class="pg-title">' + e(p.title) + '</h2><p class="hint st-sub">' + e(p.subtitle || '') + '</p></div>' + menuBtn + '</div>' +
+        '<div class="pg-head st-head"><div class="st-titles"><h2 class="pg-title">' + e(p.title).replace(/_/g, '_<wbr>') + '</h2><p class="hint st-sub">' + e(p.subtitle || '') + '</p></div>' + menuBtn + '</div>' +
         '<div class="st-scroll scroll" data-keep-scroll="st-year">' + compass('year') + tiles + burn + daily + weekly + heat + '</div></div>';
     },
     right() {
@@ -371,7 +371,7 @@
           (list.length ? '<button type="button" class="btn small ghost" data-act="study-topic-clear" data-track="' + e(tr.id) + '" title="Delete every topic and subtopic of this subject at once">' + ED.icon('trash') + 'Delete all topics</button>' : '') +
           '<button type="button" class="btn small ghost danger" data-act="study-subj-del" data-track="' + e(tr.id) + '" title="Delete this subject with its topics and its sessions not yet ticked">' + ED.icon('trash') + 'Delete subject…</button></div></details>';
       }).join('');
-      return link + '<div class="st-tph"><h3 class="gh">Topics of each subject</h3><button type="button" class="btn small" data-act="study-subj-add">' + ED.icon('plus') + 'Add a subject</button></div><p class="hint">Each week’s topic from the plan, plus any you add, as a tree: ＋ adds a subtopic under any line (and a sub-subtopic under that, as deep as you like), 🔗 adds a link to any line, the folder moves it with everything under it (into a new group or another topic), ✎ renames and ✕ deletes at every level. Press the round dot before a line to set its status — Studying, Studied, Under review or Completed; the coloured buttons above a list show only the lines with that status. Drag the six dots before a line to change its place. Press the arrow beside a topic to fold or open what is under it. They are offered when you add or edit a session, and books, lectures and papers can be filed under them (📚 shows how many).</p>' + subjects;
+      return link + '<div class="st-tph"><h3 class="gh">Topics of each subject</h3><button type="button" class="btn small" data-act="study-subj-add">' + ED.icon('plus') + 'Add a subject</button></div><p class="hint">Press the dot before a line to set its status. Drag the six dots to move it.</p><details class="st-how"><summary>All the things you can do here</summary><ul><li>＋ adds a subtopic under any line, as deep as you like.</li><li>🔗 adds a link to a line.</li><li>The folder moves a line with everything under it, into a group or another topic.</li><li>✎ renames and ✕ deletes at every level.</li><li>Status: Studying, Studied, Under review or Completed. The coloured buttons above a list show only the lines with that status.</li><li>The arrow beside a topic folds or opens what is under it.</li><li>Topics are offered when you add or edit a session. Books, lectures and papers can be filed under them (📚 shows how many).</li></ul></details>' + subjects;
     },
     notes(p) {
       return (p.intro ? '<p class="st-intro">' + e(p.intro) + '</p>' : '') +
@@ -429,7 +429,7 @@
       const days = U.monthGrid(y, mo - 1, ws);
       const today = U.today();
       const sel = ST.focusDay();
-      const wd = U.range(U.startOfWeek(today, ws), 7).map(k => '<span>' + U.DAY3[U.dow(k)] + '</span>').join('');
+      const wd = '<span></span>' + U.range(U.startOfWeek(today, ws), 7).map(k => '<span>' + U.DAY3[U.dow(k)] + '</span>').join('');
       const cells = days.map(k => {
         const other = +k.slice(5, 7) !== mo;
         const list = ST.on(k);
@@ -442,8 +442,8 @@
             '<button type="button" class="sc-tick" data-act="study-toggle" aria-label="' + e((s.done ? 'Done: ' : 'Mark done: ') + ST.short(tr)) + '">' + (s.done ? '✓' : '') + '</button>' +
             '<button type="button" class="sc-t" data-act="study-open" title="' + e(ST.short(tr) + (s.kind ? ' (' + s.kind + ')' : '') + ' — ' + ST.topicText(s) + ' · ' + s.min + ' min') + '">' + e(ST.short(tr)) + (s.kind ? '<span class="hint"> ' + e(s.kind) + '</span>' : '') + '</button></span>';
         }).join('');
-        return '<div class="sm-cell' + (other ? ' other' : '') + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + (d.n && d.done === d.n ? ' full' : '') + '">' +
-          (lvA => '<button type="button" class="sm-num num' + lvA.cls + '"' + lvA.style + (lvA.title ? ' title="' + e(lvA.title) + '"' : '') + ' data-act="study-day" data-date="' + k + '" data-go="studyWeek" aria-label="Open ' + e(U.fmtLong(k)) + '"><span class="sm-d">' + (+k.slice(8)) + '</span>')(ED.leaves ? ED.leaves.attrs(k, 'study') : { cls: '', style: '', title: '' }) + (U.dow(k) === 1 && w ? '<span class="sm-wk">W' + w.n + '</span>' : '') + '</button>' +
+        return (U.dow(k) === 1 ? '<span class="sm-wk"' + (w ? ' title="Week ' + w.n + ' of the plan">W' + w.n : '>') + '</span>' : '') + '<div class="sm-cell' + (other ? ' other' : '') + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + (d.n && d.done === d.n ? ' full' : '') + '">' +
+          (lvA => '<button type="button" class="sm-num num' + lvA.cls + '"' + lvA.style + (lvA.title ? ' title="' + e(lvA.title) + '"' : '') + ' data-act="study-day" data-date="' + k + '" data-go="studyWeek" aria-label="Open ' + e(U.fmtLong(k)) + '"><span class="sm-d">' + (+k.slice(8)) + '</span>')(ED.leaves ? ED.leaves.attrs(k, 'study') : { cls: '', style: '', title: '' }) + '</button>' +
           (d.n || sm ? '<span class="sm-h hint num" title="' + e(h1(sm) + ' h studied that day · ' + d.done + ' of ' + d.n + ' planned sessions ticked') + '">' + (d.n ? d.done + '/' + d.n : h1(sm) + ' h') + '</span>' : '') +
           '<div class="sm-items">' + chips + '</div></div>';
       }).join('');
@@ -520,7 +520,7 @@
         '<div class="st-dayp-nav"><button type="button" class="icon-btn sm" data-act="study-dayshift" data-dir="-1" aria-label="Previous day">' + ED.icon('chevL') + '</button><button type="button" class="icon-btn sm" data-act="study-dayshift" data-dir="1" aria-label="Next day">' + ED.icon('chevR') + '</button>' +
         (k !== U.today() ? '<button type="button" class="btn small" data-act="study-day" data-date="' + U.today() + '">Today</button>' : '') + '</div></header>' +
         '<div class="st-dayp-sum">' + (w ? '<span>Week ' + w.n + (w.phase ? ' · ' + e(w.phase) : '') + '</span>' : '') + (d.n || sm ? bar(sm, d.min) + '<span class="num">Studied ' + ST.fmtMin(sm) + ' of ' + ST.fmtMin(d.min) + ' · ' + d.done + '/' + d.n + ' ticked</span>' : '') + '</div>' +
-        '<div class="st-scroll scroll" data-keep-scroll="st-dayp-' + k + '">' +
+        '<div class="st-scroll scroll" data-keep-scroll="st-dayp-' + k + '">' + (ED.studyEdit && ED.studyEdit.clashNote ? ED.studyEdit.clashNote(k) : '') +
         (cards || '<div class="empty">' + ED.icon('book') + '<div><b>No study planned for this day.</b><br>Rest, catch up on an earlier session, or log what you studied.</div></div>') +
         (extra.length ? '<h3 class="gh st-extra-h">Also studied this day</h3>' + extra.map(card).join('') : '') +
         '<div class="row-btns"><button type="button" class="btn small" data-act="study-add" data-date="' + k + '">' + ED.icon('plus') + 'Add a session</button>' +
@@ -544,7 +544,8 @@
         inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); } });
       });
       const sel = left.querySelector('.st-day.sel');
-      if (sel && !left.querySelector('.st-scroll').dataset.scrolled) sel.scrollIntoView({ block: 'nearest' });
+      const sc = left.querySelector('.st-scroll'), own = sc && sc.scrollHeight > sc.clientHeight + 4;   // on a phone the page itself scrolls: it stays at its top
+      if (sel && own && !sc.dataset.scrolled) sel.scrollIntoView({ block: 'nearest' });
     },
     key(ev) {
       if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { A['study-dayshift']({ dataset: { dir: ev.key === 'ArrowLeft' ? -1 : 1 } }); return true; }
@@ -612,7 +613,11 @@
   };
   // keep the month page in step with the chosen day
   const origDay = A['study-day'];
-  A['study-day'] = el => { st().month = U.firstOfMonth(el.dataset.date); origDay(el); };
+  A['study-day'] = el => {
+    st().month = U.firstOfMonth(el.dataset.date); origDay(el);
+    // a phone shows the week above the day: a day that was pressed is brought into view (1.26.17.54)
+    if (window.innerWidth <= 640 && ED.state.tab === 'studyWeek') { const d = document.querySelector('.st-dayp'); if (d) requestAnimationFrame(() => window.scrollTo(0, Math.max(0, d.getBoundingClientRect().top + window.scrollY - 110))); }
+  };
 
   /* ---------- the day's study on the Daily Tasks page ---------- */
   // 1.26.17.27: Topics page — subjects and topics stay folded or open as you left them (on this device)

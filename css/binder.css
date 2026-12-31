@@ -285,10 +285,11 @@ body {
 
 /* ---------- print: just the paper ---------- */
 @media print {
-  body { background: #fff !important; }
+  html, body { background: #fff !important; }
   .topbar, .tabs, .tab-strip, .spine, .corner, .notice, #toast-root, .no-print { display: none !important; }
   .app { display: block; height: auto; padding: 0; }
-  .binder { display: block; padding: 0; background: none; box-shadow: none; }
+  .binder { display: block; padding: 0; background: none !important; box-shadow: none; }
+  .df-btns, .addtask, .rt-bar, .day-nav, .dl-foot, .mood-off, .fcs-r, .dq-line .icon-btn, .wx-retry, .tmore, .st-cl .btn { display: none !important; }   /* buttons are of no use on paper */
   .binder::before { display: none; }
   .spread { display: block; }
   .page { box-shadow: none !important; background: #fff !important; overflow: visible; break-inside: avoid; margin-bottom: 12mm; }
