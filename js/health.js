@@ -53,8 +53,14 @@
     m.pauses = (m.pauses || []).filter(p => p.from <= y).map(p => !p.to || p.to > y ? Object.assign({}, p, { to: y }) : p); m.updatedAt = Date.now();
     ED.store.commit(); ED.ui.undoToast(m.name + ' — doses are due again from today');
   };
+  /* 1.26.17.39: a pause that has not begun yet can start today (its length stays), or be cancelled (Resume does that) */
+  HL.pauseNow = id => {
+    const m = H().meds.find(x => x.id === id), t = U.today(); if (!m) return; ED.store.checkpoint('Pause medicine');
+    m.pauses = (m.pauses || []).map(p => p.from > t ? Object.assign({}, p, { from: t }, p.to ? { to: U.addDays(t, U.diffDays(p.from, p.to)) } : {}) : p); m.updatedAt = Date.now();
+    ED.store.commit(); ED.ui.undoToast(m.name + ' — paused from today');
+  };
   HL.pause = id => {
-    const m = H().meds.find(x => x.id === id); if (!m) return; const today = st().day > U.today() ? st().day : U.today(), times = (m.times && m.times.length ? m.times : ['08:00']);   // from the day being looked at
+    const m = H().meds.find(x => x.id === id); if (!m) return; const today = U.today(), times = (m.times && m.times.length ? m.times : ['08:00']);
     FX.form({
       title: 'Pause · ' + m.name, intro: 'While it is paused its doses are not listed and you are not reminded. If a doctor prescribed it, please ask before stopping — some medicines must not be stopped suddenly.',
       data: { t: '', len: '', from: today, to: '', why: '' }, ok: 'Pause',
@@ -144,7 +150,7 @@
         return '<li class="hl-mrow' + (over ? ' dim' : '') + (off ? ' hl-off' : '') + '"><button type="button" class="plain-btn xp-li hl-med" data-act="hl-med" data-id="' + e(m.id) + '"><span class="hl-mi" aria-hidden="true">' + (off ? '⏸️' : '💊') + '</span><span class="grow"><b>' + e(m.name) + '</b> <span class="hint">' + e(medLine(m)) + '</span>' +
           '<span class="hint hl-sub">' + e((m.times || []).map(FX.time).join(', ')) + (m.days && m.days.length ? ' · ' + e(m.days.map(d => U.DAY3[d]).join(', ')) : '') + (everyText(m) ? ' · ' + e(everyText(m)) : '') + (m.purpose ? ' · for ' + e(m.purpose) : '') + (over ? ' · stopped ' + e(FX.dm(m.end)) : m.end ? ' · until ' + e(FX.dm(m.end)) : '') + (m.remind ? ' · 🔔' : '') + '</span>' + pz.map(p => '<span class="hl-pz">⏸ ' + e(pauseText(p)) + '</span>').join('') + '</span>' +
           (dl != null && !over ? '<span class="hl-stock' + (dl <= 5 ? ' low' : '') + '"><b class="num">' + e(HL.stockLeft(m)) + '</b><span class="hint">' + (dl <= 0 ? 'none left' : '~' + U.plural(dl, 'day')) + '</span></span>' : '') + '</button>' +
-          (over ? '' : (pz.length ? '<button type="button" class="btn small primary" data-act="hl-resume" data-id="' + e(m.id) + '" aria-label="Resume ' + e(m.name) + '">▶ Resume</button>' : '<button type="button" class="btn small" data-act="hl-pause" data-id="' + e(m.id) + '" aria-label="Pause ' + e(m.name) + '">⏸ Pause</button>')) + '</li>';
+          (over ? '' : (pz.length && pz.every(p => p.from > today) ? '<span class="hl-pbt"><button type="button" class="btn small primary" data-act="hl-pausenow" data-id="' + e(m.id) + '" aria-label="Pause ' + e(m.name) + ' from today">⏸ Pause now</button><button type="button" class="btn small ghost" data-act="hl-resume" data-id="' + e(m.id) + '" aria-label="Cancel the pause of ' + e(m.name) + '">Cancel pause</button></span>' : pz.length ? '<button type="button" class="btn small primary" data-act="hl-resume" data-id="' + e(m.id) + '" aria-label="Resume ' + e(m.name) + '">▶ Resume</button>' : '<button type="button" class="btn small" data-act="hl-pause" data-id="' + e(m.id) + '" aria-label="Pause ' + e(m.name) + '">⏸ Pause</button>')) + '</li>';
       }).join('');
       const treats = h.treats.slice().sort((a, b) => (a.status === 'completed' ? 1 : 0) - (b.status === 'completed' ? 1 : 0) || String(a.next || '9999').localeCompare(String(b.next || '9999'))).map(t => '<li class="' + (t.status === 'completed' ? 'dim' : '') + '"><button type="button" class="plain-btn xp-li" data-act="hl-treat" data-id="' + e(t.id) + '"><span class="grow"><b>' + e(t.name) + '</b> <span class="hint">' + e((KINDS.find(x => x[0] === t.kind) || ['', ''])[1]) + '</span>' +
         '<span class="hint hl-sub">' + e([t.doctor, t.place, t.start ? 'since ' + FX.dm(t.start) : ''].filter(Boolean).join(' · ')) + '</span></span><span class="xp-r"><span class="xp-stage">' + e((TSTATUS.find(x => x[0] === t.status) || TSTATUS[0])[1]) + '</span>' + (t.next && t.status !== 'completed' ? '<span class="hint num' + (t.next < today ? ' fin-bad' : '') + '">follow-up ' + e(FX.when(t.next)) + '</span>' : '') + '</span></button></li>').join('');
@@ -410,6 +416,7 @@
   A['hl-dose'] = el => { const k = el.dataset.k, key = el.dataset.key, v = el.dataset.v; const cur = ((H().taken[k] || {})[key]) || ''; HL.setDose(k, key, cur === v ? '' : v); ED.store.commit(); };
   A['hl-med'] = el => HL.editMed(el.dataset.id || null);
   A['hl-pause'] = el => HL.pause(el.dataset.id);
+  A['hl-pausenow'] = el => HL.pauseNow(el.dataset.id);
   A['hl-resume'] = el => HL.resume(el.dataset.id);
   A['hl-treat'] = el => HL.editTreat(el.dataset.id || null);
   A['hl-visit'] = el => HL.editVisit(el.dataset.id || null);

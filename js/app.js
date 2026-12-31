@@ -34,6 +34,7 @@
     { id: 'jobs', label: 'Govt Jobs', title: 'Government of India openings at Level 13A / 14' },
     { id: 'finance', label: 'Fi\u00adnance', title: 'Money records, budget and bills' },
     { id: 'renewals', label: 'Insurance & Subscriptions', title: 'Insurance and subscriptions: renewal dates, prices, reminders' },
+    { id: 'meters', label: 'Meters & Usage', title: 'Electricity, water and gas meters, fuel and mileage, cylinders: readings, bills and graphs' },
     { id: 'finplan', label: 'Fi\u00adnance Plan', title: 'Goal-based financial plan: inflation, tax, year by year' },
     { id: 'interview', label: 'Inter\u00adview Prep', title: 'Interview preparation: interviews, question bank, practice' },
     { id: 'exam', label: 'Exam Preparation', title: 'Exam preparation: syllabus, revision, mock tests' },
@@ -50,7 +51,7 @@
     { id: 'purpose', label: 'Purpose', title: 'Roles, goals, mission, dreams, manifestation and your ideal day', views: ['roles', 'goals', 'mission', 'dreams', 'manifest', 'idealday'], names: ['Roles', 'Goals', 'Mission', 'Dreams', 'Manifest', 'Ideal Day'] },
     { id: 'life', label: 'Notes & Life', title: 'Notes & Life Planner: notes, progress, travel, grocery, meals, wardrobe, watch list, welfare, pooja', views: ['career', 'welfare', 'pooja'], names: ['Notes & Life', 'Welfare & Help', 'Pooja & Vrat'] },
     { id: 'study', label: 'Study', title: 'Study planner', views: ['studyYear', 'studyMonth', 'studyWeek', 'studyRoad'], names: ['Year', 'Month', 'Week & Day', 'Roadmap'] },
-    { id: 'money', label: 'Fi\u00adnance', title: 'Money records and the financial plan', views: ['finance', 'renewals', 'finplan'], names: ['Money', 'Insurance & Subscriptions', 'Financial Plan'] },
+    { id: 'money', label: 'Fi\u00adnance', title: 'Money records and the financial plan', views: ['finance', 'renewals', 'meters', 'finplan'], names: ['Money', 'Insurance & Subscriptions', 'Meters & Usage', 'Financial Plan'] },
     { id: 'interview', label: 'Inter\u00adview & Exams', title: 'Interviews, exams, projects, mind maps and Govt jobs', views: ['interview', 'exam', 'projects', 'mindmap', 'jobs'], names: ['Interviews', 'Exam Preparation', 'Projects', 'Mind Maps', 'Govt Jobs'] },
     { id: 'health', label: 'Health', title: 'Health, medicine, treatment and exercise', views: ['health', 'exercise'], names: ['Health', 'Exercise'] },
     { id: 'vault', label: 'Pass\u00adwords', title: 'Passwords, important websites, cards, certificates and letters', views: ['vault', 'cards', 'letters'], names: ['Passwords', 'Cards & Certificates', 'Letters'] },
@@ -467,6 +468,7 @@
         else if (ED.state.tab === 'roles') A['role-new']();
         else if (ED.state.tab === 'career') A['note-new']();
         else if (ED.state.tab === 'finance') A['fin-add']();
+        else if (ED.state.tab === 'meters') A[ED.store.data.meters && (ED.store.data.meters.list || []).length ? 'mt-all' : 'mt-edit']({ dataset: {} });
         else if (ED.state.tab === 'vault') A['vault-new']();
         else if (ED.state.tab.indexOf('study') === 0) { if (ED.study.plan()) A['study-add']({ dataset: {} }); else ED.study.importFile(); }
         else ED.editors.task({ create: { date: ED.state.date } });

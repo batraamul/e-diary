@@ -120,6 +120,7 @@
     out.welfare = nested('welfare', ['list']) || undefined;
     // 1.26.0: Insurance & Subscriptions
     out.renewals = nested('renewals', ['list']) || undefined;
+    out.meters = nested('meters', ['list', 'reads', 'bills']) || undefined;   // 1.26.17.39: Meters & Usage
     // 1.17: Research papers
     out.research = nested('research', ['topics', 'papers', 'bits']) || undefined;
     // 1.18: Projects

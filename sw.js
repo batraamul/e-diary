@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.38';   // medicines: paused ones named under the day's list, pause from the day shown
+const VERSION = 'e-diary-1.26.17.39';   // Finance: Meters & Usage; a pause of a medicine starts today again
 const ASSETS = [
   './',
   './index.html',
@@ -78,6 +78,7 @@ const ASSETS = [
   './js/exercise.js',
   './js/welfare.js',
   './js/renewals.js',
+  './js/meters.js',
   './js/healthplan.js',
   './js/addlink.js',
   './js/research.js',

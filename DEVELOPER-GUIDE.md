@@ -798,6 +798,8 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.38 (sw e-diary-1.26.17.38):** `js/health.js`: `offLine` (paused doses of the day shown), `HL.pause` starts from `st().day` when it is later than today and shows `.hl-back`.
 
+**1.26.17.39 (sw e-diary-1.26.17.39):** new `js/meters.js` (`ED.meters`, view `meters` in the Finance group), data `meters = { list, reads, bills }` (created on the first save; `sync.js` nested). Three modes (`KINDS[…][4]`): dial, veh, use. `points(m)` = start value + readings + bill readings that fit, with the running total `c`; `MT.use(m, a, b)` interpolates evenly (a reading stands at the start of its day), `MT.cost` = bill share by days, else `MT.tariff` (flat / slabs / last bill), `MT.fills` / `MT.mileage` full tank to full tank, `MT.forecast`. Results are cached for one tick (`memo`). Money records `fr-mt-<entry id>` only when ticked; an equal expense within 3 days is linked instead (`recOwn: false`). Reminder tasks `tk-mt-<meter>-<YYYY-MM>`, closed by a reading. `HL.pauseNow(id)`; `HL.pause` starts from today.
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.
