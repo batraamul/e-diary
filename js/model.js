@@ -440,7 +440,7 @@
   M.search = q => {
     q = String(q || '').trim().toLowerCase();
     if (q.length < 2) return [];
-    const has = s => s && String(s).toLowerCase().indexOf(q) >= 0;
+    const ws = q.split(/\s+/), has = s => { if (!s) return false; s = String(s).toLowerCase(); return ws.every(w => s.indexOf(w) >= 0); };   // 1.26.17.42: every word, in any order
     const out = [];
     const d = D();
     d.tasks.forEach(t => { if (has(t.title) || has(U.stripHtml(t.notes)) || has(t.delegatedTo) || (t.checklist || []).some(c => has(c.text))) out.push({ type: 'task', item: t }); });

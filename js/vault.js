@@ -81,7 +81,7 @@
   V.lock = (quiet) => {
     if (!V.key) return;
     V.key = null; V.items = new Map(); V.reveal = new Set(); V.sel = null;
-    if (ED.state.tab === 'vault' || ED.state.tab === 'letters' || ED.state.tab === 'cards') ED.app.render();
+    if (ED.state.tab === 'vault' || ED.state.tab === 'letters' || ED.state.tab === 'cards' || ED.state.tab === 'family') ED.app.render();
     if (!quiet) ED.ui.toast('Password log locked', { icon: 'lock' });
   };
   V.touch = () => { V.lastUse = Date.now(); };

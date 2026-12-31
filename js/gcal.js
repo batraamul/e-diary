@@ -102,18 +102,18 @@
   GC.disconnect = async (removeEvents) => {
     if (removeEvents) {
       if (!GC.connected() && !(await GC.connect())) return;
-      const keys = Object.keys(D().gcal.map);
+      const keys = Object.keys(D().gcal.map).map(k => ['map', k]).concat(Object.keys(D().gcal.rem || {}).map(k => ['rem', k]));   // rem: reminders (js/calrem.js)
       GC.state = 'syncing'; GC.total = keys.length; GC.done = 0; refresh();
-      const errors = await pool(keys.map(k => async () => { const m = D().gcal.map[k]; if (m && m.id) await remove(m.cal, m.id); delete D().gcal.map[k]; GC.done++; refresh(); }), GC.via() === 'connector' ? 1 : 3);
+      const errors = await pool(keys.map(([f, k]) => async () => { const o = D().gcal[f] || {}, m = o[k]; if (m && m.id) await remove(m.cal, m.id); delete (D().gcal[f] || {})[k]; GC.done++; refresh(); }), GC.via() === 'connector' ? 1 : 3);
       if (errors.length) {
         // keep the link and the copies we could not remove, so "Unlink and remove" can be tried again
-        const left = Object.keys(D().gcal.map).length;
+        const left = Object.keys(D().gcal.map).length + Object.keys(D().gcal.rem || {}).length;
         GC.state = 'error'; GC.error = errors[0].cx ? cxExplain(errors[0]).text : (errors[0].message || 'Google Calendar did not answer');
         ED.store.commit({ silent: true, reason: 'gcal' }); refresh();
         ED.ui.toast('Could not remove ' + U.plural(left, 'copy', 'copies') + ' from Google Calendar: ' + GC.error + ' Nothing was unlinked — try again.', { kind: 'err', timeout: 12000 });
         return;
       }
-      D().gcal.map = {};
+      D().gcal.map = {}; D().gcal.rem = {};
     }
     try { if (GC.token && window.google && google.accounts) google.accounts.oauth2.revoke(GC.token, () => {}); } catch (err) { /* ignore */ }
     GC.token = null; GC.exp = 0; GC.state = 'off';
@@ -249,7 +249,7 @@
 
   /* clean up: events this diary put into Google more than once (same title, same start) — keep one, delete the rest */
   GC.removeDuplicates = async () => {
-    const cal = G().calendarId || 'primary', mine = new Set(Object.values(D().gcal.map).map(m => m.id).filter(Boolean));
+    const cal = G().calendarId || 'primary', mine = new Set(Object.values(D().gcal.map).concat(Object.values(D().gcal.rem || {})).map(m => m.id).filter(Boolean));
     const from = U.addDays(U.today(), -120), to = U.addDays(U.today(), 400), seen = new Map(), extra = [];
     let token = null, pages = 0, items = [];
     do {
@@ -402,17 +402,18 @@
     if (GC.busy) { GC.againSync = manual ? 'manual' : (GC.againSync || 'auto'); return; }
     if (GC.via() === 'connector' && GC.mcpState !== 'ready') return;
     if (!GC.connected()) {
-      if (GC.via() === 'connector' && !manual) { GC.pending = GC.plan().length; refresh(); return; }
+      if (GC.via() === 'connector' && !manual) { GC.pending = GC.toDo(); refresh(); return; }
       if (GC.via() === 'connector') GC.cxCode = '';
-      else { GC.state = 'expired'; GC.pending = GC.plan().length; refresh(); if (manual) GC.connect(); return; }
+      else { GC.state = 'expired'; GC.pending = GC.toDo(); refresh(); if (manual) GC.connect(); return; }
     }
     GC.busy = true; GC.againSync = null;
     const cal = G().calendarId || 'primary';
-    const map = () => D().gcal.map;       // read afresh after each write (undo may swap the data meanwhile)
+    const mapOf = op => op.rem ? (D().gcal.rem = D().gcal.rem || {}) : D().gcal.map;       // read afresh after each write (undo may swap the data meanwhile)
     const ops = GC.plan();
     GC.state = ops.length ? 'syncing' : 'on'; GC.total = ops.length; GC.done = 0; GC.pending = ops.length; refresh();
     let changed = false;
     const jobs = ops.map(op => async () => {
+      const map = () => mapOf(op);
       if (op.op === 'insert') {
         const id = await insert(cal, op.body);
         map()[op.key] = Object.assign({ id, h: op.h, cal, s: shape(op.body) }, id ? {} : { lost: true });
@@ -433,8 +434,8 @@
     const errors = await pool(jobs, GC.via() === 'connector' ? 1 : 3);
     GC.busy = false;
     if (changed) ED.store.commit({ silent: true, reason: 'gcal' });
-    if (errors.length && errors[0].code === 401) { GC.state = 'expired'; GC.pending = GC.plan().length; }
-    else if (errors.length && errors[0].cx) { const x = cxExplain(errors[0]); GC.state = 'error'; GC.cxCode = x.code; GC.error = x.text; GC.pending = GC.plan().length; }
+    if (errors.length && errors[0].code === 401) { GC.state = 'expired'; GC.pending = GC.toDo(); }
+    else if (errors.length && errors[0].cx) { const x = cxExplain(errors[0]); GC.state = 'error'; GC.cxCode = x.code; GC.error = x.text; GC.pending = GC.toDo(); }
     else if (errors.length) { GC.state = 'error'; GC.error = errors[0].message + (errors.length > 1 ? ' (and ' + (errors.length - 1) + ' more)' : ''); }
     else {
       GC.state = 'on'; GC.error = ''; GC.cxCode = ''; GC.lastSync = Date.now();
@@ -452,8 +453,11 @@
     if (GC.againOne) { const q = GC.againOne === 'quiet'; GC.againOne = null; pushOne(q); }
   };
   /* list of changes needed; also used to count what is waiting */
-  GC.plan = () => {
-    const want = GC.desired(), map = D().gcal.map, cal = G().calendarId || 'primary', ops = [];
+  GC.plan = () => diffOps(GC.desired(), D().gcal.map).concat(ED.calrem ? diffOps(ED.calrem.want(), D().gcal.rem || {}).map(o => Object.assign(o, { rem: true })) : []);
+  /* changes worth telling you about: the rolling medicine reminders wait quietly while enough days are already in Google */
+  GC.toDo = () => { const l = GC.plan(), r = l.filter(o => o.rem); return l.length - (r.length && !ED.calrem.urgent(r) ? r.length : 0); };
+  const diffOps = (want, map) => {
+    const cal = G().calendarId || 'primary', ops = [];
     // an entry whose Google id could not be read ("lost") is only sent again when the item changes
     want.forEach((body, key) => { const h = fnv(JSON.stringify(body)); const m = map[key]; if (!m) ops.push({ op: 'insert', key, body, h }); else if (m.h !== h || m.cal !== cal || (!m.id && !m.lost)) ops.push({ op: 'update', key, body, h }); });
     Object.keys(map).forEach(key => { if (!want.has(key)) ops.push({ op: 'delete', key }); });
@@ -705,7 +709,7 @@
     if (!G().on || GC.blocked()) return;
     try { const s = JSON.parse(sessionStorage.getItem(TK) || 'null'); if (s && s.x > Date.now() + 60000 && s.c === G().clientId) { GC.token = s.t; GC.exp = s.x; } } catch (err) { /* ignore */ }
     GC.state = GC.connected() ? 'on' : 'expired';
-    GC.pending = GC.plan().length;
+    GC.pending = GC.toDo();
     if (GC.connected()) GC.sync(); else refresh();
   };
 
@@ -730,7 +734,7 @@
     const inClaude = GC.via() === 'connector';
     const origin = ED.env.http ? location.origin : '';
     const statusLine = !g.on ? 'Not linked' : GC.state === 'syncing' ? 'Copying… ' + GC.done + ' of ' + GC.total : GC.state === 'expired' ? 'Linked' + (g.email ? ' as ' + e(g.email) : '') + ' — reconnect to continue' + (GC.pending ? ' (' + U.plural(GC.pending, 'change') + ' waiting)' : '') : GC.state === 'error' ? 'Problem: ' + e(GC.error) : 'Linked' + (inClaude ? ' through your Google Calendar connector' : g.email ? ' as <b>' + e(g.email) + '</b>' : '') + (GC.lastSync ? ' · up to date ' + e(U.fmtStamp(GC.lastSync)) : '');
-    const count = Object.keys(D().gcal.map).length;
+    const count = Object.keys(D().gcal.map).length + Object.keys(D().gcal.rem || {}).length;
     const cals = GC.calendars || [];
     const calField = cals.length
       ? '<select id="gc-cal" class="field">' + cals.map(c => '<option value="' + e(c.primary ? 'primary' : c.id) + '"' + ((g.calendarId || 'primary') === (c.primary ? 'primary' : c.id) ? ' selected' : '') + '>' + e(c.name + (c.primary ? ' (main)' : '')) + '</option>').join('') + '</select>'
@@ -760,6 +764,7 @@
       '</div>' +
       sw('gc-auto', g.auto !== false, 'Send a task to Google Calendar as soon as I drop it on a time or on “All day events”', inClaude ? 'Works through your Google Calendar connector, even before you link everything above.' : 'Needs the Client ID below; the first drag asks Google to sign you in.') +
       sw('gc-offer', g.offer !== false, 'Otherwise, offer “Add to Google Calendar” after a drag', '') +
+      (ED.calrem ? ED.calrem.settingsHtml() : '') +
       (g.on ? '<div class="row-btns"><button type="button" class="btn small" data-gc="dupes">' + ED.icon('copy') + 'Remove duplicates from Google Calendar</button></div><p class="hint">The diary never adds the same item twice: before adding, it looks for the same item (or the same title at the same time) already in Google. Copies made before this check, or by other copies of the diary, are removed with the button above.</p>' : '') +
       (g.on ? '<div class="row-btns"><button type="button" class="btn small" data-gc="off">Unlink</button><button type="button" class="btn small danger" data-gc="offdel">Unlink and remove the copies from Google</button></div>' : '') +
       (inClaude ? '' : '<details class="gc-help"' + (g.clientId ? '' : ' open') + '><summary>How to get a Client ID (once, about 5 minutes)</summary><ol>' +
@@ -777,6 +782,7 @@
     on('#gc-id', 'change', ev => { g.clientId = ev.target.value.trim(); ED.store.commit(); });
     on('#gc-cal', 'change', ev => { g.calendarId = ev.target.value.trim() || 'primary'; ED.store.commit(); });
     [['#gc-pick', 'pick'], ['#gc-tasks', 'tasks'], ['#gc-untimed', 'untimed'], ['#gc-events', 'events'], ['#gc-holidays', 'holidays'], ['#gc-study', 'study'], ['#gc-offer', 'offer'], ['#gc-auto', 'auto']].forEach(x => on(x[0], 'change', ev => { g[x[1]] = ev.target.checked; ED.store.commit(); if (x[1] === 'pick') { if (g.on) GC.sync(true); ED.settings.refresh(); } }));
+    if (ED.calrem) ED.calrem.bind(b);
     b.addEventListener('click', async ev => {
       const x = ev.target.closest('[data-gc]'); if (!x) return;
       const idf = b.querySelector('#gc-id'); if (idf && idf.value.trim() !== g.clientId) { g.clientId = idf.value.trim(); ED.store.commit(); }
@@ -793,7 +799,7 @@
       else if (k === 'check') GC.check();
       else if (k === 'cals') { try { await GC.calendarsList(); ED.settings.refresh(); } catch (err) { ED.ui.toast(err.cx ? cxExplain(err).text : err.message); } }
       else if (k === 'off') GC.disconnect(false);
-      else if (k === 'offdel') { const ok = await ED.ui.confirm({ title: 'Remove from Google Calendar', message: 'Delete the ' + Object.keys(D().gcal.map).length + ' events this diary put into Google Calendar and unlink? Nothing in the diary is deleted.', ok: 'Remove and unlink', danger: true }); if (ok) GC.disconnect(true); }
+      else if (k === 'offdel') { const ok = await ED.ui.confirm({ title: 'Remove from Google Calendar', message: 'Delete the ' + (Object.keys(D().gcal.map).length + Object.keys(D().gcal.rem || {}).length) + ' events this diary put into Google Calendar and unlink? Nothing in the diary is deleted.', ok: 'Remove and unlink', danger: true }); if (ok) GC.disconnect(true); }
     });
   };
 })();

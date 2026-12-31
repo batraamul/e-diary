@@ -721,6 +721,16 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.41 — Jyotish & Vastu:** *Good dates* also lists the last dates of all open jobs in your Jobs list (except those marked *Not for me* or *Applied*), with the best day to send each form; several dates now stand one below the other.
 
+**1.26.17.42 — Search, Recently deleted, speak an entry:** search now finds entries of every section (birthdays, Govt jobs, wardrobe, bucket list, trips, aartis and the rest) and pages by their name; words may be in any order. *Recently deleted* (Settings → Backup & Sync, or a link in the search window) keeps what you delete for 30 days. The microphone beside *Add Task* takes an entry in Hindi or English: a task, an event, money spent or received. *Add a subject* button in Study → Topics.
+
+**1.26.17.43 — Applications and My Papers:** *Interview & Exams → Applications*: a file for each application with its stage, who has it, the next step (also in the planner) and a checklist (NOC, vigilance, APARs…); your service record once, and from it the bio-data in the government proforma or as a CV, to print or as a Word file. *Study → My Papers*: your manuscripts with journal, stage, days waiting, revision date (also in the planner), the reviewers’ points and the reply letter.
+
+**1.26.17.44 — Review and Family Sheet:** *Planner → Review*: the week in ten minutes (what got done, what is still open, three lines, three aims for the next week) and the year in review with aims for the next year, to print or as a Word file. *Passwords → Family Sheet*: one locked page with people to call, accounts, policies, nominees and where the papers are.
+
+**1.26.17.45 — Reminders when the diary is closed:** medicines, bills and last dates can go to the linked Google Calendar, so that the phone alerts you. Off until you turn it on (notice at the top, or Settings → Google Calendar).
+
+**1.26.17.46 — Lighter Google Drive sync:** each picture and scanned card goes to Google Drive once instead of with every sync. It starts by itself when all your devices have this version. With the diary password on, copies stay whole and sealed.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

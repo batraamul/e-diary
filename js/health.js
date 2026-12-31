@@ -250,7 +250,7 @@
         { k: 'doctor', label: 'Prescribed by', ph: 'optional' },
         { k: 'stock', label: 'How many you have', type: 'number', min: 0, hint: 'Counts down as you tick Taken. When 5 days or less are left, “Buy medicine” goes into the Daily planner and Finance → Bills.' },
         { k: 'perDose', label: 'Used per dose', type: 'number', min: 0, step: 0.5 },
-        { k: 'remind', label: 'Remind me at these times (while the diary is open)', type: 'check' },
+        { k: 'remind', label: 'Remind me at these times', type: 'check' },
         { k: 'notes', label: 'Notes', type: 'textarea', rows: 2, ph: 'Side effects to watch, how to take it…' },
       ],
       check: v => !v.times.length ? 'Add at least one time' : v.end && v.start && v.end < v.start ? '“Until” is before “From”' : '',

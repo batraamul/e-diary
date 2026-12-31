@@ -41,6 +41,9 @@ html = html.replace(/(<script>\n\/\* js\/studylect\.js \*\/)/, (_, x) => '<scrip
 // Jyotish & Vastu: the parts that js/jyotish.js fetches when its page is opened
 html = html.replace(/(<script>\n\/\* js\/jyotish\.js \*\/[\s\S]*?<\/script>)/, (_, x) => x + ['jyotishcalc', 'jyotishtext', 'jyotishpage'].map(n => '\n<script>\n/* js/' + n + '.js */\n' + fs.readFileSync(path.join(root, 'js', n + '.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>').join(''));
 
+// the pages that js/lazy.js fetches when they are opened
+html = html.replace(/(<script>\n\/\* js\/lazy\.js \*\/[\s\S]*?<\/script>)/, (_, x) => x + ['appspage', 'paperspage', 'reviewpage', 'familypage', 'docx'].map(n => '\n<script>\n/* js/' + n + '.js */\n' + fs.readFileSync(path.join(root, 'js', n + '.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>').join(''));
+
 // the pictures of the celebrations travel inside the page
 for (const f of ['fx', 'forces', 'basant', 'drones', 'defence', 'study', 'shiv']) html = html.replace("src: 'icons/" + f + ".webp'", "src: 'data:image/webp;base64," + fs.readFileSync(path.join(root, 'icons', f + '.webp')).toString('base64') + "'");
 

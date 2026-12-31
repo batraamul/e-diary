@@ -22,7 +22,7 @@
   const GD = (ED.gdrive = { token: null, exp: 0, state: 'off', error: '', busy: false, peers: [], needClick: false, lastSync: 0, enableUrl: '' });
   const cfg = () => U.lsGet(CFG, {}) || {};
   const setCfg = patch => { const c = Object.assign(cfg(), patch); U.lsSet(CFG, c); return c; };
-  const SU = () => ED.syncUtil;
+  const SU = () => ED.syncUtil, GP = () => ED.gdpics;
   const dev = () => ED.sync.file.device();          // { id, name } — the name is "This device's name"
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   GD.on = () => !!cfg().on && !ED.env.claude;
@@ -142,7 +142,7 @@
   }
   async function listFiles() {
     const r = await api('GET', API + '/files?q=' + qs("appProperties has { key='ediary' and value='dev' } and trashed = false") + '&fields=' + qs('files(id,name,modifiedTime,version,size,appProperties)') + '&pageSize=100&spaces=drive');
-    return ((r && r.files) || []).map(f => ({ id: f.id, name: f.name, mod: f.modifiedTime, ver: String(f.version || f.modifiedTime || ''), size: +f.size || 0, dev: (f.appProperties || {}).dev || '', devName: (f.appProperties || {}).name || '' }));
+    return ((r && r.files) || []).map(f => ({ id: f.id, name: f.name, mod: f.modifiedTime, ver: String(f.version || f.modifiedTime || ''), size: +f.size || 0, dev: (f.appProperties || {}).dev || '', pv: (f.appProperties || {}).pv || '', sl: (f.appProperties || {}).sl || '', devName: (f.appProperties || {}).name || '' }));
   }
   async function download(id) { return (await api('GET', API + '/files/' + id + '?alt=media', { raw: true })).text(); }
   function multipart(meta, text) {
@@ -165,15 +165,23 @@
   }
 
   /* ---------------- the copies ---------------- */
-  async function payload() {
+  async function payload(light) {
     const d = D();
     // merged: which copy of each other device this copy already contains — the others use it to find what both had
     const o = { app: 'E-Diary', format: 1, kind: 'device-copy', device: dev(), savedAt: new Date().toISOString(), stamp: SU().stamp(d), merged: cfg().mergedFrom || {}, data: d };
     if (ED.lock && ED.lock.on) { o.locked = true; o.data = await ED.lock.seal(d); }
+    else if (light) {   // 1.26.17.46: the pictures first, each one once; the copy names them (js/gdpics.js)
+      const x = await GP().slim(d);
+      const n = await GP().push(x.pics, api, upload, cfg().folder);
+      delete o.data; o.slim = x.data;
+      const t = JSON.stringify(o); let size = 0; x.pics.forEach(j => { size += j.length; });
+      GP().last = { pics: x.pics.size, sent: n, size, text: t.length }; return t;
+    }
     return JSON.stringify(o);
   }
-  async function readCopy(id) {
+  async function readCopy(id, dv) {
     const obj = JSON.parse(await download(id));
+    if (obj && obj.app === 'E-Diary' && obj.slim && !obj.data) obj.data = await GP().fill(obj.slim, [() => D(), () => ED.lock.idbGet('gd-base:' + dv).catch(() => null)], api, download);
     const data = await ED.store.openImport(obj, 'A copy of your diary in Google Drive is locked with a password. Enter it to sync.');
     return { data, device: obj.device || {}, stamp: obj.stamp || SU().stamp(data), merged: obj.merged && typeof obj.merged === 'object' ? obj.merged : {} };
   }
@@ -202,11 +210,16 @@
     // an editor is open (it holds the items it edits): bring the others' changes in a little later; still save ours
     const wait = changed.length > 0 && !canApply();
     GD.deferred = wait;
+    let late = '';
+    // light copies (pictures apart) once every device in use can read them; a locked diary goes whole
+    const older = GP() ? peers.filter(f => f.pv < GP().PV && Date.now() - new Date(f.mod).getTime() < GP().OLD) : [];
+    const light = !!(GP() && GP().can() && !older.length && !(ED.lock && ED.lock.on));
+    GD.older = older.map(f => f.devName || 'another device');
     if (wait) setTimeout(() => GD.sync('deferred'), 4000);
     else if (!c0.joined && peers.length) {
       // first time on this device: start from the newest copy in Drive (it already holds what the others merged)
       const copies = [];
-      for (const f of peers) copies.push({ f, c: await readCopy(f.id) });
+      for (const f of peers) copies.push({ f, c: await readCopy(f.id, f.dev) });
       copies.sort((a, b) => String(b.f.mod).localeCompare(String(a.f.mod)));
       const newest = copies[0], local = D();
       let next = newest.c.data;
@@ -223,7 +236,9 @@
       setCfg({ seen, joined: true, mergedFrom: from });
     } else {
       for (const f of changed) {
-        const peer = await readCopy(f.id);
+        let peer;
+        try { peer = await readCopy(f.id, f.dev); }
+        catch (err) { if (err && err.code === 'pics') { late = err.message; continue; } throw err; }   // the others and this device's own copy still go on
         // what both sides already had: this device's copy that the other one merged last (S) together with the other
         // device's copy that was merged here last (Q) — both were seen on both sides. With that as the base, additions,
         // edits and deletions made on either side since are told apart, whatever order the devices synced in.
@@ -244,11 +259,11 @@
     // this device's copy (never before it has joined: a new device's starter pages must not spread to the others)
     if (!cfg().joined && peers.length) return 'deferred';
     const st = SU().stamp(D());
-    if (!mine || cfg().upStamp !== st || mine.devName !== me.name.slice(0, 60)) {
-      const meta = { name: 'E-Diary — ' + me.name + '.json', mimeType: 'application/json', appProperties: { ediary: 'dev', dev: me.id, name: me.name.slice(0, 60) } };
+    if (!mine || cfg().upStamp !== st || mine.devName !== me.name.slice(0, 60) || (GP() && mine.pv !== GP().PV) || (mine.sl === '1' && !light)) {
+      const meta = { name: 'E-Diary — ' + me.name + '.json', mimeType: 'application/json', appProperties: { ediary: 'dev', dev: me.id, name: me.name.slice(0, 60), pv: GP() ? GP().PV : '0', sl: light ? '1' : '0' } };
       if (!mine) meta.parents = [cfg().folder];
       const snap = U.clone(D());
-      const r = await upload(await payload(), meta, mine && mine.id);
+      const r = await upload(await payload(light), meta, mine && mine.id);
       // keep what was sent, so a later merge can tell what both sides had (the last 12, and any another device still refers to)
       await ED.lock.idbPut('gd-mine:' + st, snap).catch(() => {});
       const c2 = cfg(), list = (c2.mine || []).filter(x => x !== st).concat([st]);
@@ -257,6 +272,11 @@
       setCfg({ upStamp: st, myFile: r.id, mine: list.filter(x => keep.has(String(x))) });
       GD.lastUp = Date.now();
     }
+    if (GP() && GP().can() && !wait && !late && (light || (ED.lock && ED.lock.on)) && Date.now() - (cfg().picClean || 0) > 86400000) {
+      const l = [D()]; for (const f of peers) l.push(await ED.lock.idbGet('gd-base:' + f.dev).catch(() => null));
+      if (l.every(Boolean)) { try { await GP().clean(l, api, !!(ED.lock && ED.lock.on)); setCfg({ picClean: Date.now() }); } catch (err) { if (err && err.code === 401) throw err; } }
+    }
+    if (late) { GD.late = (GD.late || 0) + 1; setTimeout(() => GD.sync('retry'), Math.min(300000, 20000 * GD.late)); } else GD.late = 0;
     GD.peers = peers.map(f => ({ id: f.id, dev: f.dev, name: f.devName || String(f.name).replace(/^E-Diary — |\.json$/g, ''), mod: f.mod, size: f.size }));
     return wait ? 'deferred' : 'ok';
   }
@@ -360,6 +380,9 @@
   }
   GD.paint = paint;
 
+  const mb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1000)) + ' KB';
+  const picLine = () => { const x = GP() && GP().last; if (GD.older && GD.older.length) return '<p class="hint">' + ED.icon('info') + ' Pictures still go with every sync, because an older version of the diary is in use on ' + e(GD.older.join(', ')) + '. Open the diary there and update it, or remove that device if you no longer use it. After that, each picture goes to Google Drive only once.</p>'; return x && x.pics ? '<p class="hint">' + ED.icon('image') + ' ' + U.plural(x.pics, 'picture') + ' (' + mb(x.size) + ') kept once in Google Drive. The last sync sent ' + mb(x.text) + '.</p>' : ''; };
+
   GD.settingsHtml = () => {
     const c = cfg(), on = GD.on(), bl = GD.blocked();
     const head = '<div id="gd-box"><h3 class="set-h">Sync through your Google account (Google Drive) <span class="chip ok-chip">recommended</span></h3>';
@@ -384,7 +407,7 @@
       '<div class="btn-row"><button type="button" class="btn primary" data-gd="sync">' + ED.icon('sync') + (GD.connected() ? 'Sync now' : 'Sign in and sync') + '</button><button type="button" class="btn" data-gd="off">Turn off on this device</button>' +
       (c.folder ? '<a class="btn ghost" href="https://drive.google.com/drive/folders/' + e(c.folder) + '" target="_blank" rel="noopener">' + ED.icon('external') + 'Open the folder</a>' : '') + '</div>' +
       '<div class="set-row"><label class="lbl" for="gd-dev">This device’s name</label><input id="gd-dev" class="field" value="' + e(dev().name) + '" maxlength="40"><p class="hint">Its copy in Google Drive is “E-Diary — ' + e(dev().name) + '.json”.</p></div>' +
-      peers +
+      peers + picLine() +
       '<p class="hint">Google gives browser apps a one-hour pass. To renew it without a click, allow pop-ups for this address (the browser’s address bar → site settings → Pop-ups: Allow). Otherwise your next click in the diary renews it — a Google window opens and closes by itself.</p>' +
       (ED.sync.file.handle ? '<p class="hint">' + ED.icon('info') + ' The diary file “' + e(ED.sync.file.name) + '” is still linked below (the older way). You can unlink it: Google Drive sync replaces it.</p>' : '') + '</div>';
   };

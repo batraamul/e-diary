@@ -259,9 +259,11 @@
     if (v === 'applied') {
       const iv = D().interview && D().interview.list;
       const has = iv && iv.some(y => y.jobId === x.id);
-      if (iv && !has) ED.ui.toast('Marked as applied', { action: 'Track in Interview Prep', timeout: 9000, onAction: () => A['jb-iv']({ dataset: { id: x.id } }) });
+      if (iv && !has) ED.ui.toast('Marked as applied', { action: 'Open an application file', timeout: 9000, onAction: () => A['jb-app']({ dataset: { id: x.id } }) });
     }
   };
+  /* 1.26.17.43: Interview & Exams → Applications (js/appspage.js) */
+  A['jb-app'] = async el => { const x = job(el.dataset.id); if (!x) return; if (!await ED.lazyLoad('apps')) { ED.go.tab('apps'); return; } ED.store.checkpoint('Application'); ED.pages.apps.fromJob(x); ED.store.commit(); ED.go.tab('apps'); };
   A['jb-iv'] = el => {
     const x = job(el.dataset.id); if (!x) return;
     const d = D(); if (!d.interview) return;
@@ -278,6 +280,7 @@
         FX().linkEvent(x, { on: !x.eventId, title: 'Last date: ' + x.post + (x.org ? ' — ' + x.org.split(',')[0] : ''), date: x.lastDate, color: '#d93025', notes: x.link || '' });
         ED.store.commit(); ED.ui.toast(x.eventId ? 'In your calendar on ' + U.fmtDM(x.lastDate) : 'Removed from your calendar');
       } },
+      { label: 'Open an application file', icon: 'mail', onClick: () => A['jb-app']({ dataset: { id: x.id } }) },
       { label: 'Track in Interview Prep', icon: 'users', onClick: () => A['jb-iv']({ dataset: { id: x.id } }) },
       { label: 'My notes…', icon: 'doc', onClick: async () => { const v = await ED.ui.prompt({ title: 'My notes', label: x.post, value: x.mine || '', multiline: true, ok: 'Save' }); if (v == null) return; x.mine = v.trim(); x.updatedAt = Date.now(); ED.store.commit(); } },
       { label: 'Copy the details', icon: 'copy', onClick: async () => ED.ui.toast(await U.copy([x.post, x.org, lvlText(x.level) + ' · ' + (x.mode || ''), x.lastDate ? 'Last date: ' + U.fmtLong(x.lastDate) : '', x.eligibility, x.link].filter(Boolean).join('\n')) ? 'Copied' : 'Could not copy') },

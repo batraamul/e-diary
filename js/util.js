@@ -3,7 +3,7 @@
   'use strict';
   const ED = (window.ED = window.ED || {});
   const U = (ED.util = {});
-  ED.VERSION = '1.26.17.41';
+  ED.VERSION = '1.26.17.46';
 
   /* ---------------- environment ---------------- */
   ED.env = {
@@ -174,7 +174,7 @@
   U.mark = (text, q) => {
     const safe = U.esc(text);
     if (!q) return safe;
-    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + ')', 'ig');
+    const re = new RegExp('(' + String(q).trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('|') + ')', 'ig');
     return safe.replace(re, '<mark>$1</mark>');
   };
 

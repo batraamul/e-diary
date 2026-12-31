@@ -1,6 +1,6 @@
 /* E-Diary — offline support. Serves the app from a local cache and refreshes it in the background.
    Change VERSION whenever you edit the app so installed copies pick up the new files. */
-const VERSION = 'e-diary-1.26.17.41';   // Notes & Life: Jyotish & Vastu (week, month and year; career, good dates, pooja, Vastu)
+const VERSION = 'e-diary-1.26.17.46';   // Applications, My Papers, Review, Family Sheet, phone reminders, search in every section, lighter sync
 const ASSETS = [
   './',
   './index.html',
@@ -65,6 +65,8 @@ const ASSETS = [
   './js/search.js',
   './js/sync.js',
   './js/gcal.js',
+  './js/calrem.js',
+  './js/gdpics.js',
   './js/gdrive.js',
   './js/reminders.js',
   './js/holidays.js',
@@ -75,6 +77,14 @@ const ASSETS = [
   './js/panchang.js',
   './js/kundli.js',
   './js/jyotish.js',
+  './js/trash.js',
+  './js/speak.js',
+  './js/lazy.js',
+  './js/appspage.js',
+  './js/paperspage.js',
+  './js/reviewpage.js',
+  './js/familypage.js',
+  './js/docx.js',
   './js/jyotishcalc.js',
   './js/jyotishtext.js',
   './js/jyotishpage.js',

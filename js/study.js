@@ -1945,6 +1945,11 @@
   A['study-src'] = el => ST.editSource(el.dataset.id || null, { kind: el.dataset.kind, trackId: el.dataset.track });
   A['study-item'] = el => ST.editItem(el.dataset.id || null, { kind: el.dataset.kind });
   A['study-cat'] = el => ST.editCat(el.dataset.id || null);
+  A['study-subj-add'] = async () => {   // 1.26.17.42
+    const p = ST.plan(); if (!p) return; const v = await ED.ui.prompt({ title: 'New subject', label: 'Subject', ok: 'Add subject', hint: 'It appears here with its own topics, and in the subject list when you add a session. Its days and times can be set later in Plan → Edit the plan.' }); const n = (v || '').trim(); if (!n) return;
+    if (p.tracks.some(t => t.name.trim().toLowerCase() === n.toLowerCase())) { ED.ui.toast('“' + n + '” is already in the list'); return; }
+    ED.store.checkpoint('New subject'); const tr = ST.addTrack(n); ED.store.commit(); ED.ui.undoToast('Subject added: ' + n); setTimeout(() => { const d = document.querySelector('.st-tp[data-id="' + CSS.escape(tr.id) + '"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } }, 60);
+  };
   A['study-topic-add'] = el => ST.addTopic(el.dataset.track, el.dataset.parent || null, el.dataset.pid || null);
   A['study-topic-ren'] = el => ST.renameTopic(el.dataset.track, el.dataset.name);
   A['study-topic-stat'] = el => {

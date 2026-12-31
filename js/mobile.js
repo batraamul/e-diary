@@ -52,7 +52,7 @@
       body: '<div class="m-secs">' + secs + '</div><div class="m-tools">' +
         tool('search', 'search', 'Search') + tool('look', 'palette', 'Diary look') + tool('theme', S.theme === 'dark' ? 'moon' : S.theme === 'light' ? 'sun' : 'auto', 'Light / dark: ' + (S.theme === 'dark' ? 'Dark' : S.theme === 'light' ? 'Light' : 'Auto')) +
         tool('data', 'cloud', 'Backup & Sync') + tool('settings', 'gear', 'Settings') + tool('done', S.showCompleted ? 'eyeOff' : 'eye', S.showCompleted ? 'Hide completed' : 'Show completed') +
-        tool('ach', 'trophy', 'Achievements') + (ED.installPrompt ? tool('install', 'install', 'Install as an app') : '') + tool('help', 'help', 'Help') +
+        tool('ach', 'trophy', 'Achievements') + tool('speak', 'mic', 'Speak an entry') + tool('trash', 'trash', 'Recently deleted') + (ED.installPrompt ? tool('install', 'install', 'Install as an app') : '') + tool('help', 'help', 'Help') +
         tool('computer', 'grid', 'Computer layout') + tool('close', 'closeBook', 'Close the diary') + '</div>',
       onMount(el, m) {
         el.addEventListener('click', async ev => {
@@ -67,6 +67,8 @@
           else if (k === 'settings') ED.settings.open('general');
           else if (k === 'done') A['toggle-completed']();
           else if (k === 'ach' && A['goto-achievements']) A['goto-achievements']();
+          else if (k === 'speak') ED.speak.open();
+          else if (k === 'trash') ED.trash.open();
           else if (k === 'help') ED.settings.open('help');
           else if (k === 'close' && A['close-diary']) A['close-diary']();
           else if (k === 'install') MB.install();

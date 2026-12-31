@@ -431,7 +431,7 @@
     if (!show) { if (lay) lay.remove(); return; }
     const k = viewId === 'daily' || U.isKey(ED.state.date) ? ED.state.date : U.today();
     const fx = WM.fixOf(k), key = k + '|' + (viewId === 'daily') + '|' + WM.mode() + '|' + ((ED.store.data.luck && ED.store.data.luck.pics || []).length) + '|' + (fx ? fx.v : '');
-    if (!WM.ready(k.slice(0, 4))) { WM.later(k.slice(0, 4), () => { WM.paint(ED.state.tab); const w = document.querySelector('.wm-strip-wait'); if (w) w.outerHTML = WM.stripHtml(w.dataset.date); }); return; }
+    if (!WM.ready(k.slice(0, 4))) { WM.later(k.slice(0, 4), () => { WM.paint(ED.state.tab); const w = document.querySelector('.wm-strip-wait[data-date]'); if (w) w.outerHTML = WM.stripHtml(w.dataset.date); }); return; }
     if (!lay) { lay = document.createElement('div'); lay.className = 'pg-wm'; pg.insertBefore(lay, pg.firstChild); }
     if (lay.dataset.key === key) return;
     lay.dataset.key = key; lay.innerHTML = WM.html(k, viewId === 'daily');

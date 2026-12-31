@@ -29,12 +29,12 @@
   const calColor = id => { const i = MD().cals.indexOf(id); const inf = MD().calInfo[id]; return (inf && inf.color) || PALETTE[(i < 0 ? 0 : i) % PALETTE.length]; };
   const calName = id => { const inf = MD().calInfo[id]; return (inf && inf.name) || (id === 'primary' ? 'My calendar' : id); };
   /* Google ids of the diary's own copies: events are shown from the diary instead; tasks stay (labelled) */
-  const mineIds = () => { const map = (D().gcal && D().gcal.map) || {}, ev = new Set(), other = new Map(); Object.keys(map).forEach(k => { const m = map[k]; if (!m || !m.id) return; if (k[0] === 'e') ev.add(m.id); else other.set(m.id, k[0] === 't' ? 'task' : 'study'); }); return { ev, other }; };
+  const mineIds = () => { const map = (D().gcal && D().gcal.map) || {}, ev = new Set(), other = new Map(); Object.keys(map).forEach(k => { const m = map[k]; if (!m || !m.id) return; if (k[0] === 'e') ev.add(m.id); else other.set(m.id, k[0] === 't' ? 'task' : 'study'); }); Object.values((D().gcal && D().gcal.rem) || {}).forEach(m => { if (m && m.id) ev.add(m.id); }); return { ev, other }; };
   MT.google = () => {
     const c = st().cache; if (!c || !c.events) return [];
     const show = new Set(MD().cals), mine = mineIds();
     const base = x => x.rid || String(x.gid || '').replace(/_\d{8}(T\d{6}Z?)?$/, '');   // one repeat of an event → the event
-    return c.events.filter(x => show.has(x.cal) && !mine.ev.has(x.gid) && !mine.ev.has(base(x))).map(x => Object.assign({}, x, { from: mine.other.get(x.gid) || mine.other.get(base(x)) || '' }));
+    return c.events.filter(x => show.has(x.cal) && !(ED.calrem && ED.calrem.isMine(x)) && !mine.ev.has(x.gid) && !mine.ev.has(base(x))).map(x => Object.assign({}, x, { from: mine.other.get(x.gid) || mine.other.get(base(x)) || '' }));
   };
   /* everything on one day, in time order */
   MT.day = k => {

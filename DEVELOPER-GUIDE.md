@@ -804,6 +804,13 @@ There is no automated test runner in the package; test by hand in the browser:
 
 **1.26.17.41 (sw e-diary-1.26.17.41):** `jyotishpage.js` `diaryDates()` takes every job with `status` other than `no` and `applied`.
 
+**1.26.17.42–46 (sw e-diary-1.26.17.46, released together):**
+- `js/search.js` `KINDS()` = one line per searchable list `[icon, kind, items, title(x), [fields], sub(x), go(x)]`: add a line for every new section. `js/trash.js` (`ED.trash`): `store.commit()` without `opts.reason` compares with the state before and keeps deleted items in `data.trash.list` for 30 days (item as JSON text, so an id is never found twice). `js/speak.js` (`ED.speak.read(text)` = parser, no microphone needed in tests).
+- `js/lazy.js`: pages fetched when first opened (`appspage`, `paperspage`, `reviewpage`, `familypage`; each sets `ED.pages.<id> = { left, right, mount, open }`), `ED.lazyOpen(id, item)`, `ED.printDoc`, `ED.wordDoc` (real .docx by `js/docx.js`: HTML → WordprocessingML + stored zip). `tools/build.mjs` puts all of them into the single file.
+- Data: `apps { list, posts, macp, quals, trains, awards, rec }`, `papers { list }`, `review { weeks, years }`, `trash { list }` (js/sync.js `nested`). Family Sheet = vault items `kind: 'fam'`, encrypted like letters; `V.lock` re-renders `family` too.
+- `js/calrem.js` (`ED.calrem.want()` → Map key → Google event; keys `m:day@time`, `b:kind:id:day`, `l:kind:id:day`), settings `settings.gcal.rem`, ids in `data.gcal.rem` (never in `gcal.map`, which older versions clean). `GC.plan()` = both; `GC.toDo()` = what the “Reconnect” notice counts (the rolling medicines are left out while 7 days are in Google). `mineIds` in js/meetings.js hides these events in the diary.
+- `js/gdpics.js` + `js/gdrive.js`: device copy with `slim` instead of `data` (strings over 20,000 characters → `ediary-pic:<sha-256>`), pictures as files `appProperties { ediary: 'pic', h }`. Only when all peers active in the last 60 days have `pv ≥ 1` and the lock is off; otherwise whole copies (and at once, if this device's copy was light). A missing picture throws `code: 'pics'`: that peer is skipped and tried again, never merged. Daily clean-up (older than 2 days, not named by this device or any `gd-base`). Merging itself is unchanged: `readCopy` always returns a complete diary.
+
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 
 **1.25 (sw `e-diary-1.25-r8`):** FD `comp` adds `'p'` (payout: `fdAt` = principal); `'s'` = simple interest paid at maturity; GS scss / pomis → `'p'`.

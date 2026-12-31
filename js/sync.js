@@ -105,7 +105,7 @@
     out.wardrobe = nested('wardrobe', ['items', 'wish'], { plan: 1 }) || undefined;
     if (local.siteCats || remote.siteCats) out.siteCats = mergeList(base.siteCats, local.siteCats, remote.siteCats);
     const vl = nested('vault', ['items']); out.vault = vl && vl.salt ? vl : vl === null ? null : (local.vault || remote.vault || null);   // null: erased or deleted on one side
-    out.gcal = nested('gcal', []) || { map: {} };
+    out.gcal = nested('gcal', [], { rem: 1 }) || { map: {} };
     out.habits = nested('habits', ['list'], { log: 2 }) || { list: [], log: {} };
     out.interview = nested('interview', ['list', 'qs', 'docs', 'mocks'], { log: 1 }) || undefined;
     out.health = nested('health', ['meds', 'treats', 'visits', 'vitals', 'reports', 'cards'], { taken: 2, dueOff: 1 }) || undefined;
@@ -132,6 +132,10 @@
     out.dreams = nested('dreams', ['list']) || undefined;
     out.birthdays = nested('birthdays', ['list']) || undefined;   // 1.26.15
     out.leaves = nested('leaves', ['list']) || undefined;         // 1.26.17.6
+    out.apps = nested('apps', ['list', 'posts', 'macp', 'quals', 'trains', 'awards'], { rec: 1 }) || undefined;   // 1.26.17.43
+    out.papers = nested('papers', ['list']) || undefined;
+    out.review = nested('review', [], { weeks: 1, years: 1 }) || undefined;   // 1.26.17.44
+    out.trash = nested('trash', ['list']) || undefined;           // 1.26.17.42: Recently deleted
     // 1.24: the long-term study roadmap; letter service settings (letters themselves are inside the encrypted vault)
     out.roadmap = nested('roadmap', ['subjects']) || undefined;
     out.luck = nested('luck', ['pics'], { drive: 1, fix: 1 }) || undefined;

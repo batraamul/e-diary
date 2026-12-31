@@ -41,6 +41,7 @@
         '<form class="addtask" data-form="quick-add">' +
         '<input class="addtask-in" id="quick-add" type="text" placeholder="Add Task" autocomplete="off" aria-label="Add a task. Start with A1, B2 or C3 to set its priority; end with @9:30 to set a time.">' +
         '<button type="button" class="add-btn" data-act="task-new" aria-label="New task with details" title="New task with details">' + ED.icon('plus') + '</button>' +
+        (ED.speak ? '<button type="button" class="add-btn add-mic" data-act="speak" aria-label="Speak an entry in Hindi or English" title="Speak an entry in Hindi or English">' + ED.icon('mic') + '</button>' : '') +
         '</form>' +
         '<div class="dl-tasks scroll" data-keep-scroll="daily-tasks">' +
         (groups || studyG || habitG ? groups + studyG + habitG : '<div class="empty">' + ED.icon('checkSq') + '<div><b>Nothing planned for ' + (diff === 0 ? 'today' : 'this day') + '.</b><br>Type a task above. Start with A1 for the day’s most important task — your frog.</div></div>') +

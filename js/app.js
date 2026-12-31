@@ -13,6 +13,7 @@
     { id: 'weekly', label: 'Weekly Tasks', title: 'Weekly Tasks: plan the week, then schedule each task to a day' },
     { id: 'monthly', label: 'Month\u00adly Tasks' },
     { id: 'yearly', label: 'Yearly Tasks', title: 'Yearly Tasks: plan the year, then schedule each task to a month' },
+    { id: 'review', label: 'Review', title: 'Weekly review and the year in review' },
     { id: 'matrix', label: 'Eisenhower Matrix', title: 'Your tasks sorted by urgent and important' },
     { id: 'bucket', label: 'Bucket List', title: 'Bucket list: things to do, see, learn and achieve' },
     { id: 'roles', label: 'Roles' },
@@ -29,9 +30,11 @@
     { id: 'studyYear', label: 'Study Year', title: 'Study planner · Yearly' },
     { id: 'studyMonth', label: 'Study Month', title: 'Study planner · Monthly' },
     { id: 'studyWeek', label: 'Study Week & Day', title: 'Study planner · Weekly & Daily' },
+    { id: 'papers', label: 'My Papers', title: 'My papers: your own manuscripts, journals, revision dates and replies to reviewers' },
     { id: 'studyRoad', label: 'Roadmap', title: 'Study roadmap: long-term subjects and topics to cover' },
     { id: 'projects', label: 'Projects', title: 'Projects: work plan, milestones, procurement, tools and research links' },
     { id: 'mindmap', label: 'Mind Maps', title: 'Mind maps to plan projects and topics' },
+    { id: 'apps', label: 'Applications', title: 'Job applications: stage, next step and papers, with your service record and bio-data' },
     { id: 'jobs', label: 'Govt Jobs', title: 'Government of India openings at Level 13A / 14' },
     { id: 'finance', label: 'Fi\u00adnance', title: 'Money records, budget and bills' },
     { id: 'renewals', label: 'Insurance & Subscriptions', title: 'Insurance and subscriptions: renewal dates, prices, reminders' },
@@ -43,19 +46,20 @@
     { id: 'events', label: 'Events & Meet\u00adings', title: 'Events, meetings and planning — with your Google Calendar' },
     { id: 'vault', label: 'Pass\u00adwords', title: 'Passwords and important websites' },
     { id: 'cards', label: 'Cards & Certificates', title: 'Identity and family cards, certificates and achievements — kept locked' },
+    { id: 'family', label: 'Family Sheet', title: 'Family sheet: policies, accounts, nominees, contacts and where the papers are — kept locked' },
     { id: 'letters', label: 'Letters', title: 'Letters to God and forefathers, and to family — kept locked' },
   ];
   ED.SECTIONS = SECTIONS;
   /* the side tabs: related pages share one tab; its pages are chosen in the bar at the top */
   const ALLG = [
-    { id: 'planner', label: 'Planner', title: 'Daily & monthly tasks, events and meetings', views: ['daily', 'weekly', 'monthly', 'yearly', 'events', 'matrix', 'bucket'], names: ['Daily', 'Weekly', 'Monthly', 'Yearly', 'Events', 'Eisenhower', 'Bucket List'] },
+    { id: 'planner', label: 'Planner', title: 'Daily & monthly tasks, events and meetings', views: ['daily', 'weekly', 'monthly', 'yearly', 'events', 'review', 'matrix', 'bucket'], names: ['Daily', 'Weekly', 'Monthly', 'Yearly', 'Events', 'Review', 'Eisenhower', 'Bucket List'] },
     { id: 'purpose', label: 'Purpose', title: 'Roles, goals, mission, dreams, manifestation and your ideal day', views: ['roles', 'goals', 'mission', 'dreams', 'manifest', 'idealday'], names: ['Roles', 'Goals', 'Mission', 'Dreams', 'Manifest', 'Ideal Day'] },
     { id: 'life', label: 'Notes & Life', title: 'Notes & Life Planner: notes, progress, travel, grocery, meals, wardrobe, watch list, welfare, pooja, jyotish', views: ['career', 'welfare', 'pooja', 'jyotish'], names: ['Notes & Life', 'Welfare & Help', 'Pooja & Vrat', 'Jyotish & Vastu'] },
-    { id: 'study', label: 'Study', title: 'Study planner', views: ['studyYear', 'studyMonth', 'studyWeek', 'studyRoad'], names: ['Year', 'Month', 'Week & Day', 'Roadmap'] },
+    { id: 'study', label: 'Study', title: 'Study planner', views: ['studyYear', 'studyMonth', 'studyWeek', 'studyRoad', 'papers'], names: ['Year', 'Month', 'Week & Day', 'Roadmap', 'My Papers'] },
     { id: 'money', label: 'Fi\u00adnance', title: 'Money records and the financial plan', views: ['finance', 'renewals', 'meters', 'finplan'], names: ['Money', 'Insurance & Subscriptions', 'Meters & Usage', 'Financial Plan'] },
-    { id: 'interview', label: 'Inter\u00adview & Exams', title: 'Interviews, exams, projects, mind maps and Govt jobs', views: ['interview', 'exam', 'projects', 'mindmap', 'jobs'], names: ['Interviews', 'Exam Preparation', 'Projects', 'Mind Maps', 'Govt Jobs'] },
+    { id: 'interview', label: 'Inter\u00adview & Exams', title: 'Interviews, exams, projects, mind maps and Govt jobs', views: ['interview', 'exam', 'projects', 'mindmap', 'jobs', 'apps'], names: ['Interviews', 'Exam Preparation', 'Projects', 'Mind Maps', 'Govt Jobs', 'Applications'] },
     { id: 'health', label: 'Health', title: 'Health, medicine, treatment and exercise', views: ['health', 'exercise'], names: ['Health', 'Exercise'] },
-    { id: 'vault', label: 'Pass\u00adwords', title: 'Passwords, important websites, cards, certificates and letters', views: ['vault', 'cards', 'letters'], names: ['Passwords', 'Cards & Certificates', 'Letters'] },
+    { id: 'vault', label: 'Pass\u00adwords', title: 'Passwords, important websites, cards, certificates and letters', views: ['vault', 'cards', 'family', 'letters'], names: ['Passwords', 'Cards & Certificates', 'Family Sheet', 'Letters'] },
   ];
   ED.ALLGROUPS = ALLG;
   /* 1.22: pages hidden in Settings → Pages & parts are left out of the tabs (their data stays). The Daily page always shows. */
@@ -162,7 +166,7 @@
       else if (st.adapter && st.adapter.name === 'memory') out.push('<div class="notice err">' + ED.icon('wifiOff') + '<span class="grow">This browser is blocking storage, so changes are not saved. Use Chrome, Edge or Safari normally (not a private window), or export a backup before you close.</span><button type="button" class="btn small" data-act="export">Export backup</button></div>');
       if (ED.sync && ED.sync.notice) { const n = ED.sync.notice(); if (n) out.push(n); }
       if (ED.gdrive) { const n = ED.gdrive.notice(); if (n) out.push(n); }
-      if (ED.gcal) { const n = ED.gcal.notice(); if (n) out.push(n); }
+      if (ED.gcal) { const n = ED.gcal.notice() || (ED.calrem ? ED.calrem.notice() : ''); if (n) out.push(n); }
       if (S().sampleBanner && ED.sample.hasDemo(D())) out.push('<div class="notice info">' + ED.icon('sparkle') + '<span class="grow"><b>These are example entries</b> so you can see how the diary works. Clear them when you are ready to start your own.</span>' +
         '<button type="button" class="btn small" data-act="demo-clear">Clear examples</button><button type="button" class="btn small ghost" data-act="demo-keep">Keep for now</button></div>');
       return out.join('');

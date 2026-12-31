@@ -292,7 +292,9 @@
       opts = opts || {};
       this.version++;
       if (!opts.keepStamp) this.data.meta.updatedAt = Date.now();
-      if (this.prevIds) this.markGone();   // a deletion is marked at once, before any sync can merge
+      const was = this.prevIds;
+      if (was) this.markGone();   // a deletion is marked at once, before any sync can merge
+      if (was && ED.trash && !opts.reason) ED.trash.note(was);   // 1.26.17.42: what you deleted yourself can be brought back for 30 days (js/trash.js)
       this.dirty = true;
       this.scheduleSave();
       if (!opts.silent) this.emit('change', opts);
@@ -380,7 +382,7 @@
     /* ---------- undo (one level per destructive action, up to 5) ---------- */
     checkpoint(label) {
       try {
-        this.undoStack.push({ label, json: JSON.stringify(this.data) });
+        this.undoStack.push({ label, json: JSON.stringify(this.data), at: Date.now() });
         if (this.undoStack.length > 5) this.undoStack.shift();
       } catch (e) { /* ignore */ }
     },
@@ -401,7 +403,7 @@
       const live = this.data && this.data.gcal;
       this.data = this.migrate(U.clone(raw));
       this.prevIds = new Set([...(this.prevIds || []), ...allIds(this.data)]);   // items that came in count as known (a later deletion is marked)
-      if (live && reason !== 'remote' && live.map && Object.keys(live.map).length) this.data.gcal = live;
+      if (live && reason !== 'remote' && ((live.map && Object.keys(live.map).length) || (live.rem && Object.keys(live.rem).length))) this.data.gcal = live;
       if (!opts.keepStamp) this.data.meta.updatedAt = Date.now();
       this.commit({ reason: reason || 'replace', keepStamp: !!opts.keepStamp });
       this.flushNow();
@@ -481,6 +483,7 @@
     parseImport(obj) {
       if (obj && obj.app === 'E-Diary' && obj.data) return obj.data;
       if (obj && obj.tasks && obj.settings) return obj; // raw diary
+      if (obj && obj.app === 'E-Diary' && obj.slim) throw new Error('This is a sync copy without its pictures. To get the diary back, turn on Google Drive sync in Settings, Backup & Sync; or use a backup file.');
       throw new Error('This file is not an E-Diary backup.');
     },
     sizeBytes() { try { return new Blob([JSON.stringify(this.data)]).size; } catch (e) { return 0; } },
