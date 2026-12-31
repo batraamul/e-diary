@@ -731,6 +731,8 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 
 **1.26.17.46 — Lighter Google Drive sync:** each picture and scanned card goes to Google Drive once instead of with every sync. It starts by itself when all your devices have this version. With the diary password on, copies stay whole and sealed.
 
+**1.26.17.47 — Every day of the plan:** a study plan of up to 10 weeks shows as a small calendar with dates; longer plans keep small squares and are no longer stretched. Repaired: choosing a day or month in Planner → Events, progress bars on many pages, and long plan names under the *Plan* button (Events and the bars had been wrong since 1.26.17.39). When the hours left cannot be studied in the days left, Study insights says so instead of asking for them.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

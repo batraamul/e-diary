@@ -144,7 +144,7 @@
         const sm = ST.studied(k), pm = ST.planned(k);
         hd.push({ k, v: pm ? sm / pm : sm ? 1 : null, future: k > today && !sm, tip: pm ? h1(sm) + ' h studied of ' + h1(pm) + ' h planned' : sm ? h1(sm) + ' h studied (nothing planned)' : 'No study planned' });
       }
-      const heat = CH.heat({ title: 'Every day of the plan', days: hd, weekStart: 1, act: 'study-day', go: 'studyWeek', sub: 'Darker = more of that day’s planned hours studied. Click a day to open it.' });
+      const heat = CH.heat({ title: 'Every day of the plan', days: hd, weekStart: 1, act: 'study-day', go: 'studyWeek', sub: 'Stronger colour = more of that day’s planned hours studied. Click a day to open it.' });
       return '<div class="study st-year">' +
         '<div class="pg-head st-head"><div class="st-titles"><h2 class="pg-title">' + e(p.title) + '</h2><p class="hint st-sub">' + e(p.subtitle || '') + '</p></div>' + menuBtn + '</div>' +
         '<div class="st-scroll scroll" data-keep-scroll="st-year">' + compass('year') + tiles + burn + daily + weekly + heat + '</div></div>';

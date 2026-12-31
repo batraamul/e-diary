@@ -5,7 +5,7 @@
 .st-scroll { flex: 1; min-height: 0; padding-right: 4px; padding-bottom: 14px; }
 .st-head { align-items: flex-start; margin-bottom: 6px; }
 .st-titles { min-width: 0; flex: 1; }
-.st-titles .pg-title { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.15; }
+.st-titles .pg-title { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.15; overflow-wrap: anywhere; }
 .st-sub { margin: 2px 0 10px; font-size: 13px; }
 .st-nav { display: flex; align-items: center; gap: 4px; }
 .st-nav .pg-title { font-size: clamp(22px, 2.1vw, 30px); }

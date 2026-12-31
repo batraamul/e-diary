@@ -194,7 +194,8 @@
     return figure(Object.assign({}, o, { cls: 'meters' + (o.cls ? ' ' + o.cls : '') }), '<div class="mt">' + body + '</div>');
   };
 
-  /* ---------- calendar heatmap: one square per day, weeks as columns ---------- */
+  /* ---------- calendar heatmap: one square per day. Up to 10 weeks: a small calendar, a week in each row, with the dates.
+     Longer: weeks as columns at the size they are drawn in, never stretched to the width of the page ---------- */
   CH.heat = o => {
     const days = o.days; // [{k, v: 0..1 | null (no plan), tip}]
     if (!days.length) return '';
@@ -203,25 +204,36 @@
     const byK = new Map(days.map(d => [d.k, d]));
     const last = days[days.length - 1].k;
     const cols = Math.floor(U.diffDays(first, last) / 7) + 1;
+    const level = d => d.v == null ? 'none' : d.future ? 'future' : d.v <= 0 ? 0 : d.v < 0.34 ? 1 : d.v < 0.67 ? 2 : d.v < 1 ? 3 : 4;
+    const key = '<span class="legend hm-key">Less <i class="hm-sw hm-0"></i><i class="hm-sw hm-1"></i><i class="hm-sw hm-2"></i><i class="hm-sw hm-3"></i><i class="hm-sw hm-4"></i> More</span>', fig = body => figure(Object.assign({}, o, { legend: key, cls: 'heat' }), body);
+    if (cols <= 10) {
+      let h = '<span></span>', mon = ''; for (let r = 0; r < 7; r++) h += '<span class="hcal-h">' + U.DAY3[(ws + r) % 7] + '</span>';
+      for (let c = 0; c < cols; c++) {
+        const wk = U.addDays(first, c * 7), in1 = [0, 1, 2, 3, 4, 5, 6].map(r => U.addDays(wk, r)).filter(k => byK.has(k)), m = in1.length ? in1.find(k => k.slice(8) === '01') || in1[0] : wk, lab = m.slice(0, 7) !== mon ? U.MON[+m.slice(5, 7) - 1] : ''; mon = m.slice(0, 7);
+        h += '<span class="hcal-m">' + lab + '</span>';
+        for (let r = 0; r < 7; r++) { const k = U.addDays(wk, r), d = byK.get(k); h += d ? '<button type="button" class="hcal-d hcal-' + level(d) + (k === U.today() ? ' today' : '') + '" data-tip="' + e(d.tip || '') + '" data-tipl="' + e(U.fmtLong(k)) + '" aria-label="' + e(U.fmtLong(k) + ': ' + (d.tip || '')) + '"' + (o.act ? ' data-act="' + o.act + '" data-date="' + k + '"' + (o.go ? ' data-go="' + o.go + '"' : '') : '') + '>' + +k.slice(8) + '</button>' : '<span></span>'; }
+      }
+      return fig('<div class="hcal" role="group" aria-label="' + e(o.title) + '">' + h + '</div>');
+    }
     const C = 13, G = 3, L = 30, T = 16;
-    const W = L + cols * (C + G), H = T + 7 * (C + G);
-    let g = '';
+    const W = L + cols * (C + G) + 10, H = T + 7 * (C + G);
+    let g = '', next = 0;
+    for (let c = 1; c < 3 && !next; c++) for (let r = 0; r < 7; r++) { const k = U.addDays(first, c * 7 + r); if (k.slice(8) === '01' && k <= last) next = c; }   // a new month within two columns: its name would lie over the first one
     for (let c = 0; c < cols; c++) {
       const wk = U.addDays(first, c * 7);
       let lab = c === 0 ? days[0].k : null;
       for (let r = 0; r < 7; r++) { const k = U.addDays(wk, r); if (k.slice(8) === '01' && k >= days[0].k && k <= last) lab = k; }
-      if (lab && !(c === 1 && days[0].k.slice(8) > '24')) g += '<text class="xl" x="' + (L + c * (C + G)) + '" y="' + (T - 5) + '">' + U.MON[+lab.slice(5, 7) - 1] + '</text>';
+      if (lab && !(c === 0 && next && lab === days[0].k)) g += '<text class="xl" x="' + (L + c * (C + G)) + '" y="' + (T - 5) + '">' + U.MON[+lab.slice(5, 7) - 1] + '</text>';
       for (let r = 0; r < 7; r++) {
         const k = U.addDays(wk, r);
         const d = byK.get(k);
         if (!d) continue;
-        const lvl = d.v == null ? 'none' : d.future ? 'future' : d.v <= 0 ? 0 : d.v < 0.34 ? 1 : d.v < 0.67 ? 2 : d.v < 1 ? 3 : 4;
+        const lvl = level(d);
         g += '<rect class="hm hm-' + lvl + (d.k === U.today() ? ' today' : '') + '" x="' + (L + c * (C + G)) + '" y="' + (T + r * (C + G)) + '" width="' + C + '" height="' + C + '" rx="3" tabindex="-1" data-tip="' + e(d.tip || '') + '" data-tipl="' + e(U.fmtLong(k)) + '"' + (o.act ? ' data-act="' + o.act + '" data-date="' + k + '"' + (o.go ? ' data-go="' + o.go + '"' : '') : '') + '/>';
       }
     }
     for (let r = 0; r < 7; r += 2) g += '<text class="tick" x="' + (L - 6) + '" y="' + (T + r * (C + G) + 10) + '" text-anchor="end">' + U.DAY3[(ws + r) % 7].slice(0, 2) + '</text>';
-    const key = '<span class="legend hm-key">Less <i class="hm-sw hm-0"></i><i class="hm-sw hm-1"></i><i class="hm-sw hm-2"></i><i class="hm-sw hm-3"></i><i class="hm-sw hm-4"></i> More</span>';
-    return figure(Object.assign({}, o, { legend: key, cls: 'heat' }), '<div class="hm-scroll"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" class="wk-chart hm-chart" role="img" aria-label="' + e(o.title) + '">' + g + '</svg></div>');
+    return fig('<div class="hm-scroll"><svg viewBox="0 0 ' + W + ' ' + H + '" class="wk-chart hm-chart" style="max-width:' + Math.round(W * 1.35) + 'px;min-width:' + Math.round(W * 0.7) + 'px" role="img" aria-label="' + e(o.title) + '">' + g + '</svg></div>');
   };
 
   /* ---------- tooltips for every chart inside root ---------- */

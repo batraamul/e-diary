@@ -86,14 +86,16 @@
     // finish date at the recent pace
     const pace14 = ST.studiedBetween(U.addDays(today, -13), today) / 14;   // minutes a day
     const left = Math.max(0, all.min - all.covMin), daysLeft = Math.max(0, U.diffDays(today, sp.b));
+    /* hours a day that nobody can study are not advice: then say what a possible pace gives */
+    const onTime2 = () => { const need = left / Math.max(1, daysLeft); if (need <= 480) return 'To finish by <b>' + e(U.fmtLong(sp.b)) + '</b>: about <b>' + h1(need) + ' h a day</b>.'; return 'The <b>' + h1(left) + ' h</b> left do not fit before <b>' + e(U.fmtLong(sp.b)) + '</b>. At 3 h a day you finish around <b>' + e(U.fmtLong(U.addDays(today, Math.ceil(left / 180)))) + '</b>. <button type="button" class="link-btn" data-act="sa-open">Adjust the plan</button>'; };
     let fc;
     if (!left) fc = '<p class="sp-fc-t">🎉 Every session in the plan is covered.</p>';
-    else if (!pace14) fc = '<p class="sp-fc-t">No study in the last 14 days, so there is no pace to go by yet. To finish by <b>' + e(U.fmtLong(sp.b)) + '</b>: about <b>' + h1(left / Math.max(1, daysLeft)) + ' h a day</b>.</p>';
+    else if (!pace14) fc = '<p class="sp-fc-t">No study in the last 14 days, so there is no pace to go by yet. ' + onTime2() + '</p>';
     else {
       const need = Math.ceil(left / pace14), fin = U.addDays(today, need), late = U.diffDays(sp.b, fin);
       const span = Math.max(U.diffDays(sp.a, sp.b), U.diffDays(sp.a, fin), 1), x = k => Math.max(0, Math.min(100, U.diffDays(sp.a, k) / span * 100)).toFixed(1) + '%';
       fc = '<p class="sp-fc-t">At your last-14-day pace (<b>' + (pace14 < 60 ? Math.max(1, Math.round(pace14)) + ' min' : h1(pace14) + ' h') + ' a day</b>) the <b>' + h1(left) + ' h</b> left take about <b>' + U.plural(need, 'day') + '</b>: you finish around <b>' + e(U.fmtLong(fin)) + '</b> — ' +
-        (late > 0 ? '<span class="fin-bad">' + U.plural(late, 'day') + ' after the plan ends</span>. To finish on time: <b>' + h1(left / Math.max(1, daysLeft)) + ' h a day</b>.' : late < 0 ? '<span class="ok-text">' + U.plural(-late, 'day') + ' early</span>.' : 'right on time.') + '</p>' +
+        (late > 0 ? '<span class="fin-bad">' + U.plural(late, 'day') + ' after the plan ends</span>. ' + onTime2() : late < 0 ? '<span class="ok-text">' + U.plural(-late, 'day') + ' early</span>.' : 'right on time.') + '</p>' +
         line([['a', sp.a, 'Start', sp.a], ['t', today, 'Today', null], ['b', sp.b, 'Plan ends', sp.b], ['f' + (late > 0 ? ' bad' : ' good'), fin, 'At this pace', fin]], x);
     }
     const fcHtml = '<figure class="chart sp-fc"><figcaption><span class="gh">When you will finish</span></figcaption>' + fc + '</figure>';
