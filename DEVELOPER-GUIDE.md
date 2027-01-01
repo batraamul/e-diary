@@ -825,6 +825,7 @@ There is no automated test runner in the package; test by hand in the browser:
   - *Calendars:* `CP.bundle(l)` joins many study sessions at one time, `CP.layout(items, max)`; on a phone `.cp-heads/.cp-allday/.cp-grid/.cp-lists` scroll sideways together (`CP.afterRender`). `ED.studyEdit.clashNote(k)`.
   - *Fields:* `ED.ui.need(el, msg)` marks a field that has to be filled in. `app.render()` scrolls the window to the top when the view changes (phones). Print rules in css/binder.css need `!important` against `#ed-look`.
   - *Names that clashed:* meters `mt-` → `mu-` (Events use `mt-`), Simple mode `sm-` → `vs-` (Study month uses `sm-`), food values `mv-` → `fv-` (Live value uses `mv-`). Look for a free prefix before adding a page.
+- **1.26.17.55:** `DF.items(k)` still lists all open things; `x.cnt` = counts towards the day, `x.guess` = the usual 30 minutes. `DF.load(k)`: `need`, `cn` from counted items, `rest`, `restMin` for the others, `n` all. `t.durSet` = the length was chosen in the window (then it counts without a time). `QUICK` = reminders of 5 minutes.
 
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 

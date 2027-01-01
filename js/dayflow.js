@@ -18,11 +18,15 @@
   const mins = t => U.toMin(t), off = k => { const l = ED.leaves && ED.leaves.on ? ED.leaves.on(k) : []; return M.eventsOn(k).some(ev => ev.holiday) || l.some(x => !x.half && /^(GH|RH|OH|CL|SCL|EL|HPL|COM|CO|CCL|PL|EOL)$/.test(x.type)); };
 
   /* ---------------- how full a day is ---------------- */
-  /* what takes time that day: { id, kind, title, min, at (minutes or null), rep, prio, o | s } — open things only */
+  /* what takes time that day: { id, kind, title, min, at (minutes or null), rep, prio, cnt, guess, o | s } — open things only.
+     1.26.17.55: a task without a time has no length either (t.dur is only the usual 30), so it does not count (cnt) towards the day until it is
+     given a time or a length (t.durSet), or is one of the three; the same for a task left from an earlier day. Reminders the diary makes itself take 5 minutes. */
+  const QUICK = /^tk-(md|rn|gc|mt|med|wf|fs|pjm)-/;
   DF.items = k => {
-    const out = [], evT = new Set(); M.eventsOn(k).forEach(ev => evT.add(ev.id));
-    M.tasksOn(k).forEach(o => { const t = o.t; if (!M.isPending(o.st) || t.eventId && evT.has(t.eventId)) return; out.push({ id: o.oid, kind: 't', o, title: M.ttl(t, 'Task'), code: M.code(t), prio: t.prio || 'C', num: t.num || 0, min: t.allDay ? 0 : Math.max(5, +t.dur || 30), at: t.time && !t.allDay && !o.carried ? mins(t.time) : null, rep: !!t.repeat, auto: !!t.repeat || /^tk-(md|pj|vr|vc|fs|exd)/.test(t.id), allDay: !!t.allDay }); });
-    if (ED.study && ED.study.plan()) ED.study.on(k).forEach(s => { if (s.done) return; const t = ED.study.timeOf(s); out.push({ id: 's:' + s.id, kind: 's', s, title: sTitle(s), code: '', prio: 'A', num: 50, min: Math.max(5, +s.min || 30), at: t ? mins(t) : null }); });
+    const out = [], evT = new Set(), top = DF.day(k).top || []; M.eventsOn(k).forEach(ev => evT.add(ev.id));
+    M.tasksOn(k).forEach(o => { const t = o.t; if (!M.isPending(o.st) || t.eventId && evT.has(t.eventId)) return; const std = !t.durSet && (+t.dur || 30) === 30, quick = std && QUICK.test(t.id); out.push({ id: o.oid, kind: 't', o, cnt: top.indexOf(o.oid) >= 0 || !!t.durSet || !o.carried && (!!t.time || !!t.allDay || !std), guess: std && !quick, title: M.ttl(t, 'Task'), code: M.code(t), prio: t.prio || 'C', num: t.num || 0, min: t.allDay ? 0 : quick ? 5 : Math.max(5, +t.dur || 30), at: t.time && !t.allDay && !o.carried ? mins(t.time) : null, rep: !!t.repeat, auto: !!t.repeat || /^tk-(md|pj|vr|vc|fs|exd)/.test(t.id), allDay: !!t.allDay }); });
+    const two = new Set();   // the same lecture entered twice at the same time takes its time once
+    if (ED.study && ED.study.plan()) ED.study.on(k).forEach(s => { if (s.done) return; const t = ED.study.timeOf(s), same = s.trackId + '|' + s.topic + '|' + t; if (s.topic && t && two.has(same)) return; two.add(same); out.push({ id: 's:' + s.id, kind: 's', s, cnt: true, title: sTitle(s), code: '', prio: 'A', num: 50, min: Math.max(5, +s.min || 30), at: t ? mins(t) : null }); });
     return out;
   };
   const cut = (segs, a, b) => { const out = []; segs.forEach(s => { if (b <= s.a || a >= s.b) { out.push(s); return; } if (a > s.a) out.push({ a: s.a, b: a, office: s.office }); if (b < s.b) out.push({ a: b, b: s.b, office: s.office }); }); return out; };
@@ -39,8 +43,8 @@
   const cache = new Map();
   DF.load = k => {
     const key = k + '|' + ED.store.version + '|' + (k === U.today() ? Math.floor(U.nowMin() / 5) : ''), c = cache.get(key); if (c) return c; if (cache.size > 60) cache.clear();
-    const it = DF.items(k), fr = DF.free(k), sum = (l, f) => l.reduce((n, x) => n + f(x), 0), need = sum(it, x => x.min), study = sum(it.filter(x => x.kind === 's'), x => x.min), free = sum(fr, s => s.b - s.a), own = sum(fr.filter(s => !s.office), s => s.b - s.a);
-    const over = Math.max(0, need - free, study - own), r = { k, need, study, free, own, over, n: it.length, evening: study - own > Math.max(0, need - free), left: Math.max(0, free - need) }; cache.set(key, r); return r;
+    const all = DF.items(k), it = all.filter(x => x.cnt), rest = all.filter(x => !x.cnt), fr = DF.free(k), sum = (l, f) => l.reduce((n, x) => n + f(x), 0), need = sum(it, x => x.min), study = sum(it.filter(x => x.kind === 's'), x => x.min), free = sum(fr, s => s.b - s.a), own = sum(fr.filter(s => !s.office), s => s.b - s.a);
+    const over = Math.max(0, need - free, study - own), r = { k, need, study, free, own, over, n: all.length, cn: it.length, rest: rest.length, restMin: sum(rest, x => x.min), evening: study - own > Math.max(0, need - free), left: Math.max(0, free - need) }; cache.set(key, r); return r;
   };
 
   /* ---------------- the strip on the Daily page ---------------- */
@@ -58,9 +62,9 @@
   DF.strip = k => {
     const t = U.today(); if (k < t) { const w = DF.day(k).win; return w ? '<p class="df-win">' + ED.icon('star') + '<span>' + e(w) + '</span></p>' : ''; }
     const L = DF.load(k), d = DF.day(k), mx = Math.max(L.need, L.free, 1), late = U.nowMin() >= mins(DF.opt().close), o = DF.opt();
-    const say = !L.n ? (L.free ? DF.hm(L.free) + ' free' : '') : L.over ? '<b class="df-over">' + DF.hm(L.over) + ' too much</b>' : '<b class="df-ok">It fits</b>, ' + DF.hm(L.left) + ' to spare';
+    const say = !L.cn ? (L.free ? DF.hm(L.free) + ' free' : '') : L.over ? '<b class="df-over">' + DF.hm(L.over) + ' too much</b>' : '<b class="df-ok">It fits</b>, ' + DF.hm(L.left) + ' to spare';
     const dayDone = k === t && !L.n && L.free < 30, l3 = DF.top(k);
-    return '<div class="df-strip' + (L.over ? ' over' : '') + '"><button type="button" class="df-load" data-act="df-load" data-k="' + k + '" title="See how the day is counted"><span class="df-t"><span>' + (L.n ? DF.hm(L.need) + ' planned, ' + DF.hm(L.free) + (k === t && U.nowMin() > mins(o.from) + 60 ? ' left' : ' free') : dayDone ? 'The day is done' : 'Nothing open') + '</span><span>' + (dayDone ? '' : say) + '</span></span><span class="df-bar"><i style="width:' + Math.round(Math.min(L.need, L.free) / mx * 100) + '%"></i>' + (L.need > L.free ? '<i class="x" style="width:' + Math.round((L.need - L.free) / mx * 100) + '%"></i>' : '') + '</span></button>' +
+    return '<div class="df-strip' + (L.over ? ' over' : '') + '"><button type="button" class="df-load" data-act="df-load" data-k="' + k + '" title="See how the day is counted"><span class="df-t"><span>' + (L.cn ? DF.hm(L.need) + ' planned, ' + DF.hm(L.free) + (k === t && U.nowMin() > mins(o.from) + 60 ? ' left' : ' free') : dayDone ? 'The day is done' : L.n ? 'No times set yet' : 'Nothing open') + '</span><span>' + (dayDone ? '' : say) + '</span></span><span class="df-bar"><i style="width:' + Math.round(Math.min(L.need, L.free) / mx * 100) + '%"></i>' + (L.need > L.free ? '<i class="x" style="width:' + Math.round((L.need - L.free) / mx * 100) + '%"></i>' : '') + '</span>' + (L.rest ? '<span class="df-rest">' + U.plural(L.rest, 'more open task') + ' without a time, not counted</span>' : '') + '</button>' +
       '<div class="df-btns">' + (k === t && late ? '<button type="button" class="btn small' + (d.closeAt ? '' : ' primary') + '" data-act="df-close" data-k="' + k + '">' + ED.icon('moon') + (d.closeAt ? 'Day closed' : 'Close the day') + '</button>' : k === t ? '<button type="button" class="btn small' + (d.startAt ? '' : ' primary') + '" data-act="df-start" data-k="' + k + '">' + ED.icon('sun') + (d.startAt ? 'Today’s start' : 'Start the day') + '</button>' : '') + (L.n ? '<button type="button" class="btn small" data-act="df-plan" data-k="' + k + '">' + ED.icon('clock') + 'Plan my day</button>' : '') + (!l3.length && L.n && (k !== t || d.startAt || late) ? '<button type="button" class="btn small" data-act="d3-open" data-k="' + k + '">' + ED.icon('starO') + 'Choose three</button>' : '') + '<button type="button" class="btn small df-dp" data-act="dq-go">' + ED.icon('book') + 'Diary page</button></div>' + (l3.length ? three(k, l3) : '') + '</div>';
   };
   A['df-tick'] = el => { const id = el.dataset.id, k = el.dataset.k; if (id.slice(0, 2) === 's:') { ED.study.toggle(id.slice(2)); return; } const o = M.tasksOn(k).find(x => x.oid === id); if (o) { M.setOccStatus(o, M.isClosed(o.st) ? 'open' : 'done'); ED.store.commit(); } };

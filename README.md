@@ -754,6 +754,11 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 - **Windows:** buttons stand on the right everywhere, a name that is missing is marked, *Settings* keeps its size.
 - **Repaired:** the search for a fund and the rows for shares in *Live value*, the right page of *Events*, the calendar of *Study → Month*, meters in the search, sessions hidden at the right edge of the day, insurance amounts cut off.
 
+**1.26.17.55 — “Does today fit?” counts only what is planned:**
+- Counted are tasks with a time on that day, tasks with a length you chose, your three, and study sessions. Open tasks without a time, and tasks left from earlier days, stand apart as *Not counted* until you choose how long they take.
+- Reminders that the diary makes itself (medicine, renewals, payments) take 5 minutes, no longer 30. A lecture entered twice at the same time is counted once.
+- The window shows every counted item and its length can be changed there; *usual length* marks the 30 minutes used when none was chosen. It also says from when until when the free time runs. The task window keeps a length such as 10 or 20 minutes.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.
