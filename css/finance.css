@@ -359,7 +359,7 @@ details.fold .gh { margin: 0; font-size: 15px; } details.fold > .pw-list, detail
 /* 1.26.5 — link to the original */
 .cd-up { margin: 6px 0 4px; } .cd-up + .hint { display: block; } .cd-to.hint { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin: 0 0 6px; } .cd-to svg { width: 15px; height: 15px; flex: none; }
 .cd-place { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--card-border); border-radius: var(--radius); background: var(--card-bg); } .cd-place .grow { display: flex; flex-direction: column; min-width: 0; } .cd-place b { font-size: 16px; overflow-wrap: anywhere; } .cd-pic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 10px; color: #b45309; background: color-mix(in srgb, #f59e0b 20%, transparent); } .cd-pic svg { width: 22px; height: 22px; }
-.cd-way { margin: 16px 0; } .cd-way .hint { margin: 6px 0 0; } .cd-new { display: flex; gap: 8px; } .cd-new .field { flex: 1; min-width: 0; } .cd-new .btn { flex: none; } .picker-dialog-bg { z-index: 20000 !important; } .picker-dialog { z-index: 20001 !important; }
+.cd-span { color: var(--ink-2); white-space: nowrap; } .cd-way { margin: 16px 0; } .cd-way .hint { margin: 6px 0 0; } .cd-new { display: flex; gap: 8px; } .cd-new .field { flex: 1; min-width: 0; } .cd-new .btn { flex: none; } .picker-dialog-bg { z-index: 20000 !important; } .picker-dialog { z-index: 20001 !important; }
 /* 1.26.14 — expenses from the voice-command app */
 .vx-wrap { overflow-x: auto; margin-top: 8px; }
 .vx-table { width: 100%; border-collapse: collapse; font-size: 14px; }

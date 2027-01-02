@@ -32,7 +32,7 @@
   const noexp = x => x.noexp == null ? !(x.kind === 'card' && ENDS.test(x.type)) : !!x.noexp;
   const life = x => { const n = left(x.valid); return n == null ? (noexp(x) ? 'perm' : 'ask') : n < 0 ? 'late' : n <= 30 ? 'soon' : n <= (x.type === 'passport' ? 180 : 90) ? 'near' : 'later'; };
   const daysTxt = n => n < -1 ? 'expired ' + num(-n) + ' days ago' : n === -1 ? 'expired yesterday' : n === 0 ? 'last day today' : n === 1 ? '1 day left' : num(n) + ' days left';
-  const span = n => { if (n < 60) return ''; let m = 0; const t = U.today(), end = U.addDays(t, n); while (m < 1200 && U.addMonths(t, m + 1) <= end) m++; const y = Math.floor(m / 12); return [y ? U.plural(y, 'year') : '', m % 12 ? U.plural(m % 12, 'month') : ''].filter(Boolean).join(' '); };
+  const span = n => { if (n < 31) return ''; let m = 0; const t = U.today(), end = U.addDays(t, n); while (m < 1200 && U.addMonths(t, m + 1) <= end) m++; if (U.diffDays(U.addMonths(t, m), end) >= 15) m++; const y = Math.floor(m / 12); return [y ? U.plural(y, 'year') : '', m % 12 ? U.plural(m % 12, 'month') : ''].filter(Boolean).join(' '); };
   const ring = x => {
     const u = life(x), n = left(x.valid), R = 15.5, C = 2 * Math.PI * R, total = U.isKey(x.date) && U.isKey(x.valid) && x.date < x.valid ? U.diffDays(x.date, x.valid) : 365;
     const part = u === 'perm' || u === 'late' ? 1 : u === 'ask' ? 0 : Math.max(0.04, Math.min(1, 1 - n / total));   // fills up as the last day comes nearer
@@ -42,7 +42,7 @@
   const whenLine = x => {
     const u = life(x), n = left(x.valid);
     return '<span class="rn-when">' + (u === 'perm' ? '<em>No expiry</em>' + (U.isKey(x.date) && x.kind === 'card' ? ' · issued ' + e(U.fmtShort(x.date)) : '') : u === 'ask' ? '<em>Expiry date missing</em> · open to add it'
-      : (n < 0 ? 'Was valid till ' : 'Valid till ') + e(U.fmtShort(x.valid)) + ' · <em>' + e(daysTxt(n)) + '</em>') + '</span>';
+      : (n < 0 ? 'Was valid till ' : 'Valid till ') + e(U.fmtShort(x.valid)) + ' · <em>' + e(daysTxt(n)) + '</em>' + (span(Math.abs(n)) ? ' <span class="cd-span">(about ' + span(Math.abs(n)) + ')</span>' : '')) + '</span>';
   };
   /* 1.26.5: a link to the original (Google Drive, DigiLocker, a university site…). A Google Drive / Docs file link also
      gets a Download button (Drive's own download address); a folder link only opens. Links cost nothing to keep. */
