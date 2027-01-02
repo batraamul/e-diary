@@ -827,6 +827,7 @@ There is no automated test runner in the package; test by hand in the browser:
   - *Names that clashed:* meters `mt-` → `mu-` (Events use `mt-`), Simple mode `sm-` → `vs-` (Study month uses `sm-`), food values `mv-` → `fv-` (Live value uses `mv-`). Look for a free prefix before adding a page.
 - **1.26.17.55:** `DF.items(k)` still lists all open things; `x.cnt` = counts towards the day, `x.guess` = the usual 30 minutes. `DF.load(k)`: `need`, `cn` from counted items, `rest`, `restMin` for the others, `n` all. `t.durSet` = the length was chosen in the window (then it counts without a time). `QUICK` = reminders of 5 minutes.
 - **1.26.17.56:** js/cards.js `life(x)` = late / soon / near / later / perm / ask; `x.noexp` (true, false, or absent = by kind, `ENDS`) is stored in the encrypted entry. The list uses `.rn-card` and `.rn-ring` of Insurance & Subscriptions with the extra states `u-perm` and `u-ask`; `row(x, who)` draws both kinds, `top()` the tiles and the choice (`cd-f`).
+- **1.26.17.57:** js/cards.js `settings.cardDrive = { id, name, flat }`; `CD.pickFolder()` (Google Picker, app id = project number from the Client ID, no developer key), `target(person)` gives the folder for an upload and fails when the chosen one is gone, `CD.moveAll()`, window `CD.folderWin(done)`.
 
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 

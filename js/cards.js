@@ -113,7 +113,7 @@
     id: 'cards', label: 'Cards & Certificates',
     left() {
       const v = V(), un = v && v.unlocked();
-      const head = '<div class="pg-head"><h2 class="pg-title">' + ED.icon(un ? 'unlock' : 'lock', 'pw-ttl-ic') + 'Cards</h2>' + (un ? '<div class="fin-tools"><button type="button" class="btn small" data-act="vault-lock">' + ED.icon('lock') + 'Lock</button></div>' : '') + '</div>';
+      const head = '<div class="pg-head"><h2 class="pg-title">' + ED.icon(un ? 'unlock' : 'lock', 'pw-ttl-ic') + 'Cards</h2>' + (un ? '<div class="fin-tools">' + (driveOk() ? '<button type="button" class="btn small" data-act="cd-folder" title="Originals go to: ' + e(place().name || HOME) + '">' + ED.icon('folder') + 'Drive folder</button>' : '') + '<button type="button" class="btn small" data-act="vault-lock">' + ED.icon('lock') + 'Lock</button></div>' : '') + '</div>';
       if (!un) return '<div class="pw cd">' + head + '<p class="hint lt-why">' + ED.icon('lock') + ' Cards and certificates are kept inside your password log, encrypted with the same master password. Unlock it to see or add them.</p>' + v.lockedHtml() + '</div>';
       return '<div class="pw cd">' + head +
         '<div class="pw-tools"><label class="pw-search">' + ED.icon('search') + '<span class="sr-only">Search cards</span><input id="cd-q" type="search" placeholder="Search cards" value="' + e(CD.q) + '" autocomplete="off"></label>' +
@@ -152,7 +152,9 @@
     footer: '<span class="grow"></span><button type="button" class="btn primary" data-mclose>Close</button>' });
 
   /* ---------------- 1.26.5: put the original in your own Google Drive and keep only its link ----------------
-     Folder “E-Diary cards & certificates / <name>” in My Drive (scope drive.file: the diary sees only files it made).
+     1.26.17.57: into the folder chosen once (settings.cardDrive = { id, name, flat }), otherwise “E-Diary cards &
+     certificates” in My Drive; inside it a subfolder for each name unless `flat`. Scope drive.file: the diary sees only what
+     it made itself and a folder you picked in Google's own window (the Picker gives it access to that one folder).
      The file stays private to your Google account, like any file you put in Drive yourself; it is not encrypted by the
      diary. Uploading runs in the background — the diary stays usable meanwhile. */
   const API = 'https://www.googleapis.com/drive/v3', UP = 'https://www.googleapis.com/upload/drive/v3';
@@ -175,8 +177,73 @@
     if (j.files && j.files.length) return j.files[0].id;
     return (await call('POST', API + '/files?fields=id', JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: parent ? [parent] : undefined }), { 'Content-Type': 'application/json' })).id;
   }
+  const HOME = 'E-Diary cards & certificates';
+  const place = () => { const p = D().settings.cardDrive; return p && typeof p === 'object' ? p : {}; };
+  const setPlace = o => { D().settings.cardDrive = Object.assign({}, place(), o); ED.store.commit(); };
+  /* the folder a file goes to; a chosen folder that is gone is said, never replaced silently */
+  const target = async person => {
+    const p = place(); let root = p.id;
+    if (root) {
+      let f = null; try { f = await call('GET', API + '/files/' + encodeURIComponent(root) + '?fields=id,trashed'); } catch (err) { if (!/ 404/.test(err.message)) throw err; }
+      if (!f || f.trashed) throw new Error('The folder “' + (p.name || '') + '” is not in Google Drive any more, or belongs to another Google account. Choose the folder again.');
+    } else root = await folder(HOME);
+    return p.flat ? root : folder((person || 'Me').slice(0, 80), root);
+  };
+  /* Google's own window to choose a folder; the app id is the project number at the start of the Client ID */
+  const clientId = () => String(((D().settings.gcal || {}).clientId) || '').trim();
+  const loadPicker = () => loadPicker.p || (loadPicker.p = new Promise((res, rej) => {
+    const no = () => { loadPicker.p = null; rej(new Error('Could not open Google’s folder window. Check the internet connection.')); };
+    const go = () => window.gapi.load('picker', { callback: res, onerror: no });
+    if (window.gapi && window.gapi.load) { go(); return; }
+    const c = document.createElement('script'); c.src = 'https://apis.google.com/js/api.js'; c.async = true; c.onload = go; c.onerror = no; document.head.appendChild(c);
+  }));
+  CD.pickFolder = async () => {
+    const t = await token(); await loadPicker(); const P = window.google.picker;
+    return new Promise((res, rej) => {
+      const v = new P.DocsView(P.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes('application/vnd.google-apps.folder').setParent('root');
+      new P.PickerBuilder().addView(v).setOAuthToken(t).setAppId(clientId().split('-')[0]).setOrigin(location.protocol + '//' + location.host).setTitle('Choose the folder for cards and certificates')
+        .setCallback(d => { if (d.action === P.Action.PICKED) { const f = d.docs && d.docs[0]; res(f ? { id: f.id, name: f.name } : null); } else if (d.action === P.Action.CANCEL) res(null); else if (d.action === 'error') rej(new Error('Google could not show the folders')); })
+        .build().setVisible(true);
+    });
+  };
+  /* files the diary uploaded before, brought into the folder chosen now (their links stay the same) */
+  const uploaded = () => ['card', 'cert'].reduce((a, k) => a.concat(all(k).filter(x => x.driveId)), []);
+  CD.moveAll = async step => {
+    const l = uploaded(), to = new Map(); let n = 0, miss = 0;
+    for (const x of l) {
+      const who = place().flat ? '' : x.person || 'Me'; if (!to.has(who)) to.set(who, await target(x.person));
+      const d = to.get(who);
+      try { const f = await call('GET', API + '/files/' + encodeURIComponent(x.driveId) + '?fields=parents'), was = f.parents || []; if (was.length !== 1 || was[0] !== d) await call('PATCH', API + '/files/' + encodeURIComponent(x.driveId) + '?fields=id&addParents=' + d + '&removeParents=' + was.filter(q => q !== d).join(','), '{}', { 'Content-Type': 'application/json' }); n++; }
+      catch (err) { if (!/ (403|404)/.test(err.message)) throw err; miss++; }
+      if (step) step(n + miss, l.length);
+    }
+    return { n, miss };
+  };
+  const placeName = person => e(place().name || HOME) + (place().flat ? '' : ' / ' + e(person || 'Me'));
+  const folderUrl = () => place().id ? 'https://drive.google.com/drive/folders/' + encodeURIComponent(place().id) : '';
+  CD.folderWin = done => {
+    if (!driveOk()) { ED.ui.toast('Set up Google sign-in first: Settings → Backup & Sync → Google Drive'); return; }
+    const num = clientId().split('-')[0];
+    const draw = () => { const p = place(), n = uploaded().length; return '<div class="cd-place"><span class="cd-pic" aria-hidden="true">' + ED.icon('folder') + '</span><span class="grow"><span class="hint">Originals go to</span><b>' + e(p.name || HOME) + '</b><span class="hint">' + (p.flat ? 'all in this one folder' : 'with a subfolder for each name') + '</span></span>' + (folderUrl() ? '<a class="btn small" href="' + e(folderUrl()) + '" target="_blank" rel="noopener noreferrer">' + ED.icon('external') + 'Open</a>' : '') + '</div>' +
+      '<div class="cd-way"><h3 class="gh">Use a folder you already have</h3><button type="button" class="btn primary" data-x="pick">' + ED.icon('folder') + 'Choose a folder in Google Drive…</button><p class="hint">Google shows your folders; click one, then <b>Select</b>. If Google shows an error instead, turn on the <a href="https://console.cloud.google.com/apis/library/picker.googleapis.com?project=' + e(num) + '" target="_blank" rel="noopener noreferrer">Google Picker API</a> once (press Enable), wait a few minutes and try again.</p></div>' +
+      '<div class="cd-way"><h3 class="gh">Or make a new folder</h3><form class="cd-new"><input id="cd-fname" class="field" maxlength="80" placeholder="Name of the folder, e.g. Family documents" aria-label="Name of the new folder"><button type="submit" class="btn">Make and use</button></form><p class="hint">It is made in My Drive. You can move it anywhere in Drive later; the diary still finds it.</p></div>' +
+      '<label class="switch cd-noexp"><input type="checkbox" id="cd-sub"' + (p.flat ? '' : ' checked') + '><span class="track"></span><span>A subfolder for each name</span></label>' +
+      (n ? '<div class="cd-way"><h3 class="gh">Already uploaded</h3><button type="button" class="btn" data-x="move">Move ' + U.plural(n, 'file') + ' here</button><p class="hint">Only files uploaded from the diary. Their links keep working.</p></div>' : ''); };
+    ED.ui.modal({ title: 'Google Drive folder', cls: 'st-modal', body: '<div id="cd-fb">' + draw() + '</div>', footer: '<span class="grow"></span><button type="button" class="btn primary" data-mclose>Done</button>', onClose: done, onMount(el) {
+      const b = el.querySelector('#cd-fb'), again = () => { if (b.isConnected) b.innerHTML = draw(); if (done) done(); };
+      const run = async (btn, text, job) => { const was = btn.innerHTML; btn.disabled = true; btn.textContent = text; V().touch(); try { await job(btn); } catch (err) { ED.ui.toast(err.message || 'That did not work', { kind: 'err' }); } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = was; } } };
+      const use = f => { setPlace({ id: f.id, name: f.name }); again(); ED.ui.toast('From now on originals go to “' + f.name + '”'); };
+      el.addEventListener('click', ev => {
+        const x = ev.target.closest('[data-x]'); if (!x) return;
+        if (x.dataset.x === 'pick') run(x, 'Opening Google Drive…', async () => { const f = await CD.pickFolder(); if (!f) return; const c = await call('GET', API + '/files/' + encodeURIComponent(f.id) + '?fields=id,name,capabilities(canAddChildren)'); if (c.capabilities && c.capabilities.canAddChildren === false) throw new Error('You can only look at that folder, not add files. Choose another.'); use({ id: f.id, name: c.name || f.name }); });
+        else if (x.dataset.x === 'move') run(x, 'Moving…', async b2 => { const r = await CD.moveAll((i, n) => { b2.textContent = 'Moving ' + i + ' of ' + n + '…'; }); ED.ui.toast(U.plural(r.n, 'file') + ' moved' + (r.miss ? '; ' + r.miss + ' not found in this Google account' : '')); });
+      });
+      el.addEventListener('submit', ev => { ev.preventDefault(); const i = el.querySelector('#cd-fname'), name = i.value.trim(); if (!name) { ED.ui.need(i, 'Type a name for the folder'); return; } run(ev.target.querySelector('button'), 'Making…', async () => use({ id: await folder(name), name })); });
+      el.addEventListener('change', ev => { if (ev.target.id === 'cd-sub') { setPlace({ flat: !ev.target.checked }); again(); const n = el.querySelector('#cd-sub'); if (n) n.focus(); } });
+    } });
+  };
   CD.toDrive = async (file, person, title) => {
-    const root = await folder('E-Diary cards & certificates'), sub = await folder((person || 'Me').slice(0, 80), root);
+    const sub = await target(person);
     const b = 'edc' + Math.random().toString(36).slice(2), ext = (file.name.match(/\.[\w]{1,5}$/) || [''])[0];
     const meta = { name: ((title || file.name).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120) || 'file') + (title && ext ? ext : ''), parents: [sub] };
     const body = new Blob(['--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + b + '\r\nContent-Type: ' + (file.type || 'application/octet-stream') + '\r\n\r\n', file, '\r\n--' + b + '--']);
@@ -199,7 +266,7 @@
         : inp('title', 'Certificate / achievement', 'placeholder="B.Tech (ECE), NPTEL course, Best Paper award…"') + inp('issuer', 'Given by', 'placeholder="University, institute, organisation"') + inp('number', 'Certificate no. / ID', 'spellcheck="false"') + inp('grade', 'Grade / score / rank', '')) +
       '<label class="lbl" for="cf-date">' + (isCard ? 'Issued on' : 'Date') + '</label><input id="cf-date" class="field" type="date" value="' + e(d.date || '') + '">' +
       '<label class="lbl" for="cf-valid">Valid till</label><div><input id="cf-valid" class="field" type="date" value="' + e(d.valid || '') + '"><label class="switch cd-noexp"><input type="checkbox" id="cf-noexp"' + (!d.valid && noexp(d) ? ' checked' : '') + '><span class="track"></span><span>Does not expire</span></label><span class="hint" id="cf-left" aria-live="polite"></span></div>' +
-      '<label class="lbl" for="cf-link">Link to the original</label><div><input id="cf-link" class="field" value="' + e(d.link || '') + '" inputmode="url" placeholder="Google Drive, DigiLocker or the issuer’s site (optional)">' + (driveOk() ? '<button type="button" class="btn small cd-up" data-x="drive">' + ED.icon('upload') + 'Upload the original to Google Drive…</button>' : '') + '<span class="hint">' + (driveOk() ? 'Uploads a PDF or picture into “E-Diary cards &amp; certificates” in your Google Drive and fills in the link. Or paste a link: ' : 'Google Drive: ') + 'right-click the file → Share → <b>Copy link</b>. The card then has <b>Open</b> and <b>Download</b> buttons. Better than pictures for full-quality scans and PDFs — a link adds nothing to the diary’s size.</span></div>' +
+      '<label class="lbl" for="cf-link">Link to the original</label><div><input id="cf-link" class="field" value="' + e(d.link || '') + '" inputmode="url" placeholder="Google Drive, DigiLocker or the issuer’s site (optional)">' + (driveOk() ? '<button type="button" class="btn small cd-up" data-x="drive">' + ED.icon('upload') + 'Upload the original to Google Drive…</button><p class="cd-to hint">' + ED.icon('folder') + '<span id="cf-place"></span><button type="button" class="link-btn" data-x="folder">Change folder</button></p>' : '') + '<span class="hint">' + (driveOk() ? 'The link is filled in by itself. Or paste a link: ' : 'Google Drive: ') + 'right-click the file → Share → <b>Copy link</b>. The card then has <b>Open</b> and <b>Download</b> buttons. Better than pictures for full-quality scans and PDFs — a link adds nothing to the diary’s size.</span></div>' +
       '<label class="lbl" for="cf-notes">Details</label><textarea id="cf-notes" class="field" rows="3" placeholder="' + (isCard ? 'Linked mobile number, address on the card, enrolment no., where the original is kept…' : 'What it was for, duration, where the original is kept…') + '">' + e(d.notes || '') + '</textarea>' +
       '<span class="lbl">Pictures</span><div><div class="cd-thumbs" id="cf-imgs"></div><button type="button" class="btn small" data-x="pic">' + ED.icon('image') + 'Add a picture</button><span class="hint"> Up to 2, for a quick look (front and back). Kept as small previews (about 30–100 KB each) so syncing stays quick — keep the full-quality original in Google Drive and put its link above.</span></div>' +
       '</div></form>';
@@ -210,6 +277,8 @@
         const $ = s => el.querySelector(s), val = k => ($('#cf-' + k) ? $('#cf-' + k).value.trim() : '');
         const draw = () => { $('#cf-imgs').innerHTML = imgs.map((s, i) => '<span class="cd-thumb"><img src="' + e(s) + '" alt="Picture ' + (i + 1) + '"><button type="button" class="icon-btn sm" data-rm="' + i + '" aria-label="Remove picture ' + (i + 1) + '" title="Remove">' + ED.icon('x') + '</button></span>').join(''); $('[data-x="pic"]').disabled = imgs.length >= 2; };
         draw();
+        const where = () => { const w = $('#cf-place'); if (w) w.innerHTML = 'Goes to <b>' + placeName(val('person')) + '</b>'; };
+        where(); $('#cf-person').addEventListener('input', where);
         /* "Valid till" and "Does not expire" exclude each other; a new entry follows its kind until one of them is touched */
         const vd = $('#cf-valid'), nx = $('#cf-noexp'); let own = !!x;
         const say = () => { const n = left(vd.value); $('#cf-left').textContent = n == null ? '' : n < 0 ? 'It ' + daysTxt(n) + '.' : daysTxt(n).replace(/^l/, 'L') + (span(n) ? ' (' + span(n) + ')' : '') + '.'; };
@@ -220,6 +289,7 @@
         el.addEventListener('click', async ev => {
           const rm = ev.target.closest('[data-rm]'); if (rm) { imgs.splice(+rm.dataset.rm, 1); draw(); return; }
           const b = ev.target.closest('[data-x]'); if (!b) return;
+          if (b.dataset.x === 'folder') { CD.folderWin(() => { if (document.body.contains(el)) where(); }); return; }
           if (b.dataset.x === 'drive') {
             const f = await U.pickFile('application/pdf,image/*'); if (!f) return;
             if (f.size > 25e6) { ED.ui.toast('That file is over 25 MB — upload it in Google Drive yourself and paste its link'); return; }
@@ -257,6 +327,7 @@
   A['cd-edit'] = el => edit('card', el.dataset.id || null);
   A['ct-edit'] = el => edit('cert', el.dataset.id || null);
   A['cd-reveal'] = el => { const id = el.dataset.id; if (CD.reveal.has(id)) CD.reveal.delete(id); else CD.reveal.add(id); V().touch(); const b = document.getElementById('cd-results'); if (!b) return; b.innerHTML = sizeNote() + cardsHtml(); const n = b.querySelector('[data-act="cd-reveal"][data-id="' + CSS.escape(id) + '"]'); if (n) n.focus({ preventScroll: true }); };
+  A['cd-folder'] = () => CD.folderWin();
   A['cd-f'] = el => { const c = el.dataset.w === 'card'; if (c) CD.f = el.dataset.f; else CD.cf = el.dataset.f; V().touch(); const b = document.getElementById(c ? 'cd-results' : 'ct-results'); if (!b) return; b.innerHTML = c ? sizeNote() + cardsHtml() : certsHtml(); const n = b.querySelector('.cd-seg [aria-pressed="true"]'); if (n) n.focus({ preventScroll: true }); };
   A['cd-copy'] = el => { const x = V().items.get(el.dataset.id); if (x && x.number) V().copy(x.number, 'Number'); };
   A['cd-view'] = el => { const x = V().items.get(el.dataset.id); if (x) { V().touch(); showPics(x, (x.title || typ(x.kind === 'card' ? TYPES : CKINDS, x.type)[1]) + (x.person ? ' — ' + x.person : '')); } };
