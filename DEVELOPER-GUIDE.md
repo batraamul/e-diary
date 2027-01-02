@@ -829,6 +829,7 @@ There is no automated test runner in the package; test by hand in the browser:
 - **1.26.17.56:** js/cards.js `life(x)` = late / soon / near / later / perm / ask; `x.noexp` (true, false, or absent = by kind, `ENDS`) is stored in the encrypted entry. The list uses `.rn-card` and `.rn-ring` of Insurance & Subscriptions with the extra states `u-perm` and `u-ask`; `row(x, who)` draws both kinds, `top()` the tiles and the choice (`cd-f`).
 - **1.26.17.57:** js/cards.js `settings.cardDrive = { id, name, flat }`; `CD.pickFolder()` (Google Picker, app id = project number from the Client ID, no developer key), `target(person)` gives the folder for an upload and fails when the chosen one is gone, `CD.moveAll()`, window `CD.folderWin(done)`.
 - **1.26.17.58:** `span(n)` (from 31 days) is shown in `whenLine(x)` as `.cd-span`.
+- **1.26.17.59:** `health.visits[].patient`; `ED.health.visitName(v)` is the title for the task and the event.
 
 **1.25 (sw `e-diary-1.25-r9`):** `MV.fdVal(P, rate, comp, start, due, k, matAmt)` — with `mk.matAmt`, value = P·(matAmt/P)^(days/term); used by refresh, `MV.maturity` and the dialog preview (`#mv-ma`, `.mv-fdo`).
 

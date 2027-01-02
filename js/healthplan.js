@@ -82,8 +82,8 @@
         if (!v || !U.isKey(v.date) || v.noTask) return;
         // the appointment itself
         const id = APID(v); live.add(id);
-        const title = '🩺 Doctor: ' + (v.doctor || 'appointment') + (v.place ? ' — ' + v.place : '') + (v.purpose ? ' · ' + v.purpose : '');
-        const notes = [v.time ? 'At ' + fmtT(v.time) : '', v.place ? 'Where: ' + v.place : '', v.purpose ? 'For: ' + v.purpose : '', 'Click to open the appointment (and its calendar switch).'].filter(Boolean).join('\n');
+        const title = '🩺 ' + ED.health.visitName(v) + (v.place ? ' — ' + v.place : '') + (v.purpose ? ' · ' + v.purpose : '');
+        const notes = [v.patient ? 'Patient: ' + v.patient : '', v.time ? 'At ' + fmtT(v.time) : '', v.place ? 'Where: ' + v.place : '', v.purpose ? 'For: ' + v.purpose : '', 'Click to open the appointment (and its calendar switch).'].filter(Boolean).join('\n');
         let t = d.tasks.find(y => y.id === id);
         if (!t) {
           t = M.newTask({ id, title, date: v.date, time: v.time || null, prio: 'A', roleId: rid || (rid = role()), categoryId: cat(), link: { k: 'visit', id: v.id }, linkTitle: title, linkDate: v.date, notes });
@@ -93,7 +93,7 @@
         } else {
           // moved in the planner → the appointment (and its calendar entry) moves too; changed on the Health page → the task follows
           if (t.date !== t.linkDate && U.isKey(t.date)) {
-            if (v.date !== t.date) { v.date = t.date; v.updatedAt = Date.now(); if (v.eventId && ED.fx) ED.fx.linkEvent(v, { on: true, title: 'Doctor: ' + v.doctor, date: v.date, time: v.time, mins: 45, location: v.place, notes: v.purpose, reminder: 60, color: '#2e7d32' }); }
+            if (v.date !== t.date) { v.date = t.date; v.updatedAt = Date.now(); if (v.eventId && ED.fx) ED.fx.linkEvent(v, { on: true, title: ED.health.visitName(v), date: v.date, time: v.time, mins: 45, location: v.place, notes: v.purpose, reminder: 60, color: '#2e7d32' }); }
             t.linkDate = t.date; ch = true;
           } else if (t.date !== v.date) { t.date = v.date; t.linkDate = v.date; ch = true; }
           if ((t.time || null) !== (v.time || null) && !M.isClosed(t.status)) { t.time = v.time || null; ch = true; }
@@ -103,10 +103,10 @@
         }
         // the next visit, until an appointment is saved for that day
         if (!U.isKey(v.next) || v.next <= v.date || v.noNextTask) return;   // the same day as this visit is not a next visit
-        const booked = visits.some(w => w !== v && w.date === v.next);
+        const booked = visits.some(w => w !== v && w.date === v.next && (!w.patient || !v.patient || w.patient.toLowerCase() === v.patient.toLowerCase()));
         if (booked) return;
         const nid = APNID(v); live.add(nid);
-        const ntitle = '🩺 Next visit due: ' + (v.doctor || 'doctor') + (v.place ? ' — ' + v.place : '');
+        const ntitle = '🩺 Next visit due: ' + (v.doctor || 'doctor') + (v.patient ? ' for ' + v.patient : '') + (v.place ? ' — ' + v.place : '');
         let n = d.tasks.find(y => y.id === nid);
         if (!n) {
           n = M.newTask({ id: nid, title: ntitle, date: v.next, prio: 'A', roleId: rid || (rid = role()), categoryId: cat(), link: { k: 'visitnext', id: v.id }, linkTitle: ntitle, linkDate: v.next,
@@ -162,7 +162,7 @@
     if (l && l.k === 'meddue') { HP.openDue(o.t.date); return; }
     const v = l && h && (l.k === 'visit' || l.k === 'visitnext') && (h.visits || []).find(x => x.id === l.id);
     if (v && l.k === 'visit') { ED.health.editVisit(v.id); return; }
-    if (v && l.k === 'visitnext') { ED.health.editVisit(null, { date: v.next, time: v.time || '10:00', doctor: v.doctor || '', place: v.place || '', purpose: 'Follow-up' + (v.purpose ? ': ' + v.purpose : ''), from: v.date }); return; }
+    if (v && l.k === 'visitnext') { ED.health.editVisit(null, { patient: v.patient || '', date: v.next, time: v.time || '10:00', doctor: v.doctor || '', place: v.place || '', purpose: 'Follow-up' + (v.purpose ? ': ' + v.purpose : ''), from: v.date }); return; }
     return open0 && open0(el, ev);
   };
 })();

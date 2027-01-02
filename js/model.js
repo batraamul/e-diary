@@ -466,7 +466,7 @@
     if (d.health) {
       (d.health.meds || []).forEach(x => { if (has(x.name) || has(x.purpose) || has(x.notes)) out.push({ type: 'med', item: x }); });
       (d.health.treats || []).forEach(x => { if (has(x.name) || has(x.doctor) || has(x.notes)) out.push({ type: 'treat', item: x }); });
-      (d.health.visits || []).forEach(x => { if (has(x.doctor) || has(x.purpose) || has(x.outcome) || has(x.place)) out.push({ type: 'visit', item: x }); });
+      (d.health.visits || []).forEach(x => { if (has(x.patient) || has(x.doctor) || has(x.purpose) || has(x.outcome) || has(x.place)) out.push({ type: 'visit', item: x }); });
     }
     if (d.meetings) Object.keys(d.meetings.notes || {}).forEach(key => { const n = d.meetings.notes[key]; if (has(n.title) || has(n.agenda) || has(n.notes) || has(n.decisions) || (n.actions || []).some(a => has(a.text))) out.push({ type: 'mnote', item: Object.assign({ key }, n) }); });
     if (d.study && d.study.plan) ((d.study.plan.books || []).concat(d.study.plan.lectures || [], d.study.plan.items || [])).forEach(b => { if (has(b.title) || has(b.use) || has(b.by) || has(b.venue)) out.push({ type: 'book', item: b }); });

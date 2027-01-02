@@ -15,7 +15,7 @@
                (stockUsed0 = what was already ticked that day when you entered it). Worked out from the ticks, so two devices add up.
      taken:  { 'YYYY-MM-DD': { '<medId>@HH:MM': 'taken' | 'skipped' } },
      treats: [{ id, name, kind, doctor, place, start, end, status, next, notes }],
-     visits: [{ id, date, time, doctor, place, purpose, outcome, next, cost, eventId }],
+     visits: [{ id, patient, date, time, doctor, place, purpose, outcome, next, cost, eventId }],
      vitals: [{ id, date, time, sys, dia, pulse, fbs, ppbs, rbs, weight, temp, spo2, notes }],
      reports:[{ id, date, test, result, lab, link, notes }] } */
 (function () {
@@ -135,7 +135,7 @@
       const low = h.meds.filter(m => (!m.end || m.end >= today) && !HL.paused(m) && HL.daysLeft(m) != null && HL.daysLeft(m) <= 5);
       const tiles = '<div class="tiles xp-tiles">' +
         FX.tile(k === today ? 'Today’s doses' : 'Doses ' + U.fmtDM(k), doses.length ? taken + '/' + doses.length : '—', doses.length ? (doses.length - taken ? (doses.length - taken) + ' still to take or skip' : 'all done') : 'no medicines that day') +
-        FX.tile('Next appointment', nextVisit ? e(FX.when(nextVisit.date)) : '—', nextVisit ? e([nextVisit.doctor, FX.dm(nextVisit.date)].filter(Boolean).join(' · ')) : 'none planned') +
+        FX.tile('Next appointment', nextVisit ? e(FX.when(nextVisit.date)) : '—', nextVisit ? e([nextVisit.patient, nextVisit.doctor, FX.dm(nextVisit.date)].filter(Boolean).join(' · ')) : 'none planned') +
         FX.tile('Blood pressure', bp ? bp.sys + '/' + bp.dia : '—', bp ? e(bpWord(bp.sys, bp.dia)) + ' · ' + e(FX.dm(bp.date)) : 'add a reading', bp && /high/.test(bpWord(bp.sys, bp.dia)) ? 'warn' : '') +
         FX.tile('Refill soon', String(low.length), low.length ? e(low.map(m => m.name).join(', ')) : 'stock is fine', low.length ? 'warn' : '') + '</div>';
       const nav = '<div class="hl-daynav"><button type="button" class="icon-btn sm" data-act="hl-day" data-dir="-1" aria-label="Previous day">' + ED.icon('chevL') + '</button><b>' + (k === today ? 'Today' : e(U.fmtLong(k))) + '</b><button type="button" class="icon-btn sm" data-act="hl-day" data-dir="1" aria-label="Next day">' + ED.icon('chevR') + '</button>' +
@@ -180,7 +180,7 @@
     const up = h.visits.filter(v => v.date >= today).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
     const past = h.visits.filter(v => v.date < today).sort((a, b) => b.date.localeCompare(a.date));
     const row = v => '<li><button type="button" class="plain-btn xp-card-b hl-visit" data-act="hl-visit" data-id="' + e(v.id) + '"><span class="xp-date"><b>' + (+v.date.slice(8)) + '</b><span>' + U.MON[+v.date.slice(5, 7) - 1] + '</span></span>' +
-      '<span class="xp-m"><b>' + e(v.doctor || 'Appointment') + '</b><span class="hint">' + e([v.time ? FX.time(v.time) : '', v.place, v.purpose].filter(Boolean).join(' · ')) + '</span>' + (v.outcome ? '<span class="hint hl-out">' + e(v.outcome.slice(0, 140)) + '</span>' : '') + '</span>' +
+      '<span class="xp-m">' + (v.patient ? '<span class="hl-pt">' + ED.icon('user') + '<span class="sr-only">Patient: </span>' + e(v.patient) + '</span>' : '') + '<b>' + e(v.doctor || 'Appointment') + '</b><span class="hint">' + e([v.time ? FX.time(v.time) : '', v.place, v.purpose].filter(Boolean).join(' · ')) + '</span>' + (v.outcome ? '<span class="hint hl-out">' + e(v.outcome.slice(0, 140)) + '</span>' : '') + '</span>' +
       '<span class="xp-r">' + (v.date >= today ? '<span class="hint num">' + e(FX.when(v.date)) + '</span>' : '') + (!v.noTask && v.date >= today ? '<span class="hint">' + ED.icon('check') + ' in daily tasks</span>' : '') + (v.eventId ? '<span class="hint">' + ED.icon('calendar') + ' in calendar</span>' : '') + (v.next ? '<span class="hint">next ' + e(FX.dm(v.next)) + '</span>' : '') + '</span></button></li>';
     return '<div class="row-btns"><button type="button" class="btn small primary" data-act="hl-visit">' + ED.icon('plus') + 'Add an appointment</button></div>' +
       '<h3 class="gh">Coming up</h3>' + (up.length ? '<ul class="xp-list hl-visits">' + up.map(row).join('') + '</ul>' : '<p class="hint">No appointments planned.</p>') +
@@ -299,13 +299,19 @@
     });
   };
 
+  /* who the appointment is for: yourself, and everyone named before in appointments or on medical cards */
+  const patients = () => { const s = new Map(); [D().settings.ownerName].concat(H().visits.map(v => v.patient), (H().cards || []).map(c => c.holder)).forEach(n => { const t = String(n || '').trim(); if (t && !s.has(t.toLowerCase())) s.set(t.toLowerCase(), t); }); return Array.from(s.values()); };
+  HL.visitName = v => 'Doctor: ' + (v.doctor || 'appointment') + (v.patient ? ' for ' + v.patient : '');
+
   HL.editVisit = (id, pre) => {
     const h = H(); const x = id ? h.visits.find(t => t.id === id) : null;
     FX.form({
       title: x ? 'Appointment' : 'Add an appointment', wide: true,
       intro: x ? '' : pre && pre.from ? 'The next visit noted on your appointment of ' + e(FX.dm(pre.from)) + '. Check the date and time, then save — it goes into your daily tasks (and the calendar, if switched on).' : '',
-      data: x ? Object.assign({ cal: !!x.eventId, plan: !x.noTask }, x) : Object.assign({ date: U.today(), time: '10:00', doctor: '', place: '', purpose: '', outcome: '', next: '', cost: null, cal: true, plan: true }, pre || {}),
+      data: x ? Object.assign({ cal: !!x.eventId, plan: !x.noTask }, x) : Object.assign({ patient: D().settings.ownerName || '', date: U.today(), time: '10:00', doctor: '', place: '', purpose: '', outcome: '', next: '', cost: null, cal: true, plan: true }, pre || {}),
+      check: v => v.next && v.next < v.date ? 'The next visit is before this appointment. Please check its date and year.' : '',
       fields: [
+        { k: 'patient', label: 'Patient', ph: 'Who the appointment is for', list: patients() },
         { k: 'date', label: 'Date', type: 'date', req: true }, { k: 'time', label: 'Time', type: 'time' },
         { k: 'doctor', label: 'Doctor', req: true, ph: 'Dr …, speciality' }, { k: 'place', label: 'Hospital / clinic' },
         { k: 'purpose', label: 'Purpose', ph: 'Check-up, follow-up, test results…' },
@@ -324,7 +330,7 @@
         Object.assign(it, v, { updatedAt: Date.now() });
         if (plan) delete it.noTask; else it.noTask = true;
         if (x && x.next !== it.next) delete it.noNextTask;
-        FX.linkEvent(it, { on: cal, title: 'Doctor: ' + it.doctor, date: it.date, time: it.time, mins: 45, location: it.place, notes: it.purpose, reminder: 60, color: '#2e7d32' });
+        FX.linkEvent(it, { on: cal, title: HL.visitName(it), date: it.date, time: it.time, mins: 45, location: it.place, notes: it.purpose, reminder: 60, color: '#2e7d32' });
         if (!x) h.visits.push(it);
         ED.store.commit(); api.close(); ED.ui.toast('Appointment saved' + (plan && it.eventId ? ' — in your daily tasks and calendar' : plan ? ' — in your daily tasks' : it.eventId ? ' — it is in your calendar too' : ''));
       },
