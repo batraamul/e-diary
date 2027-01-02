@@ -759,6 +759,11 @@ Notes & Life now has four pages in the top bar: **Notes & Life · Exercise · We
 - Reminders that the diary makes itself (medicine, renewals, payments) take 5 minutes, no longer 30. A lecture entered twice at the same time is counted once.
 - The window shows every counted item and its length can be changed there; *usual length* marks the 30 minutes used when none was chosen. It also says from when until when the free time runs. The task window keeps a length such as 10 or 20 minutes.
 
+**1.26.17.56 — Cards & Certificates show how long they are valid:**
+- Every card and certificate has the ring of *Insurance & Subscriptions*: the days left, the last day, and a colour (green, yellow from 90 days, orange from 30 days, red when expired; a passport turns yellow 180 days before, because many countries ask for six months).
+- Without an end: ∞ and *No expiry*. A passport, driving licence, bank card, vehicle or school card without a date shows *Expiry date missing*. The form has *Does not expire* and says how many days a date leaves.
+- On top: how many, the next to expire, expired, without expiry; and a choice *All · With expiry* (nearest first) *· No expiry*. A folded name shows what needs attention. Hidden numbers show their last four digits only.
+
 **FD maturity amount (within 1.25):** an FD can take the *Maturity amount* from its receipt; its value then grows to exactly that amount on the maturity date (the bank's own rounding and day count). A cumulative FD's “Interest accruing / payable” table (one row per financial year) is the interest accrued each year for TDS and income tax — it is paid with the principal at maturity.
 
 **Fixed deposits (within 1.25, 9 Nov 2026):** *Interest added* now says how the interest is paid — compounded every quarter / month / half year / year and **paid at maturity** (cumulative FD), **paid at maturity as simple interest, not compounded**, or **paid out to your bank account** (payout FD: the deposit stays at its principal and the note shows the yearly interest to your bank). SCSS and Post office MIS use the payout option.

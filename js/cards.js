@@ -12,7 +12,7 @@
   const D = () => ED.store.data;
   const A = (ED.actions = ED.actions || {});
   const V = () => ED.vault;
-  const CD = (ED.cards = { q: '', cq: '', reveal: new Set() });
+  const CD = (ED.cards = { q: '', cq: '', reveal: new Set(), f: '', cf: '' });
 
   const TYPES = [['aadhaar', 'Aadhaar', '🪪'], ['pan', 'PAN card', '🧾'], ['passport', 'Passport', '🛂'], ['dl', 'Driving licence', '🚗'], ['voter', 'Voter ID', '🗳️'],
     ['ration', 'Ration / family card', '👨‍👩‍👧'], ['health', 'Health card (ABHA, CGHS, Ayushman, insurance)', '🩺'], ['office', 'Office / service ID', '🏢'], ['student', 'School / student ID', '🎒'],
@@ -22,9 +22,28 @@
   const typ = (L, k) => L.find(x => x[0] === k) || L[L.length - 1];
   const all = kind => (V() && V().unlocked() ? Array.from(V().items.values()).filter(x => x.kind === kind) : []);
   const people = () => { const s = new Set(); ['card', 'cert'].forEach(k => all(k).forEach(x => { if (x.person) s.add(x.person); })); return Array.from(s).sort((a, b) => a.localeCompare(b)); };
-  const mask = n => { const t = String(n || ''); const keep = t.replace(/\s/g, '').length > 4 ? 4 : 0; let seen = 0, total = t.replace(/\s/g, '').length; return t.replace(/\S/g, ch => (++seen > total - keep ? ch : '•')); };
+  const mask = n => { const t = String(n || '').replace(/\s/g, ''); return t.length > 4 ? '•••• ' + t.slice(-4) : '••••'; };
   const left = k => (U.isKey(k) ? U.diffDays(U.today(), k) : null);
-  const expChip = x => { const n = left(x.valid); if (n == null) return ''; return n < 0 ? '<span class="pw-flag weak">Expired ' + e(U.fmtShort(x.valid)) + '</span>' : n <= 90 ? '<span class="pw-flag old">Valid ' + n + ' more days</span>' : '<span class="hint">valid till ' + e(U.fmtShort(x.valid)) + '</span>'; };
+  /* 1.26.17.56: how long each one is still valid, shown like Insurance & Subscriptions (the same ring and colours).
+     late = expired · soon = 30 days · near = 90 days (a passport 180: many countries ask for six months) · later ·
+     perm = has no expiry · ask = a kind that does expire, but no date was entered (x.noexp: true / false = chosen in the form). */
+  const ENDS = /^(passport|dl|bank|vehicle|student)$/;
+  const num = n => n.toLocaleString('en-IN');
+  const noexp = x => x.noexp == null ? !(x.kind === 'card' && ENDS.test(x.type)) : !!x.noexp;
+  const life = x => { const n = left(x.valid); return n == null ? (noexp(x) ? 'perm' : 'ask') : n < 0 ? 'late' : n <= 30 ? 'soon' : n <= (x.type === 'passport' ? 180 : 90) ? 'near' : 'later'; };
+  const daysTxt = n => n < -1 ? 'expired ' + num(-n) + ' days ago' : n === -1 ? 'expired yesterday' : n === 0 ? 'last day today' : n === 1 ? '1 day left' : num(n) + ' days left';
+  const span = n => { if (n < 60) return ''; let m = 0; const t = U.today(), end = U.addDays(t, n); while (m < 1200 && U.addMonths(t, m + 1) <= end) m++; const y = Math.floor(m / 12); return [y ? U.plural(y, 'year') : '', m % 12 ? U.plural(m % 12, 'month') : ''].filter(Boolean).join(' '); };
+  const ring = x => {
+    const u = life(x), n = left(x.valid), R = 15.5, C = 2 * Math.PI * R, total = U.isKey(x.date) && U.isKey(x.valid) && x.date < x.valid ? U.diffDays(x.date, x.valid) : 365;
+    const part = u === 'perm' || u === 'late' ? 1 : u === 'ask' ? 0 : Math.max(0.04, Math.min(1, 1 - n / total));   // fills up as the last day comes nearer
+    return '<span class="rn-ring u-' + u + '" style="--sz:52px" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="' + R + '" class="bg"/>' + (part ? '<circle cx="18" cy="18" r="' + R + '" class="fg" stroke-dasharray="' + (C * part).toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(-90 18 18)"/>' : '') + '</svg>' +
+      (u === 'perm' ? '<b class="cd-inf">∞</b>' : u === 'ask' ? '<b class="cd-inf">?</b>' : u === 'late' ? '<b class="cd-inf">!</b>' : '<b' + (n > 999 ? ' class="cd-4"' : '') + '>' + n + '</b><i>' + (n === 1 ? 'day' : 'days') + '</i>') + '</span>';
+  };
+  const whenLine = x => {
+    const u = life(x), n = left(x.valid);
+    return '<span class="rn-when">' + (u === 'perm' ? '<em>No expiry</em>' + (U.isKey(x.date) && x.kind === 'card' ? ' · issued ' + e(U.fmtShort(x.date)) : '') : u === 'ask' ? '<em>Expiry date missing</em> · open to add it'
+      : (n < 0 ? 'Was valid till ' : 'Valid till ') + e(U.fmtShort(x.valid)) + ' · <em>' + e(daysTxt(n)) + '</em>') + '</span>';
+  };
   /* 1.26.5: a link to the original (Google Drive, DigiLocker, a university site…). A Google Drive / Docs file link also
      gets a Download button (Drive's own download address); a folder link only opens. Links cost nothing to keep. */
   const urlOf = u => !u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u;
@@ -39,30 +58,43 @@
   const match = (x, q, f) => !q || f.some(k => x[k] && String(x[k]).toLowerCase().indexOf(q) >= 0);
 
   /* ---------------- pages ---------------- */
-  const cardRow = x => {
-    const t = typ(TYPES, x.type), shown = CD.reveal.has(x.id);
-    return '<li class="cd-row"><span class="cd-ic" aria-hidden="true">' + t[2] + '</span>' +
-      '<button type="button" class="plain-btn pw-main" data-act="cd-edit" data-id="' + e(x.id) + '"><b>' + e(x.title || t[1]) + '</b>' +
-      '<span class="hint">' + e([x.title ? t[1] : '', x.name && x.name !== x.person ? 'as ' + x.name : '', x.issuer].filter(Boolean).join(' · ') || '—') + '</span>' +
-      '<span class="pw-flags">' + expChip(x) + ((x.imgs || []).length ? '<span class="hint">' + ED.icon('image') + ' ' + x.imgs.length + '</span>' : '') + '</span></button>' +
-      '<span class="pw-pass num cd-no' + (shown ? ' shown' : '') + '">' + e(x.number ? (shown ? x.number : mask(x.number)) : '') + '</span>' +
-      '<span class="pw-acts">' + (x.number ? '<button type="button" class="icon-btn sm" data-act="cd-reveal" data-id="' + e(x.id) + '" aria-label="' + (shown ? 'Hide' : 'Show') + ' number" title="' + (shown ? 'Hide' : 'Show') + ' number">' + ED.icon(shown ? 'eyeOff' : 'eye') + '</button>' +
-        '<button type="button" class="icon-btn sm" data-act="cd-copy" data-id="' + e(x.id) + '" aria-label="Copy number" title="Copy number">' + ED.icon('copy') + '</button>' : '') +
-      linkBtns(x) + ((x.imgs || []).length ? '<button type="button" class="icon-btn sm" data-act="cd-view" data-id="' + e(x.id) + '" aria-label="See the picture" title="See the picture">' + ED.icon('image') + '</button>' : '') + '</span></li>';
+  const btn = (act, x, ic, lab) => '<button type="button" class="icon-btn sm" data-act="' + act + '" data-id="' + e(x.id) + '" aria-label="' + lab + '" title="' + lab + '">' + ED.icon(ic) + '</button>';
+  const row = (x, who) => {
+    const isCard = x.kind === 'card', t = typ(isCard ? TYPES : CKINDS, x.type), shown = CD.reveal.has(x.id), pics = (x.imgs || []).length;
+    const sub = isCard ? [x.title ? t[1] : '', x.name && x.name !== x.person ? 'as ' + x.name : '', x.issuer] : [x.issuer, x.date ? U.fmtShort(x.date) : (x.year || ''), x.grade];
+    const line = [who ? x.person || 'Me' : ''].concat(sub).filter(Boolean).join(' · ') || (x.title ? t[1] : '');
+    const acts = (isCard && x.number ? btn('cd-reveal', x, shown ? 'eyeOff' : 'eye', (shown ? 'Hide' : 'Show') + ' number') + btn('cd-copy', x, 'copy', 'Copy number') : '') + linkBtns(x) +
+      (pics ? btn('cd-view', x, 'image', isCard ? (pics > 1 ? 'See the ' + pics + ' pictures' : 'See the picture') : 'See the certificate') : '');
+    return '<li class="rn-card cd-card u-' + life(x) + '"><button type="button" class="plain-btn rn-main" data-act="' + (isCard ? 'cd' : 'ct') + '-edit" data-id="' + e(x.id) + '">' + ring(x) +
+      '<span class="grow rn-m"><b><span aria-hidden="true">' + t[2] + '</span> ' + e(x.title || t[1]) + '</b>' + (line ? '<span class="hint">' + e(line) + '</span>' : '') + whenLine(x) + '</span></button>' +
+      '<span class="cd-side">' + (isCard && x.number ? '<span class="num cd-no' + (shown ? ' shown' : '') + '">' + e(shown ? x.number : mask(x.number)) + '</span>' : '') + (acts ? '<span class="pw-acts">' + acts + '</span>' : '') + '</span></li>';
   };
-  const certRow = x => {
-    const t = typ(CKINDS, x.type);
-    return '<li class="cd-row cert"><span class="cd-ic" aria-hidden="true">' + t[2] + '</span>' +
-      '<button type="button" class="plain-btn pw-main" data-act="ct-edit" data-id="' + e(x.id) + '"><b>' + e(x.title || t[1]) + '</b>' +
-      '<span class="hint">' + e([x.issuer, x.date ? U.fmtShort(x.date) : (x.year || ''), x.grade].filter(Boolean).join(' · ') || t[1]) + '</span>' +
-      (x.valid ? '<span class="pw-flags">' + expChip(x) + '</span>' : '') + '</button>' +
-      '<span class="pw-acts">' + linkBtns(x) +((x.imgs || []).length ? '<button type="button" class="icon-btn sm" data-act="cd-view" data-id="' + e(x.id) + '" aria-label="See the certificate" title="See the certificate">' + ED.icon('image') + '</button>' : '') + '</span></li>';
+  /* beside a name: what needs attention in that group, readable while it is folded */
+  const groupFlag = l => {
+    const late = l.filter(x => life(x) === 'late').length, near = l.filter(x => /soon|near/.test(life(x))).sort((a, b) => a.valid.localeCompare(b.valid)), ask = l.filter(x => life(x) === 'ask').length;
+    return (late ? '<span class="rn-chip u-late">' + late + ' expired</span>' : '') + (near.length ? '<span class="rn-chip u-' + life(near[0]) + '">' + (near.length > 1 ? near.length + ' end soon' : e(daysTxt(left(near[0].valid)))) + '</span>' : '') + (ask ? '<span class="rn-chip u-ask">' + U.plural(ask, 'date') + ' missing</span>' : '');
   };
-  const grouped = (list, pre, row, q, order) => {
+  const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
+  const grouped = (list, pre, q, order) => {
     const g = new Map(); list.forEach(x => { const k = x.person || 'Me'; if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
     const keys = Array.from(g.keys()).sort((a, b) => (a === 'Me' ? -1 : b === 'Me' ? 1 : a.localeCompare(b)));
     return (keys.length > 1 && !q ? '<p class="fold-tools"><button type="button" class="link-btn" data-act="fold-all" data-p="' + pre + '" data-shut="1">Fold all</button> · <button type="button" class="link-btn" data-act="fold-all" data-p="' + pre + '">Open all</button></p>' : '') +
-      keys.map(k => V().fold(pre + k, '<span class="gh">' + e(k) + '</span> <span class="hint num">· ' + g.get(k).length + '</span>', '<ul class="pw-list">' + g.get(k).sort(order).map(row).join('') + '</ul>', !!q)).join('');
+      keys.map(k => V().fold(pre + k, '<span class="cd-av" style="--h:' + hue(k) + '" aria-hidden="true">' + e(Array.from(k)[0].toUpperCase()) + '</span><span class="gh">' + e(k) + '</span> <span class="hint num">· ' + g.get(k).length + '</span>' + groupFlag(g.get(k)), '<ul class="rn-list">' + g.get(k).sort(order).map(x => row(x)).join('') + '</ul>', !!q)).join('');
+  };
+  /* the numbers on top, and the choice: everything by name · with a last day, the nearest first · without expiry */
+  const top = (kind, list, f) => {
+    const late = list.filter(x => life(x) === 'late'), on = list.filter(x => left(x.valid) >= 0 && left(x.valid) != null).sort((a, b) => a.valid.localeCompare(b.valid)), nx = on[0], perm = list.filter(x => life(x) === 'perm').length, ask = list.filter(x => life(x) === 'ask').length, n = nx ? left(nx.valid) : 0;
+    const L = kind === 'card' ? TYPES : CKINDS, T = ED.fx.tile;
+    return '<div class="tiles xp-tiles cd-tiles">' + T(kind === 'card' ? 'Cards' : 'Certificates', String(list.length), U.plural(new Set(list.map(x => x.person || 'Me')).size, 'name')) +
+      T('Next to expire', nx ? (n === 0 ? 'Today' : n === 1 ? '1 day' : num(n) + ' days') : '—', nx ? e((nx.title || typ(L, nx.type)[1]) + (nx.person ? ', ' + nx.person : '')) : 'no last day ahead', nx && /soon|near/.test(life(nx)) ? 'warn' : '') +
+      T('Expired', String(late.length), late.length ? e(late.map(x => x.title || typ(L, x.type)[1]).join(', ')) : ask ? U.plural(ask, 'date') + ' missing' : 'none', late.length ? 'warn' : '') + T('No expiry', String(perm), 'valid without an end') + '</div>' +
+      '<div class="seg st-seg cd-seg" role="group" aria-label="Show">' + [['', 'All'], ['end', 'With expiry'], ['perm', 'No expiry']].map(o => '<button type="button" class="seg-b' + (f === o[0] ? ' on' : '') + '" data-act="cd-f" data-w="' + kind + '" data-f="' + o[0] + '" aria-pressed="' + (f === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
+  };
+  const listHtml = (kind, list, f, pre, q, ord) => {
+    if (q) return grouped(list, pre, q, ord);
+    const l = f === 'perm' ? list.filter(x => life(x) === 'perm') : f === 'end' ? list.filter(x => life(x) !== 'perm') : list, none = t => '<p class="hint cd-none">' + t + '</p>';
+    return top(kind, list, f) + (!l.length ? none(f === 'perm' ? 'Nothing here is marked as having no expiry.' : 'Nothing here has an expiry date. Open an entry and fill in “Valid till”.')
+      : f === 'end' ? '<ul class="rn-list">' + l.sort((a, b) => String(a.valid || '9').localeCompare(String(b.valid || '9'))).map(x => row(x, true)).join('') + '</ul>' : grouped(l, pre, q, ord));
   };
   /* how much the pictures add to the diary (they travel with every sync); links add nothing */
   const picBytes = () => ['card', 'cert'].reduce((a, k) => a + all(k).reduce((b, x) => b + (x.imgs || []).reduce((c, s) => c + s.length, 0), 0), 0);
@@ -70,12 +102,12 @@
   const cardsHtml = () => {
     const q = CD.q.trim().toLowerCase(), list = all('card').filter(x => match(x, q, ['title', 'person', 'name', 'number', 'issuer', 'notes']) || (q && typ(TYPES, x.type)[1].toLowerCase().indexOf(q) >= 0));
     const ord = (a, b) => TYPES.findIndex(t => t[0] === a.type) - TYPES.findIndex(t => t[0] === b.type) || String(a.title || '').localeCompare(String(b.title || ''));
-    return list.length ? grouped(list, 'cd:', cardRow, q, ord) : '<div class="empty">' + ED.icon('shield') + '<div><b>' + (q ? 'No cards match.' : 'No cards yet.') + '</b>' + (q ? '' : '<br>Keep Aadhaar, PAN, passport, driving licence, health and family cards here — for yourself and each family member.') + '</div></div>';
+    return list.length ? listHtml('card', list, CD.f, 'cd:', q, ord) : '<div class="empty">' + ED.icon('shield') + '<div><b>' + (q ? 'No cards match.' : 'No cards yet.') + '</b>' + (q ? '' : '<br>Keep Aadhaar, PAN, passport, driving licence, health and family cards here — for yourself and each family member.') + '</div></div>';
   };
   const certsHtml = () => {
     const q = CD.cq.trim().toLowerCase(), list = all('cert').filter(x => match(x, q, ['title', 'person', 'issuer', 'number', 'grade', 'notes', 'year']) || (q && typ(CKINDS, x.type)[1].toLowerCase().indexOf(q) >= 0));
     const ord = (a, b) => String(b.date || b.year || '').localeCompare(String(a.date || a.year || '')) || String(a.title || '').localeCompare(String(b.title || ''));
-    return list.length ? grouped(list, 'ct:', certRow, q, ord) : '<div class="empty">' + ED.icon('trophy') + '<div><b>' + (q ? 'No certificates match.' : 'No certificates yet.') + '</b>' + (q ? '' : '<br>Degrees and marksheets, courses, awards, publications, your child’s Olympiad certificates — kept name-wise.') + '</div></div>';
+    return list.length ? listHtml('cert', list, CD.cf, 'ct:', q, ord) : '<div class="empty">' + ED.icon('trophy') + '<div><b>' + (q ? 'No certificates match.' : 'No certificates yet.') + '</b>' + (q ? '' : '<br>Degrees and marksheets, courses, awards, publications, your child’s Olympiad certificates — kept name-wise.') + '</div></div>';
   };
   const view = {
     id: 'cards', label: 'Cards & Certificates',
@@ -166,7 +198,7 @@
       (isCard ? inp('title', 'Label', 'placeholder="Optional — e.g. SBI debit card, CGHS card"') + inp('number', 'Card number', 'class="field num" spellcheck="false" autocomplete="off"') + inp('name', 'Name on the card', '') + inp('issuer', 'Issued by', 'placeholder="UIDAI, Income Tax Dept., RTO Delhi…"')
         : inp('title', 'Certificate / achievement', 'placeholder="B.Tech (ECE), NPTEL course, Best Paper award…"') + inp('issuer', 'Given by', 'placeholder="University, institute, organisation"') + inp('number', 'Certificate no. / ID', 'spellcheck="false"') + inp('grade', 'Grade / score / rank', '')) +
       '<label class="lbl" for="cf-date">' + (isCard ? 'Issued on' : 'Date') + '</label><input id="cf-date" class="field" type="date" value="' + e(d.date || '') + '">' +
-      '<label class="lbl" for="cf-valid">Valid till</label><div><input id="cf-valid" class="field" type="date" value="' + e(d.valid || '') + '"><span class="hint">Leave empty if it does not expire.</span></div>' +
+      '<label class="lbl" for="cf-valid">Valid till</label><div><input id="cf-valid" class="field" type="date" value="' + e(d.valid || '') + '"><label class="switch cd-noexp"><input type="checkbox" id="cf-noexp"' + (!d.valid && noexp(d) ? ' checked' : '') + '><span class="track"></span><span>Does not expire</span></label><span class="hint" id="cf-left" aria-live="polite"></span></div>' +
       '<label class="lbl" for="cf-link">Link to the original</label><div><input id="cf-link" class="field" value="' + e(d.link || '') + '" inputmode="url" placeholder="Google Drive, DigiLocker or the issuer’s site (optional)">' + (driveOk() ? '<button type="button" class="btn small cd-up" data-x="drive">' + ED.icon('upload') + 'Upload the original to Google Drive…</button>' : '') + '<span class="hint">' + (driveOk() ? 'Uploads a PDF or picture into “E-Diary cards &amp; certificates” in your Google Drive and fills in the link. Or paste a link: ' : 'Google Drive: ') + 'right-click the file → Share → <b>Copy link</b>. The card then has <b>Open</b> and <b>Download</b> buttons. Better than pictures for full-quality scans and PDFs — a link adds nothing to the diary’s size.</span></div>' +
       '<label class="lbl" for="cf-notes">Details</label><textarea id="cf-notes" class="field" rows="3" placeholder="' + (isCard ? 'Linked mobile number, address on the card, enrolment no., where the original is kept…' : 'What it was for, duration, where the original is kept…') + '">' + e(d.notes || '') + '</textarea>' +
       '<span class="lbl">Pictures</span><div><div class="cd-thumbs" id="cf-imgs"></div><button type="button" class="btn small" data-x="pic">' + ED.icon('image') + 'Add a picture</button><span class="hint"> Up to 2, for a quick look (front and back). Kept as small previews (about 30–100 KB each) so syncing stays quick — keep the full-quality original in Google Drive and put its link above.</span></div>' +
@@ -178,6 +210,13 @@
         const $ = s => el.querySelector(s), val = k => ($('#cf-' + k) ? $('#cf-' + k).value.trim() : '');
         const draw = () => { $('#cf-imgs').innerHTML = imgs.map((s, i) => '<span class="cd-thumb"><img src="' + e(s) + '" alt="Picture ' + (i + 1) + '"><button type="button" class="icon-btn sm" data-rm="' + i + '" aria-label="Remove picture ' + (i + 1) + '" title="Remove">' + ED.icon('x') + '</button></span>').join(''); $('[data-x="pic"]').disabled = imgs.length >= 2; };
         draw();
+        /* "Valid till" and "Does not expire" exclude each other; a new entry follows its kind until one of them is touched */
+        const vd = $('#cf-valid'), nx = $('#cf-noexp'); let own = !!x;
+        const say = () => { const n = left(vd.value); $('#cf-left').textContent = n == null ? '' : n < 0 ? 'It ' + daysTxt(n) + '.' : daysTxt(n).replace(/^l/, 'L') + (span(n) ? ' (' + span(n) + ')' : '') + '.'; };
+        vd.addEventListener('input', () => { if (vd.value) { nx.checked = false; own = true; } say(); });
+        nx.addEventListener('change', () => { own = true; if (nx.checked) vd.value = ''; say(); });
+        $('#cf-type').addEventListener('change', () => { if (!own && !vd.value) nx.checked = noexp({ kind, type: $('#cf-type').value }); });
+        say();
         el.addEventListener('click', async ev => {
           const rm = ev.target.closest('[data-rm]'); if (rm) { imgs.splice(+rm.dataset.rm, 1); draw(); return; }
           const b = ev.target.closest('[data-x]'); if (!b) return;
@@ -202,7 +241,7 @@
         });
         const save = async () => {
           if (!v.unlocked()) { ED.ui.toast('The log locked itself. Unlock it and try again.'); api.close(); return; }
-          const o = { kind, type: $('#cf-type').value, person: val('person'), title: val('title'), name: val('name'), number: val('number'), issuer: val('issuer'), date: val('date'), valid: val('valid'), grade: val('grade'), link: val('link'), driveId: driveId && CD.dlUrl(val('link')).indexOf(driveId) >= 0 ? driveId : '', notes: val('notes'), imgs, createdAt: d.createdAt || Date.now(), changedAt: Date.now() };
+          const o = { kind, type: $('#cf-type').value, person: val('person'), title: val('title'), name: val('name'), number: val('number'), issuer: val('issuer'), date: val('date'), valid: val('valid'), noexp: !val('valid') && $('#cf-noexp').checked, grade: val('grade'), link: val('link'), driveId: driveId && CD.dlUrl(val('link')).indexOf(driveId) >= 0 ? driveId : '', notes: val('notes'), imgs, createdAt: d.createdAt || Date.now(), changedAt: Date.now() };
           if (o.link && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+([\/?#].*)?$/i.test(o.link)) { ED.ui.toast('That link does not look like a web address'); $('#cf-link').focus(); return; }
           if (o.link) o.link = urlOf(o.link);
           if (!isCard && !o.title) { ED.ui.toast('Fill in: Certificate / achievement'); $('#cf-title').focus(); return; }
@@ -217,7 +256,8 @@
   }
   A['cd-edit'] = el => edit('card', el.dataset.id || null);
   A['ct-edit'] = el => edit('cert', el.dataset.id || null);
-  A['cd-reveal'] = el => { const id = el.dataset.id; if (CD.reveal.has(id)) CD.reveal.delete(id); else CD.reveal.add(id); V().touch(); const b = document.getElementById('cd-results'); if (b) b.innerHTML = cardsHtml(); };
+  A['cd-reveal'] = el => { const id = el.dataset.id; if (CD.reveal.has(id)) CD.reveal.delete(id); else CD.reveal.add(id); V().touch(); const b = document.getElementById('cd-results'); if (!b) return; b.innerHTML = sizeNote() + cardsHtml(); const n = b.querySelector('[data-act="cd-reveal"][data-id="' + CSS.escape(id) + '"]'); if (n) n.focus({ preventScroll: true }); };
+  A['cd-f'] = el => { const c = el.dataset.w === 'card'; if (c) CD.f = el.dataset.f; else CD.cf = el.dataset.f; V().touch(); const b = document.getElementById(c ? 'cd-results' : 'ct-results'); if (!b) return; b.innerHTML = c ? sizeNote() + cardsHtml() : certsHtml(); const n = b.querySelector('.cd-seg [aria-pressed="true"]'); if (n) n.focus({ preventScroll: true }); };
   A['cd-copy'] = el => { const x = V().items.get(el.dataset.id); if (x && x.number) V().copy(x.number, 'Number'); };
   A['cd-view'] = el => { const x = V().items.get(el.dataset.id); if (x) { V().touch(); showPics(x, (x.title || typ(x.kind === 'card' ? TYPES : CKINDS, x.type)[1]) + (x.person ? ' — ' + x.person : '')); } };
   // locking hides shown numbers
